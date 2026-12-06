@@ -1,6 +1,6 @@
 name: CI
 
-# 2026-11-13 起只能手动触发：数据校验由维护者合并前在本地跑（python scripts/build.py --validate），这个文件留作参考。
+# Manual dispatch only: data validation is run locally before merge (`python scripts/build.py --validate`), kept here for reference.
 on:
   workflow_dispatch:
 
@@ -12,5 +12,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 校验数据
+      - name: Validate data
         run: python scripts/build.py --validate

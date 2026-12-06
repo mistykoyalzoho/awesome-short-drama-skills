@@ -1,11 +1,9 @@
-/* shortdramaskills.com 的样式：和 write.shortdramaskills.com 同一套（冷灰的页面像一块没亮的屏幕，
-   深色的"亮屏"放属于你的东西，字幕黄是唯一的颜色、只出现在深色上）。只做浅色。
-   颜色、字号、间距、圆角、字体都在下面的变量里，别处只用变量名。 */
+/* Styles for shortdramaskills.com, shared with write.shortdramaskills.com (cool-gray screen background,
+   dark "lit screen" panels for user input, subtitle yellow as the sole accent color on dark surfaces).
+   Light theme only. Colors, typography, spacing, and radii are defined as CSS custom properties below. */
 
-/* ---------- 字体（放在本站，不向别的网站要） ----------
-   Archivo（SIL OFL 1.1，fonts/Archivo-OFL.txt）：可变字体，切到字重 400–500、宽度 62–100%、拉丁字符。
-   sds-zh-display：抖音美好体 Bold（SIL OFL 1.1，fonts/DouyinSans-OFL.txt）只留中文大标题用到的字，按许可证改了名。
-   字在 fonts/zh-display.txt；标题出现别的字时那个字用系统字体，生成脚本会提示重切。 */
+/* ---------- Fonts (self-hosted, no third-party font requests) ----------
+   Archivo (SIL OFL 1.1, fonts/Archivo-OFL.txt): variable font subset to weights 400-500, width 62-100%, Latin glyphs. */
 @font-face {
   font-family: "Archivo";
   src: url("fonts/archivo-latin.woff2") format("woff2");
@@ -15,24 +13,17 @@
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: "sds-zh-display";
-  src: url("fonts/zh-display.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   color-scheme: light;
 
-  /* 颜色：一条冷灰，一个强调色 */
-  --screen: #f1f3f4; /* 页面 */
-  --paper: #ffffff; /* 抬起来的面：卡片、事实表 */
-  --ink: #0e1f2b; /* 字；也是亮屏的底 */
-  --slate: #44525c; /* 次要的字 */
-  --fog: #5f6c75; /* 更弱的字，在 --screen 上 4.9:1 */
-  --subtitle: #ffd84a; /* 字幕黄：只用在 --ink 上 */
+  /* Colors: cool gray scale + single yellow accent */
+  --screen: #f1f3f4; /* page canvas */
+  --paper: #ffffff; /* raised surfaces: cards, fact tables */
+  --ink: #0e1f2b; /* primary text and dark-panel fill */
+  --slate: #44525c; /* secondary text */
+  --fog: #5f6c75; /* muted text (4.9:1 on --screen) */
+  --subtitle: #ffd84a; /* subtitle yellow: used only on --ink */
   --subtitle-hover: #ffe27a;
   --line: rgba(14, 31, 43, 0.12);
   --line-strong: rgba(14, 31, 43, 0.28);
@@ -41,21 +32,18 @@
   --on-ink-slate: #b4bec5;
   --on-ink-fog: #8e9ba4;
   --on-ink-line: rgba(241, 243, 244, 0.18);
-  /* 状态：仓库失效、评审判输用 --error；已归档、很久没更新用 --stale */
+  /* Status: missing repos / eval losses use --error; archived / stale use --stale */
   --error: #b3261e;
   --stale: #805300;
   --wash-error: color-mix(in srgb, var(--error) 8%, transparent);
   --wash-stale: color-mix(in srgb, var(--stale) 8%, transparent);
 
-  /* 字体：一家两种宽度；中文正文用系统的字 */
-  --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
-  --font: "Archivo", var(--font-zh), system-ui, sans-serif;
-  --font-display-zh: "Archivo", "sds-zh-display", var(--font-zh);
+  /* Typography: one variable family in two widths */
+  --font: "Archivo", system-ui, -apple-system, sans-serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --narrow: 62%;
   --regular: 400;
   --medium: 500;
-  --zh-heavy: 600;
 
   --fs-13: 13px;
   --fs-14: 14px;
@@ -72,7 +60,7 @@
   --lh-display: 0.94;
   --tracking-display: -0.01em;
 
-  /* 间距：4 的刻度 */
+  /* Spacing: 4px scale */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -83,13 +71,13 @@
   --s-16: 64px;
   --s-24: 96px;
 
-  /* 圆角两种：控件、面 */
+  /* Radii: controls and surfaces */
   --r-control: 6px;
   --r-surface: 16px;
   --r-round: 50%;
 
   --page: 1200px;
-  --reading: 880px; /* 列表、项目页、指南的正文宽度 */
+  --reading: 880px; /* reading column width for lists, project pages, and guides */
   --gutter: var(--s-8);
   --bar: 64px;
   --control: 48px;
@@ -112,25 +100,7 @@
   }
 }
 
-/* 中文：自己的字号、行高和断行 */
-:root:lang(zh) {
-  --lh-body: 1.75;
-  --lh-tight: 1.5;
-  --lh-display: 1.2;
-  --tracking-display: 0;
-  --fs-display-l: 80px;
-  --fs-display-m: 36px;
-  --fs-display-s: 28px;
-}
-@media (max-width: 720px) {
-  :root:lang(zh) {
-    --fs-display-l: 52px;
-    --fs-display-m: 28px;
-    --fs-display-s: 24px;
-  }
-}
-
-/* ---------- 基础 ---------- */
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -144,7 +114,6 @@ body {
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
-body:lang(zh) { line-break: strict; text-autospace: normal; }
 a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-control); }
@@ -161,10 +130,10 @@ blockquote { margin: var(--s-4) 0; padding: 0 0 0 var(--s-4); border-left: 2px s
 main { max-width: var(--reading); padding-bottom: var(--s-16); overflow-wrap: break-word; }
 .wrap.wide main, .home-wrap main { max-width: none; }
 
-/* ---------- 顶栏 ---------- */
+/* ---------- Header ---------- */
 .site-header { background: var(--screen); border-bottom: 1px solid var(--line); }
 .site-header .wrap {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand nav lang";
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "brand nav";
   align-items: center; column-gap: var(--s-8); min-height: var(--bar);
 }
 .brand { grid-area: brand; display: flex; flex-direction: column; padding: var(--s-2) 0; color: var(--ink); text-decoration: none; line-height: var(--lh-tight); }
@@ -174,32 +143,23 @@ main { max-width: var(--reading); padding-bottom: var(--s-16); overflow-wrap: br
 .site-nav a { padding: var(--s-1) 0; border-bottom: 2px solid transparent; color: var(--slate); text-decoration: none; white-space: nowrap; transition: color var(--fast) var(--ease); }
 .site-nav a:hover { color: var(--ink); }
 .site-nav a[aria-current="page"] { color: var(--ink); font-weight: var(--medium); border-bottom-color: var(--ink); }
-.lang-switch {
-  grid-area: lang; display: inline-flex; align-items: center; height: var(--control-s); padding: 0 var(--s-3);
-  border: 1px solid var(--line-strong); border-radius: var(--r-control); font-size: var(--fs-14); color: var(--ink); text-decoration: none;
-  transition: background-color var(--fast) var(--ease);
-}
-.lang-switch:hover { background: var(--hover); }
 @media (max-width: 1080px) {
-  .site-header .wrap { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand lang" "nav nav"; padding-bottom: var(--s-2); }
+  .site-header .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "nav"; padding-bottom: var(--s-2); }
   .site-nav { justify-content: flex-start; column-gap: var(--s-4); }
 }
 
-/* 面包屑 */
+/* Breadcrumbs */
 .crumbs { margin: var(--s-6) 0 0; font-size: var(--fs-13); color: var(--fog); }
 .crumbs a { color: var(--fog); }
 .crumbs span[aria-hidden] { margin: 0 var(--s-2); }
 
-/* ---------- 标题和正文 ---------- */
+/* ---------- Headings and prose ---------- */
 h1, h2, h3 { font-weight: var(--medium); line-height: var(--lh-tight); color: var(--ink); }
 h1 { font-size: var(--fs-28); margin: var(--s-4) 0 var(--s-4); overflow-wrap: anywhere; }
 h2 { font-size: var(--fs-20); margin: var(--s-12) 0 var(--s-3); }
 h3 { font-size: var(--fs-16); margin: var(--s-6) 0 var(--s-2); }
-/* 大标题：同一家字体的窄宽度。中文没有窄的，用正常宽度；本站自己写的标题用标题字体，项目名用系统黑体。 */
+/* Display headings: condensed width of the same Archivo family */
 h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-height: var(--lh-display); letter-spacing: var(--tracking-display); text-wrap: balance; margin: var(--s-6) 0 var(--s-6); }
-/* 中文标题只在空格处断行，不把一个词劈开（放不下时才在别处断）。 */
-.display:lang(zh) { font-stretch: 100%; font-weight: var(--zh-heavy); font-feature-settings: "halt"; word-break: keep-all; }
-.display.ours:lang(zh) { font-family: var(--font-display-zh); font-weight: var(--medium); }
 .lead { font-size: var(--fs-18); color: var(--slate); text-wrap: pretty; overflow-wrap: anywhere; margin: 0 0 var(--s-3); }
 .sub { font-size: var(--fs-14); color: var(--fog); margin: 0 0 var(--s-2); }
 .label { font-size: var(--fs-14); color: var(--fog); }
@@ -208,7 +168,7 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
 .note p + p { margin-top: var(--s-2); }
 .section-more { font-size: var(--fs-14); margin: var(--s-3) 0 0; }
 
-/* ---------- 入口格子：阶段、模型、类型、组合 ---------- */
+/* ---------- Index tiles: stages, models, types, stacks ---------- */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-3); padding: 0; margin: var(--s-4) 0; list-style: none; }
 .tiles a {
   display: block; height: 100%; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--paper);
@@ -218,14 +178,14 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
 .tiles b { display: block; font-size: var(--fs-16); font-weight: var(--medium); line-height: var(--lh-tight); }
 .tiles span { display: block; margin-top: var(--s-1); font-size: var(--fs-13); color: var(--fog); }
 
-/* 小标签：首页按阶段找 */
+/* Stage chips on the home page */
 .chip {
   display: inline-flex; align-items: center; height: var(--control-s); padding: 0 var(--s-2); border: 1px solid var(--line-strong); border-radius: var(--r-control);
   background: var(--paper); font-size: var(--fs-14); color: var(--ink); text-decoration: none; white-space: nowrap; transition: background-color var(--fast) var(--ease);
 }
 .chip:hover { background: var(--screen); }
 
-/* ---------- 条目列表 ---------- */
+/* ---------- Entry lists ---------- */
 .entries { list-style: none; padding: 0; margin: var(--s-3) 0; border-top: 1px solid var(--line); }
 .entry { padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
 .entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
@@ -242,7 +202,7 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
 .entry-desc { margin: var(--s-1) 0 var(--s-1); }
 .entry-meta { margin: 0; font-size: var(--fs-13); color: var(--fog); }
 
-/* ---------- 项目页 ---------- */
+/* ---------- Project detail page ---------- */
 .facts {
   display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-2) var(--s-6); margin: var(--s-6) 0; padding: var(--s-4) var(--s-6);
   border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--paper); font-size: var(--fs-14);
@@ -264,24 +224,24 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
 .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .btn.primary:hover { background: var(--slate); border-color: var(--slate); }
 
-/* ---------- 推荐组合 ---------- */
+/* ---------- Suggested stacks ---------- */
 .pack { margin: var(--s-4) 0; padding: var(--s-4) var(--s-6); border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--paper); }
 .pack h3 { margin: 0 0 var(--s-1); }
 .pack p { margin: var(--s-1) 0; }
 .pack .chain { font-size: var(--fs-14); }
 
-/* ---------- 正文页：指南、术语、实测、关于 ---------- */
+/* ---------- Content pages: guides, glossary, tests, about ---------- */
 .prose h2 { font-size: var(--fs-20); }
 .prose li { margin: var(--s-1) 0; }
 .prose table { border-collapse: collapse; width: 100%; font-size: var(--fs-14); display: block; overflow-x: auto; margin: var(--s-4) 0; }
 .prose th, .prose td { border: 1px solid var(--line); padding: var(--s-2) var(--s-3); text-align: left; vertical-align: top; }
 .prose thead th { background: var(--hover); font-weight: var(--medium); }
-.prose td code, .tbl td code { overflow-wrap: normal; } /* 表格自己横着滑，命令不拆开 */
+.prose td code, .tbl td code { overflow-wrap: normal; } /* tables scroll horizontally so commands do not wrap mid-token */
 .prose dt { font-weight: var(--medium); margin-top: var(--s-4); }
 .prose dd { margin: var(--s-1) 0 0; }
 .updated { font-size: var(--fs-13); color: var(--fog); margin-top: var(--s-8); }
 
-/* ---------- 去写剧本的入口（深色的"亮屏"，黄按钮只在这里） ---------- */
+/* ---------- Script-writing CTA (dark "lit screen" panel; yellow button lives only here) ---------- */
 .write-box, .write-bar { background: var(--ink); color: var(--on-ink); border-radius: var(--r-surface); }
 .write-box { display: flex; flex-direction: column; gap: var(--s-3); margin: var(--s-8) 0; padding: var(--s-8); }
 .write-box:focus-within { outline: 2px solid var(--subtitle); outline-offset: -2px; }
@@ -306,7 +266,7 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
 .write-line { margin: var(--s-4) 0 var(--s-6); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--hover); font-size: var(--fs-14); color: var(--slate); }
 .write-line a { color: var(--ink); }
 
-/* ---------- 首页第一屏：左边这个站是什么、按阶段找；右边一句话的输入框 ---------- */
+/* ---------- Home hero: site intro and stage chips on the left, one-sentence input box on the right ---------- */
 .hero {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-areas: "title box" "intro box" "stages box" ". box";
   grid-template-rows: auto auto auto 1fr; column-gap: var(--s-16); padding: var(--s-12) 0 var(--s-8);
@@ -318,14 +278,13 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
 .hero-stages .label { margin-right: var(--s-1); }
 .hero .write-box { grid-area: box; align-self: start; min-height: 432px; margin: 0; }
 .hero .write-box textarea { flex: 1; min-height: 140px; resize: none; font-size: var(--fs-display-s); font-stretch: var(--narrow); font-weight: var(--medium); line-height: 1.04; }
-.hero .write-box textarea:lang(zh) { font-size: var(--fs-28); font-stretch: 100%; font-weight: var(--regular); line-height: 1.4; }
 .home-wrap main > .note { max-width: var(--reading); }
 @media (max-width: 960px) {
   .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "box" "stages" "intro"; grid-template-rows: none; padding-top: var(--s-8); }
   .hero .write-box { margin-top: var(--s-6); min-height: 0; }
 }
 
-/* ---------- 英文首页：上半截是写剧本网站的落地页（样稿、收费、谁做的），下面接目录 ---------- */
+/* ---------- Landing section (samples, pricing, attribution) above the skill directory ---------- */
 .landing .hero-intro .lead { font-size: var(--fs-18); }
 .landing-part { max-width: var(--page); }
 .landing-part > p { max-width: var(--reading); }
@@ -347,20 +306,20 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
 .directory { margin-top: var(--s-16); padding-top: var(--s-8); border-top: 1px solid var(--line-strong); }
 .dir-title { margin: 0; font-size: var(--fs-display-m); font-stretch: var(--narrow); line-height: var(--lh-display); letter-spacing: var(--tracking-display); }
 
-/* ---------- 样稿页：剧本原文 ---------- */
+/* ---------- Sample script pages ---------- */
 .sample-stamp { margin: 0 0 var(--s-6); padding: var(--s-3) var(--s-4); border-left: 2px solid var(--ink); border-radius: 0 var(--r-control) var(--r-control) 0; background: var(--hover); font-size: var(--fs-16); }
 .script { font-size: var(--fs-16); }
 .script h2 { margin: var(--s-12) 0 var(--s-4); padding-top: var(--s-6); border-top: 1px solid var(--line-strong); font-size: var(--fs-20); }
 .script h3 { margin: var(--s-6) 0 var(--s-3); font-size: var(--fs-14); color: var(--slate); }
-.script hr { display: none; } /* 原文里集与集之间的 ---：每集的标题已经有分隔线 */
+.script hr { display: none; } /* hide episode-separator rules since each episode heading already has a top border */
 .script p.line { margin-left: var(--s-8); }
-.script em { font-style: normal; color: var(--slate); } /* 原文的斜体（舞台提示、括号里的语气）：本站不合成假斜体，用次要的字色 */
+.script em { font-style: normal; color: var(--slate); } /* stage directions and parentheticals: rendered in secondary ink instead of synthetic italics */
 .sample-end { margin-top: var(--s-12); font-size: var(--fs-14); color: var(--fog); }
 @media (max-width: 720px) {
   .script p.line { margin-left: var(--s-4); }
 }
 
-/* ---------- 页脚 ---------- */
+/* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--line); font-size: var(--fs-13); color: var(--fog); }
 .site-footer .wrap { display: grid; gap: var(--s-3); padding-top: var(--s-6); padding-bottom: var(--s-8); }
 .site-footer p { margin: 0; max-width: var(--reading); }
@@ -379,7 +338,7 @@ h1.display { font-size: var(--fs-display-m); font-stretch: var(--narrow); line-h
   .note { padding: var(--s-3) var(--s-4); }
 }
 
-/* ---------- 实测记录 ---------- */
+/* ---------- Evaluation records ---------- */
 .flow { list-style: none; padding: 0; margin: var(--s-4) 0; display: grid; gap: var(--s-4); }
 .flow li { position: relative; }
 .flow li + li::before { content: "↓"; position: absolute; top: -18px; left: var(--s-6); font-size: var(--fs-13); line-height: 1; color: var(--fog); }
@@ -418,5 +377,4 @@ details.ev.sub { border-left-width: 2px; }
 .timeline p { margin: 2px 0; }
 @media (max-width: 760px) {
   .pair { grid-template-columns: minmax(0, 1fr); }
-  .timeline li { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

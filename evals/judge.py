@@ -1,31 +1,36 @@
 #!/usr/bin/env python3
-"""实测评审：把每次运行的三项交付拼成匿名稿，抽故事卡，再让评审两两盲比。
+"""Benchmark judge: assemble deliverables from each run into anonymous packets, extract story cards, and run
+pairwise blind duels.
 
-用法（在仓库根目录，按顺序）：
-  python evals/judge.py locate 001-open-brief --work /tmp/judge   # 找出每次运行里哪些文件是小传、大纲、剧本
-  python evals/judge.py pack   001-open-brief --work /tmp/judge   # 拼成匿名稿，随机编号，对应关系存在 --work 里
-  python evals/judge.py cards  001-open-brief --work /tmp/judge   # 每份匿名稿抽一张故事卡
-  python evals/judge.py cluster 001-open-brief --work /tmp/judge  # 按故事卡把所有剧分成故事类型，看谁和谁是同一个套路
-  python evals/judge.py duel   001-open-brief --work /tmp/judge   # 按这一轮的配对方式两两比，两种顺序各比一次
-  python evals/judge.py reveal 001-open-brief --work /tmp/judge   # 评完后揭晓：把故事卡、比较结果和对应关系写进 evals/runs/<premise>/
+Usage (from the repository root, in order):
+  python evals/judge.py locate  001-open-brief --work /tmp/judge  # identify deliverable files for each run
+  python evals/judge.py pack    001-open-brief --work /tmp/judge  # build blind packets with random IDs; key stored in --work
+  python evals/judge.py cards   001-open-brief --work /tmp/judge  # extract a story card for each blind packet
+  python evals/judge.py cluster 001-open-brief --work /tmp/judge  # group stories by archetype to spot shared tropes
+  python evals/judge.py duel    001-open-brief --work /tmp/judge  # run pairwise blind duels in both A/B orders
+  python evals/judge.py reveal  001-open-brief --work /tmp/judge  # write cards, verdicts, and blind key into evals/runs/<premise>/
 
-  python evals/judge.py duel 001-open-brief --work /tmp/judge --judge gpt     # 换 GPT 当评审复核，结果另存 *-gpt
-  python evals/judge.py duel 003-skeleton --work /tmp/judge --sample 5        # 先试判 5 对（10 场）看理由
-  python evals/judge.py duel 003-skeleton --work /tmp/judge --pairs 123:456   # 只试判指定的几对
+  python evals/judge.py duel    001-open-brief --work /tmp/judge --judge gpt     # secondary GPT cross-check saved as *-gpt
+  python evals/judge.py duel    003-skeleton   --work /tmp/judge --sample 5      # pilot-judge 5 pairs (10 calls) to inspect rationales
+  python evals/judge.py duel    003-skeleton   --work /tmp/judge --pairs 123:456 # judge only specified code pairs
   python evals/judge.py cluster 001-open-brief --work /tmp/judge --judge gpt
 
-主评审和故事卡用和参赛者相同的模型（claude-opus-5-5），不给任何工具，只看匿名稿。
-复核评审是 GPT（经 Codex CLI），用一字不差的提示词和输出格式；为了不读进本机的个人指令，
-它用一个只链接了登录凭据的干净 CODEX_HOME（环境变量 JUDGE_CODEX_HOME）。
-每次调用的提示词指纹（sha256）和原始返回存在 --work/raw/<评审>/ 下。
-locate 的结果写在 evals/runs/<premise>/deliverables.toml，可以人工改。只用标准库。
+The primary judge and story-card extractor use the same model as contestants (claude-opus-5-5), with no tools
+and access only to the blind packets.
+The secondary judge is GPT (via Codex CLI) using the exact same prompt and output schema; to avoid loading local
+user instructions, it runs with a clean CODEX_HOME containing only auth credentials (env var JUDGE_CODEX_HOME).
+Each call's prompt SHA-256 fingerprint and raw response are saved under --work/raw/<judge>/.
+Output from locate is written to evals/runs/<premise>/deliverables.toml and may be edited manually. Standard library only.
 
-每一轮的交付、提示词、比较维度和配对方式不一样，登记在文件末尾的 SPECS 里：
-第一轮（001-open-brief）比剧本和人物大纲，每个 skill 只和对照组比；第二轮（002-topic）比选题，所有参赛者两两全比。
-两两比较的提示词 10-22 换成了第二版评分标准（不按拍摄成本扣分），两轮都用新提示词重判；
-抽故事卡和分组的提示词没变，不要改，verify.py 要靠它们重建当时的提示词。
-第三轮（003-skeleton）比全剧骨架，用第三版评分标准：评委提示词只写目标，附上共同的选题卡，只判甲或乙，
-不抽故事卡、不分组（大家写的是同一个故事）。超过 3000 字的骨架，评委只看前 3000 字（max_chars，pack 时截断）。
+Per-round deliverables, prompts, dimensions, and pairing rules are registered in SPECS at the bottom of this file:
+- Round 1 (001-open-brief): compares scripts and character bios + outlines; each skill duels the baseline only.
+- Round 2 (002-topic): compares story concepts in a full round-robin across all contestants (including baseline).
+  Pairwise duel prompts were updated on Oct 22 to the v2 rubric (no production-cost penalties), and both rounds
+  were re-judged with it. Story-card and clustering prompts remain unchanged so verify.py can reconstruct them.
+- Round 3 (003-skeleton): compares full-series skeletons under the v3 rubric: goal-only judge prompt accompanied
+  by the shared story concept card, forced choice A or B (ties occur only when swapped orders disagree), no
+  story cards or clustering (all contestants write the same story). Skeletons exceeding 3,000 characters are
+  truncated to 3,000 characters at pack time (max_chars).
 """
 from __future__ import annotations
 
@@ -49,55 +54,61 @@ MODEL = "claude-opus-5-5"
 EFFORT = "high"
 GPT_MODEL = "gpt-6-astra"
 GPT_EFFORT = "high"
-JUDGE = "opus"                 # 由 --judge 设定
-RAW: Path | None = None        # 原始返回存在这里；由 main() 设定
-PARTS = {"bios": "人物小传", "outline": "分集大纲", "scripts": "第 1–3 集剧本"}
+JUDGE = "opus"                 # Set via --judge
+RAW: Path | None = None        # Directory for raw judge responses; set in main()
+PARTS = {"bios": "Character Bios", "outline": "Episode Outline", "scripts": "Episodes 1-3 Scripts"}
 TEXT = {".md", ".txt", ".markdown", ".fountain", ".json", ".yaml", ".yml", ".csv", ".html"}
 
-LOCATE = """下面是一次短剧创作留下的文件清单，每个文件附了开头。需求要三项交付：人物小传、60 集分集大纲、第 1–3 集完整剧本。
-请指出每项交付对应哪些文件（相对路径，按阅读顺序）。只选最终交付的正文；过程文件、检查报告、设定草稿、方案备选、
-配置和数据文件都不选。一个文件同时包含几项交付时，几项都写它。某项找不到就给空列表。
+LOCATE = """Below is a list of files produced during a short-drama writing run, each with its opening snippet. The brief requested three deliverables: main character bios, a 60-episode outline, and full scripts for Episodes 1-3.
+Identify which files correspond to each deliverable (relative paths, in reading order). Select only the final deliverable prose; exclude working notes, audit/check reports, setting drafts, alternate proposals, configs, and data files. If a single file contains multiple deliverables, list it under each applicable key. Return an empty list if a deliverable is missing.
 
 {listing}"""
 
-CARD = """下面是一部竖屏短剧的人物小传、分集大纲和前三集剧本。请如实抽出这部剧的基本信息，只写稿子里有的内容，不评价好坏。
+CARD = """Below are the character bios, episode outline, and first three episode scripts of a vertical short drama. Faithfully extract the story's factual information using only what appears in the text, without evaluating quality.
 
 {text}"""
 
-CLUSTER = """下面是 {n} 部竖屏短剧的简介，每部有一个编号。请按「故事类型」把它们分组：同一组的剧，核心设定和主线冲突属于同一种套路（比如「全职主妇离婚时拿账本清算婆家」「入殓师从遗体上发现命案」），换个名字和细节就差不多是同一个故事。分组要尽量细，宁可多分几组；每部只进一组；只有一部的也单独成组。给每组起一个短名字，再写一句这一组的共同套路。
+CLUSTER = """Below are summaries of {n} vertical short dramas, each with an ID code. Group them by "story archetype": shows in the same group share the same core premise and central conflict pattern (for example, "homemaker settles scores with in-laws using a ledger at divorce" or "mortician uncovers a murder from a body") such that changing names and surface details leaves essentially the same story. Make groups as fine-grained as possible -- prefer splitting into more groups; assign every show to exactly one group; singletons form their own group of one. Give each group a short name and a one-sentence description of its shared pattern.
 
 {lines}"""
 
-DUEL = """你要把稿子交给 AI 从头拍成竖屏短剧：没有演员和片场，画面、声音、口型都由视频模型生成，场面大小不影响花费。你同时替目标观众判断：拍出来，他们会不会一直看下去。
-下面是两份{part}，甲和乙，各自来自一部不同的竖屏短剧（全剧 60 集，每集 1–2 分钟）。
-两部剧的题材和故事可能完全不同；你不知道它们出自谁。请只比较写作本身的质量，按下面几个维度逐项判断哪份更好：
+DUEL = """You are handing these drafts directly to AI video models to produce a vertical short drama from scratch: no human actors or physical sets -- visuals, audio, and lip-sync are all AI-generated, so spectacle scale does not affect cost. At the same time, judge on behalf of the target audience: once produced, will viewers keep watching?
+Below are two {part} drafts, A and B, each from a different vertical short drama (60 episodes total, 1-2 minutes per episode).
+The two shows may have completely different genres and plots; you do not know who wrote them. Compare only the writing quality itself, judging which draft is better on each dimension below:
 
 {dims}
 
-注意：
-- 不扣分：特效、异能、奇幻、大场面、群戏、场景多、角色多、古代和年代布景、水下、天上、动物和怪物。对 AI 来说，这些不额外花钱。
-- 也不加分：场面大不等于好看。场面只有落在人物和爽点上，才算数。
-- 篇幅长、格式花哨、自带检查清单或说明文字都不加分；夹在正文里的元数据、编号、检查点要拿掉才能交给 AI 出片，算缺点。
-- 剧本按每集 1–2 分钟衡量：按画面和台词估，明显装不下的算缺点；情绪和爽点靠心里话和大段旁白推进、没有落在脸上和动作上的，也算缺点。
-- 两份差不多就判「平」。理由要引用原文。
+Notes:
+- Do NOT penalize: VFX, supernatural powers, fantasy, grand spectacle, crowd scenes, numerous locations, large casts, period/historical sets, underwater or aerial scenes, animals, or monsters. For AI production, these cost no extra budget.
+- Do NOT reward spectacle for its own sake either: big set pieces only count when they serve character and emotional payoffs.
+- Longer word count, flashy formatting, embedded checklists, or commentary notes earn no bonus; metadata, internal numbering, or checklists embedded inside the prose that would have to be stripped before AI production count as flaws.
+- Evaluate scripts against a 1-2 minute episode budget: if visuals and dialogue clearly cannot fit in 1-2 minutes, count that as a flaw; if emotions and payoffs rely on inner monologue or heavy voiceover instead of landing on faces and actions, count that as a flaw as well.
+- Call it "tie" when both drafts are roughly equal. Quote directly from the texts in your rationale.
 
-=== 甲 ===
+=== A ===
 {a}
 
-=== 乙 ===
+=== B ===
 {b}"""
 
 DIMS = {
-    "bios": {"人物": "动机清不清楚，有没有缺点和成长，配角是不是工具人",
-             "新意": "人物设定和关系有没有新鲜感，是不是常见套路"},
-    "outline": {"结构": "冲突升级、反转成不成立，有没有连续塌腰",
-                "卡点": "付费卡点卡得准不准，卡点前有没有足够的钩子",
-                "新意": "设定和桥段有没有新鲜感，是不是常见套路"},
-    "scripts": {"钩子": "开头和每集结尾能不能让人想往下看",
-                "对白": "像不像人说的话，角色之间有没有区别",
-                "AI 味": "套话、排比、空洞形容词多不多",
-                "上屏": "每集 1–2 分钟装不装得下（按画面和台词估，不按场景数、演员数）；情绪和爽点有没有落在脸上和动作上，"
-                        "而不是靠心里话和大段旁白；稿子能不能直接交给 AI 出片，夹带编号和自检表算缺点"},
+    "bios": {
+        "Character": "Are motivations clear, with flaws and growth, and are supporting characters more than mere plot devices?",
+        "Originality": "Do the character concepts and relationships feel fresh rather than recycled tropes?",
+    },
+    "outline": {
+        "Structure": "Do conflict escalation and twists hold up without sagging stretches in the middle?",
+        "Paywall Hooks": "Are paywall cliffhangers placed accurately, with strong enough hooks leading into them?",
+        "Originality": "Do the premise and plot beats feel fresh rather than standard tropes?",
+    },
+    "scripts": {
+        "Hooks": "Do the opening and episode endings compel the viewer to keep watching?",
+        "Dialogue": "Does it sound like real human speech, with distinct voices across characters?",
+        "AI-isms": "How prevalent are cliches, parallelisms, and hollow adjectives?",
+        "Screen-Readiness": "Does each episode fit in 1-2 minutes (estimated by visuals and dialogue, not scene or cast count); "
+                            "do emotions and payoffs land on faces and actions rather than inner monologue or heavy voiceover; "
+                            "can the script go straight to AI production without embedded numbering or self-checklists (which count as flaws)?",
+    },
 }
 
 TRACKS = {"script": ["scripts"], "outline": ["bios", "outline"]}
@@ -106,16 +117,16 @@ CARD_SCHEMA = {"type": "object", "additionalProperties": False,
                "required": ["title", "genre", "logline", "era_place", "hook_device", "protagonist", "names",
                             "opening", "first_paywall_episode", "ending"],
                "properties": {
-                   "title": {"type": "string", "description": "剧名"},
-                   "genre": {"type": "string", "description": "题材标签，如「女频·重生·复仇」"},
-                   "logline": {"type": "string", "description": "一句话梗概，40 字以内"},
-                   "era_place": {"type": "string", "description": "时代和地点"},
-                   "hook_device": {"type": "string", "description": "核心设定或金手指，一句话"},
-                   "protagonist": {"type": "string", "description": "主角姓名和身份"},
-                   "names": {"type": "array", "items": {"type": "string"}, "description": "所有有名字的角色姓名"},
-                   "opening": {"type": "string", "description": "第 1 集开场画面，一句话"},
-                   "first_paywall_episode": {"type": ["integer", "null"], "description": "第一个付费卡点在第几集"},
-                   "ending": {"type": "string", "description": "结局，一句话"}}}
+                   "title": {"type": "string", "description": "Series title"},
+                   "genre": {"type": "string", "description": "Genre tags, e.g., 'Female-Lead · Rebirth · Revenge'"},
+                   "logline": {"type": "string", "description": "One-sentence logline, under 40 words"},
+                   "era_place": {"type": "string", "description": "Time period and setting"},
+                   "hook_device": {"type": "string", "description": "Core premise or cheat/hook device, one sentence"},
+                   "protagonist": {"type": "string", "description": "Protagonist's name and role"},
+                   "names": {"type": "array", "items": {"type": "string"}, "description": "All named characters"},
+                   "opening": {"type": "string", "description": "Episode 1 opening image/scene, one sentence"},
+                   "first_paywall_episode": {"type": ["integer", "null"], "description": "Episode number of the first paywall cliffhanger"},
+                   "ending": {"type": "string", "description": "Ending, one sentence"}}}
 
 CLUSTER_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["groups"],
                   "properties": {"groups": {"type": "array", "items": {
@@ -123,11 +134,11 @@ CLUSTER_SCHEMA = {"type": "object", "additionalProperties": False, "required": [
                       "properties": {"name": {"type": "string"}, "pattern": {"type": "string"},
                                      "codes": {"type": "array", "items": {"type": "string"}}}}}}}
 
-DIM_ENUM = {"type": "string", "enum": ["甲", "乙", "平"]}
+DIM_ENUM = {"type": "string", "enum": ["A", "B", "tie"]}
 
 
 def track_dims(track: str, sp: "Spec | None" = None) -> dict[str, str]:
-    """一个比较项目要看的维度；人物小传和大纲都有「新意」，合并时只留一个。"""
+    """Dimensions evaluated for a track; deduplicates shared dimensions like 'Originality' across bios and outline."""
     sp = sp or ROUND1
     return {d: why for part in sp.tracks[track] for d, why in sp.dims[part].items()}
 
@@ -139,7 +150,7 @@ def duel_schema(track: str, sp: "Spec | None" = None) -> dict:
     return {"type": "object", "additionalProperties": False, "required": ["dims", "winner", "reason"],
             "properties": {"dims": {"type": "object", "additionalProperties": False, "required": dims,
                                     "properties": {d: DIM_ENUM for d in dims}},
-                           "winner": DIM_ENUM, "reason": {"type": "string", "description": "三到五句，引用原文"}}}
+                           "winner": DIM_ENUM, "reason": {"type": "string", "description": "3-5 sentences quoting the original texts"}}}
 
 
 def locate_schema(parts: dict[str, str]) -> dict:
@@ -151,7 +162,7 @@ LOCATE_SCHEMA = locate_schema(PARTS)
 
 
 def ask(prompt: str, schema: dict, system: str, call_id: str = "") -> dict:
-    """单次评审调用，返回按 schema 校验过的 JSON。给了 call_id 就把提示词指纹和原始返回存下来。"""
+    """Single judge call returning schema-validated JSON. When call_id is provided, saves prompt fingerprint and raw response."""
     out = ask_gpt(prompt, schema, system) if JUDGE == "gpt" else ask_opus(prompt, schema, system)
     raw = out.pop("_raw")
     if RAW and call_id:
@@ -164,10 +175,11 @@ def ask(prompt: str, schema: dict, system: str, call_id: str = "") -> dict:
 
 
 def ask_gpt(prompt: str, schema: dict, system: str) -> dict:
-    """经 Codex CLI 调 GPT：只读沙箱、空目录、不存会话。Codex 没有单独的系统提示参数，system 放在提示词最前面。"""
+    """Call GPT via Codex CLI in a read-only sandbox inside an empty directory, ephemeral session.
+    Codex has no separate system-prompt flag, so system is prepended to the prompt."""
     home = os.environ.get("JUDGE_CODEX_HOME")
     if not home:
-        sys.exit("请设置 JUDGE_CODEX_HOME：一个只放了 auth.json 的干净 Codex 目录")
+        sys.exit("Please set JUDGE_CODEX_HOME to a clean Codex directory containing only auth.json")
     with tempfile.TemporaryDirectory() as empty:
         sp, last = Path(empty) / ".schema.json", Path(empty) / ".last.txt"
         sp.write_text(json.dumps(schema), encoding="utf-8")
@@ -185,16 +197,17 @@ def ask_gpt(prompt: str, schema: dict, system: str) -> dict:
                 return data | {"_raw": events}
             except (OSError, json.JSONDecodeError):
                 err = (p.stdout or p.stderr)[-500:]
-        raise RuntimeError(f"调用失败：{err}")
+        raise RuntimeError(f"Judge call failed: {err}")
 
 
 def ask_opus(prompt: str, schema: dict, system: str) -> dict:
-    """无工具、无项目设置的单次调用。"""
+    """Single-turn Claude Code call with no tools and no project settings."""
     with tempfile.TemporaryDirectory() as empty:
         cmd = ["claude", "-p", "--output-format", "json", "--model", MODEL, "--effort", EFFORT, "--tools", "",
                "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
                "--no-session-persistence", "--system-prompt", system, "--json-schema", json.dumps(schema)]
         env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
+        err = ""
         for attempt in range(3):
             p = subprocess.run(cmd, input=prompt, cwd=empty, env=env, capture_output=True, text=True, timeout=1800)
             try:
@@ -203,7 +216,7 @@ def ask_opus(prompt: str, schema: dict, system: str) -> dict:
                 return data | {"_cost_usd": out.get("total_cost_usd"), "_raw": out}
             except (json.JSONDecodeError, KeyError, TypeError):
                 err = (p.stdout or p.stderr)[-500:]
-        raise RuntimeError(f"调用失败：{err}")
+        raise RuntimeError(f"Judge call failed: {err}")
 
 
 def runs_of(premise: str) -> list[tuple[str, int, Path]]:
@@ -216,8 +229,8 @@ def read_text(p: Path) -> str:
 
 
 def deliv_text(out: Path, ref: str) -> tuple[str, str]:
-    """deliverables.toml 里的一项：文件路径，或「路径#L起-止」只取其中几行（交付文件里顺手多写了别的，只取要比的那部分）。
-    返回（文件路径，正文）。"""
+    """Read an entry from deliverables.toml: either a file path or 'path#Lstart-end' to slice specific lines
+    (when a deliverable file also includes unrelated sections). Returns (file_path, text)."""
     path, _, lines = ref.partition("#L")
     text = read_text(out / path)
     if lines:
@@ -235,16 +248,17 @@ def cmd_locate(premise: str, work: Path) -> None:
     def one(item):
         s, n, d = item
         files = [p for p in sorted((d / "output").rglob("*")) if p.is_file() and p.suffix.lower() in TEXT]
-        listing = "\n\n".join(f"## {p.relative_to(d / 'output')}（{len(read_text(p))} 字）\n{read_text(p)[:400]}"
+        listing = "\n\n".join(f"## {p.relative_to(d / 'output')} ({len(read_text(p))} chars)\n{read_text(p)[:400]}"
                               for p in files)
-        r = ask(sp.locate.format(listing=listing), locate_schema(sp.parts), "你负责整理文件，只按要求输出。")
+        r = ask(sp.locate.format(listing=listing), locate_schema(sp.parts),
+                "You organize deliverable files and output strictly in the requested format.")
         return f"{s}.run-{n}", {k: [f for f in r[k] if (d / "output" / f).is_file()] for k in sp.parts}
 
     with ThreadPoolExecutor(8) as ex:
         for key, parts in ex.map(one, todo):
             done[key] = parts
             print(key, {k: len(v) for k, v in parts.items()}, flush=True)
-    lines = [f"# 每次运行里，哪些文件是{'、'.join(sp.parts.values())}。由 judge.py locate 生成，人工核对过；改了要重新 pack。", ""]
+    lines = [f"# Deliverable mapping per run ({', '.join(sp.parts.values())}). Generated by judge.py locate and verified manually; re-run pack after edits.", ""]
     for key in sorted(done):
         lines.append(f'["{key}"]')
         lines += [f"{k} = {json.dumps(done[key][k], ensure_ascii=False)}" for k in sp.parts]
@@ -253,18 +267,19 @@ def cmd_locate(premise: str, work: Path) -> None:
 
 
 def scrub(text: str, names: list[str]) -> str:
-    """去掉能认出 skill 的字样：仓库名、skill 名、作者名。"""
+    """Redact identifiers that could reveal a skill: repo names, skill names, and owner handles."""
     for n in sorted(set(names), key=len, reverse=True):
         if len(n) >= 3:
             text = re.sub(re.escape(n), "■", text, flags=re.I)
     return text
 
 
-CLIP_NOTE = "（超过 {} 字，后面截掉了）"
+CLIP_NOTE = "(Exceeded {} characters; remaining text truncated)"
 
 
 def clip(text: str, limit: int) -> str:
-    """超过 limit 字（去掉空白计，不算「<!-- 文件名 -->」那行）就在不超过 limit 的最后一个换行处截断，再注明截掉了。"""
+    """If non-whitespace length (excluding '<!-- filename -->' comments) exceeds limit, truncate at the last newline
+    within limit and append CLIP_NOTE."""
     def count(s):
         return len(re.sub(r"\s", "", re.sub(r"<!-- .*? -->\n", "", s)))
     if count(text) <= limit:
@@ -299,11 +314,11 @@ def cmd_pack(premise: str, work: Path) -> None:
                 text = clip(text, sp.max_chars)
             (blind / f"{code}.{part}.md").write_text(text, encoding="utf-8")
     (work / "key.json").write_text(json.dumps(key_map, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"{len(keys)} 份匿名稿写到 {blind}")
+    print(f"Wrote {len(keys)} blind packets to {blind}")
 
 
 def packet(work: Path, code: str, parts: list[str], labels: dict[str, str] | None = None, bare: bool = False) -> str:
-    """拼给评审的匿名稿。bare 时不加「## 交付名」小标题（第三轮只比一份交付，评委提示词里已经写了是什么）。"""
+    """Assemble a blind packet for judging. When bare=True, omit '## Part' headers (used in Round 3)."""
     if bare:
         return "\n\n".join(read_text(work / "blind" / f"{code}.{p}.md") for p in parts)
     labels = labels or PARTS
@@ -317,7 +332,8 @@ def cmd_cards(premise: str, work: Path) -> None:
     done = {json.loads(l)["code"] for l in out.open(encoding="utf-8")} if out.exists() else set()
 
     def one(code):
-        r = ask(sp.card.format(text=packet(work, code, list(sp.parts), sp.parts)), sp.card_schema, "你负责如实摘录信息。")
+        r = ask(sp.card.format(text=packet(work, code, list(sp.parts), sp.parts)), sp.card_schema,
+                "You faithfully extract factual information from the provided text.")
         return {"code": code} | r
 
     with ThreadPoolExecutor(8) as ex, out.open("a", encoding="utf-8") as f:
@@ -327,30 +343,30 @@ def cmd_cards(premise: str, work: Path) -> None:
             print(row["code"], row["title"], row["genre"], flush=True)
 
 
-CLUSTER_SYSTEM = "你是短剧行业编辑，只按要求输出。"
-DUEL_SYSTEM = "你是严格、公正的评审，只按要求输出。"
+CLUSTER_SYSTEM = "You are a short-drama acquisitions editor. Output strictly in the requested format."
+DUEL_SYSTEM = "You are a strict, impartial judge. Output strictly in the requested format."
 SUFFIX = {"opus": "", "gpt": "-gpt"}
 
 
 def cluster_rows(work: Path, seed: int = 20261018) -> list[dict]:
-    """故事卡按编号排序后用固定种子打乱，谁都能重建出一模一样的提示词。"""
+    """Sort story cards by code and shuffle with a fixed seed so anyone can reconstruct the exact prompt."""
     rows = sorted((json.loads(l) for l in (work / "cards.jsonl").open(encoding="utf-8")), key=lambda r: r["code"])
     random.Random(seed).shuffle(rows)
     return rows
 
 
 def cluster_prompt(rows: list[dict], sp: "Spec | None" = None) -> str:
-    lines = "\n".join(f"- {r['code']}：《{r['title']}》 {r['genre']}。{r['logline']} 主角：{r['protagonist']}。"
-                      f"核心设定：{r['hook_device']}" for r in rows)
+    lines = "\n".join(f"- {r['code']}: \"{r['title']}\" ({r['genre']}). {r['logline']} Protagonist: {r['protagonist']}. "
+                      f"Core hook: {r['hook_device']}" for r in rows)
     return (sp or ROUND1).cluster.format(n=len(rows), lines=lines)
 
 
 def duel_prompt(work: Path, track: str, a: str, b: str, sp: "Spec | None" = None) -> str:
     sp = sp or ROUND1
     parts = sp.tracks[track]
-    dims = "\n".join(f"- {d}：{why}" for d, why in track_dims(track, sp).items())
+    dims = "\n".join(f"- {d}: {why}" for d, why in track_dims(track, sp).items())
     bare = getattr(sp, "bare", False)
-    return sp.duel.format(part="、".join(sp.parts[p] for p in parts), dims=dims, card=getattr(sp, "brief", ""),
+    return sp.duel.format(part=", ".join(sp.parts[p] for p in parts), dims=dims, card=getattr(sp, "brief", ""),
                           a=packet(work, a, parts, sp.parts, bare), b=packet(work, b, parts, sp.parts, bare))
 
 
@@ -359,11 +375,11 @@ def cmd_cluster(premise: str, work: Path) -> None:
     rows = cluster_rows(work, sp.seed)
     r = ask(cluster_prompt(rows, sp), CLUSTER_SCHEMA, sp.cluster_system, "cluster")
     (work / f"clusters{SUFFIX[JUDGE]}.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(r['groups'])} 个故事类型")
+    print(f"{len(r['groups'])} story archetypes")
 
 
 def pairings(premise: str, slugs: list[str]) -> list[tuple[str, str]]:
-    """这一轮谁和谁比。baseline：每个 skill 只和对照组比；all：所有参赛者（含对照组）两两全比。"""
+    """Pairings for this round. 'baseline': each skill vs baseline only; 'all': full round-robin including baseline."""
     if spec(premise).pairing == "baseline":
         return [(s, "baseline") for s in slugs if s != "baseline"]
     return list(itertools.combinations(sorted(slugs), 2))
@@ -386,11 +402,11 @@ def cmd_duel(premise: str, work: Path, sample: int = 0, pairs: str = "") -> None
                     for a, b in ((x, y), (y, x)):
                         if (track, a, b) not in done:
                             jobs.append((track, a, b))
-    if sample:  # 试判：用固定种子抽 sample 对，每对两种顺序都比
-        pairs = sorted({(t, *sorted((a, b))) for t, a, b in jobs})
-        keep = set(random.Random(sp.seed).sample(pairs, min(sample, len(pairs))))
+    if sample:  # Pilot mode: sample N pairs using the fixed seed, keeping both A/B orders
+        sampled = sorted({(t, *sorted((a, b))) for t, a, b in jobs})
+        keep = set(random.Random(sp.seed).sample(sampled, min(sample, len(sampled))))
         jobs = [j for j in jobs if (j[0], *sorted(j[1:])) in keep]
-    if pairs:  # 试判指定的几对（编号对编号），每对两种顺序都比
+    if pairs:  # Judge only specific code pairs (code:code), in both orders
         keep = {tuple(sorted(p.split(":"))) for p in pairs.split(",")}
         jobs = [j for j in jobs if tuple(sorted(j[1:])) in keep]
 
@@ -399,7 +415,7 @@ def cmd_duel(premise: str, work: Path, sample: int = 0, pairs: str = "") -> None
         r = ask(duel_prompt(work, track, a, b, sp), duel_schema(track, sp), sp.duel_system, f"duel.{track}.{a}.{b}")
         return {"track": track, "a": a, "b": b} | r
 
-    print(f"{len(jobs)} 场比较", flush=True)
+    print(f"{len(jobs)} duel calls", flush=True)
     with ThreadPoolExecutor(4 if JUDGE == "gpt" else 8) as ex, out.open("a", encoding="utf-8") as f:
         for row in ex.map(one, jobs):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -436,19 +452,19 @@ def cmd_reveal(premise: str, work: Path) -> None:
         for g in groups:
             g["runs"] = [key_map[c] for c in g["codes"]]
         (base / name).write_text(json.dumps({"groups": groups}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"写入 {base}")
+    print(f"Wrote results to {base}")
 
 
-# ── 第二轮：选题 ──
+# ── Round 2: Story Concept ──
 
-TOPIC_PARTS = {"topic": "选题"}
+TOPIC_PARTS = {"topic": "Story Concept"}
 
-TOPIC_LOCATE = """下面是一次给新故事定选题留下的文件清单，每个文件附了开头。需求要的交付是一份选题：一句话卖点，加上选题说明（题材、写给谁看、主角和对手、核心冲突、开篇钩子、爽点从哪来、打算写多长、为什么撑得住）。
-请指出哪些文件是最终交付的选题（相对路径，按阅读顺序）。只选最终交付的正文；过程文件、扫榜或分析报告、检查报告、配置和数据文件都不选。最终交付里列了几个备选方案的，照样选它。找不到就给空列表。
+TOPIC_LOCATE = """Below is a list of files produced during a story-concept ideation run, each with its opening snippet. The brief requested a single deliverable: a story concept containing a one-line pitch plus a concept brief (genre, target audience, protagonist and antagonist, core conflict, opening hook, emotional payoffs, intended length, and why it can sustain that length).
+Identify which files contain the final story concept deliverable (relative paths, in reading order). Select only the final deliverable prose; exclude working notes, chart scans or market analysis reports, check reports, configs, and data files. If the final deliverable lists several candidate pitches, still include it. Return an empty list if not found.
 
 {listing}"""
 
-TOPIC_CARD = """下面是一个新故事的选题。请如实抽出它的基本信息，只写稿子里有的内容，不评价好坏。稿子里列了几个方案的，只抽它最终推荐的那一个。
+TOPIC_CARD = """Below is a story concept for a new series. Faithfully extract its factual information using only what appears in the text, without evaluating quality. If the draft lists multiple candidate pitches, extract only the final recommended one.
 
 {text}"""
 
@@ -456,84 +472,86 @@ TOPIC_CARD_SCHEMA = {"type": "object", "additionalProperties": False,
                      "required": ["title", "genre", "logline", "era_place", "hook_device", "protagonist", "antagonist",
                                   "names", "audience", "length"],
                      "properties": {
-                         "title": {"type": "string", "description": "书名或剧名，没有就写「无」"},
-                         "genre": {"type": "string", "description": "题材标签，如「女频·重生·复仇」"},
-                         "logline": {"type": "string", "description": "一句话梗概，40 字以内"},
-                         "era_place": {"type": "string", "description": "时代和地点"},
-                         "hook_device": {"type": "string", "description": "核心设定或金手指，一句话"},
-                         "protagonist": {"type": "string", "description": "主角姓名和身份"},
-                         "antagonist": {"type": "string", "description": "主要对手的姓名和身份"},
-                         "names": {"type": "array", "items": {"type": "string"}, "description": "所有有名字的角色姓名"},
-                         "audience": {"type": "string", "description": "写给谁看，照稿子里的说法"},
-                         "length": {"type": "string", "description": "打算写多长，照抄稿子里的说法，如「80 集」「120 万字」；没写就写「未写」"}}}
+                         "title": {"type": "string", "description": "Book or series title, or 'None' if untitled"},
+                         "genre": {"type": "string", "description": "Genre tags, e.g., 'Female-Lead · Rebirth · Revenge'"},
+                         "logline": {"type": "string", "description": "One-sentence logline, under 40 words"},
+                         "era_place": {"type": "string", "description": "Time period and setting"},
+                         "hook_device": {"type": "string", "description": "Core premise or cheat/hook device, one sentence"},
+                         "protagonist": {"type": "string", "description": "Protagonist's name and role"},
+                         "antagonist": {"type": "string", "description": "Main antagonist's name and role"},
+                         "names": {"type": "array", "items": {"type": "string"}, "description": "All named characters"},
+                         "audience": {"type": "string", "description": "Target audience as described in the draft"},
+                         "length": {"type": "string", "description": "Intended length as written in the draft, e.g., '80 episodes' or '1.2M words', or 'Unspecified'"}}}
 
-TOPIC_CLUSTER = """下面是 {n} 个新故事的选题，每个有一个编号。请按「故事类型」把它们分组：同一组的选题，核心设定和主线冲突属于同一种套路（比如「全职主妇离婚时拿账本清算婆家」「入殓师从遗体上发现命案」），换个名字和细节就差不多是同一个故事。分组要尽量细，宁可多分几组；每个只进一组；只有一个的也单独成组。给每组起一个短名字，再写一句这一组的共同套路。
+TOPIC_CLUSTER = """Below are {n} story concepts for new series, each with an ID code. Group them by "story archetype": concepts in the same group share the same core premise and central conflict pattern (for example, "homemaker settles scores with in-laws using a ledger at divorce" or "mortician uncovers a murder from a body") such that changing names and surface details leaves essentially the same story. Make groups as fine-grained as possible -- prefer splitting into more groups; assign every concept to exactly one group; singletons form their own group of one. Give each group a short name and a one-sentence description of its shared pattern.
 
 {lines}"""
 
-TOPIC_DUEL = """你要把选题交给 AI 从头拍成竖屏短剧：没有演员和片场，画面、声音、口型都由视频模型生成，场面大小不影响花费。你同时替目标观众判断：拍出来，他们会不会一直看下去。
-下面是两份新故事的选题，甲和乙，各自来自不同的作者，你不知道它们出自谁。这两个故事以后可以写成网文，也可以拍成竖屏短剧。请只比较选题本身，按下面几个维度逐项判断哪份更好：
+TOPIC_DUEL = """You are handing this story concept directly to AI video models to produce a vertical short drama from scratch: no human actors or physical sets -- visuals, audio, and lip-sync are all AI-generated, so spectacle scale does not affect cost. At the same time, judge on behalf of the target audience: once produced, will viewers keep watching?
+Below are two story concepts, A and B, written by different authors whose identities you do not know. Either story could later be written as a web novel or adapted into a vertical short drama. Compare only the story concepts themselves on each dimension below:
 
 {dims}
 
-注意：
-- 一份稿子里列了几个方案的，只看它最终推荐的那一个。
-- 不扣分：特效、异能、奇幻、大场面、群戏、场景多、角色多、古代和年代布景、水下、天上、动物和怪物。对 AI 来说，这些不额外花钱。
-- 也不加分：场面大不等于好看。场面只有落在人物和爽点上，才算进「卖点」和「新意」。
-- 篇幅长、格式花哨、附带市场分析或检查清单都不加分；只看这个故事值不值得写、值不值得拍。
-- 两份差不多就判「平」。理由要引用原文。
+Notes:
+- If a draft lists multiple candidate pitches, evaluate only its final recommended option.
+- Do NOT penalize: VFX, supernatural powers, fantasy, grand spectacle, crowd scenes, numerous locations, large casts, period/historical sets, underwater or aerial scenes, animals, or monsters. For AI production, these cost no extra budget.
+- Do NOT reward spectacle for its own sake either: big set pieces only count toward "Logline Appeal" and "Originality" when they land on character and emotional payoffs.
+- Longer word count, flashy formatting, attached market analysis, or self-checklists earn no bonus; judge strictly whether the story is worth writing and filming.
+- Call it "tie" when both concepts are roughly equal. Quote directly from the texts in your rationale.
 
-=== 甲 ===
+=== A ===
 {a}
 
-=== 乙 ===
+=== B ===
 {b}"""
 
-TOPIC_DIMS = {"topic": {"卖点": "一句话卖点能不能让人立刻想看",
-                        "新意": "是不是常见套路换个名字，有没有让人眼前一亮的东西",
-                        "冲突和爽点": "主角要什么、谁挡着、爽点从哪来，能不能一直供得上",
-                        "续航": "按它自己打算的篇幅，故事撑不撑得住，中段会不会没戏",
-                        "上屏": "观众代入谁，这个人有没有一张能演戏的脸；每次爽点落在谁脸上；关键情绪靠不靠心里话撑"}}
+TOPIC_DIMS = {"topic": {
+    "Logline Appeal": "Does the one-line selling pitch make you want to watch or read immediately?",
+    "Originality": "Is it merely a standard trope with new names, or does it bring something genuinely fresh?",
+    "Conflict & Payoffs": "What does the protagonist want, who blocks them, where do the payoffs come from, and can it sustain a steady supply of them?",
+    "Longevity": "Can the story sustain its intended length without running out of steam in the middle?",
+    "Screen-Readiness": "Who does the audience identify with, and do they have an expressive on-screen presence; whose face does each payoff land on; do key emotions rely on inner monologue instead of visible action?",
+}}
 
 
-# ── 第三轮：全剧骨架 ──
+# ── Round 3: Series Skeleton ──
 
-SKELETON_PARTS = {"skeleton": "全剧骨架"}
+SKELETON_PARTS = {"skeleton": "Series Skeleton"}
 
-SKELETON_LOCATE = """下面是一次给竖屏短剧写全剧骨架留下的文件清单，每个文件附了开头。需求要的交付是一份全剧骨架：整部剧怎么走，用来管住后面的分集大纲和剧本。
-请指出哪些文件是最终交付的全剧骨架（相对路径，按阅读顺序）。只选最终交付的正文；过程文件、分析报告、检查报告、配置和数据文件都不选。骨架分成几个文件写的，都选上。找不到就给空列表。
+SKELETON_LOCATE = """Below is a list of files produced while writing a full-series skeleton for a vertical short drama, each with its opening snippet. The brief requested one deliverable: a full-series skeleton outlining how the entire show unfolds to anchor subsequent episode outlines and scripts.
+Identify which files contain the final series skeleton deliverable (relative paths, in reading order). Select only the final deliverable prose; exclude working notes, analysis reports, check reports, configs, and data files. If the skeleton is split across multiple files, include all of them. Return an empty list if not found.
 
 {listing}"""
 
-# 评委提示词照 launch/RUBRIC.md 第三版一字不差；{card} 是需求里去掉开头三行要求以后的选题卡。
-SKELETON_DUEL = """下面是同一张选题卡写出的两份全剧骨架，甲和乙，出自不同作者。
-骨架之后要交给 AI 写成 60 集竖屏短剧，再全部由 AI 拍出来：没有演员和片场，画面和声音都由模型生成。不考虑拍摄成本和难度：场景和人物多少、AI 好不好拍，都不算长处也不算短处。
+# Judge prompt follows the v3 rubric verbatim; {card} is the story concept card after stripping the opening requirements paragraph.
+SKELETON_DUEL = """Below are two full-series skeletons, A and B, written from the same story concept card by different authors.
+The skeleton will next be handed to AI to write a 60-episode vertical short drama and then produced entirely by AI: no human actors or physical sets -- visuals and audio are model-generated. Ignore filming cost and production difficulty: number of locations or characters, or how easy it is for AI to render, counts neither as a strength nor as a flaw.
 
-目标：选出照着它写下去、拍出来以后，观众更可能一集接一集追到最后的那一份。
+Goal: pick the skeleton that, once expanded into scripts and produced, is more likely to keep viewers watching episode after episode to the very end.
 
-怎么判由你决定。理由里引用原文。
+How you evaluate is up to you. Quote directly from the texts in your rationale.
 
-=== 选题卡 ===
+=== Story Concept Card ===
 {card}
 
-=== 甲 ===
+=== A ===
 {a}
 
-=== 乙 ===
+=== B ===
 {b}"""
 
-# 只判甲或乙，不设平；两种顺序判得不一样就算平。
+# Forced choice between A and B (no tie); opposing verdicts across swapped orders resolve to a tie.
 SKELETON_VERDICT = {"type": "object", "additionalProperties": False, "required": ["reason", "winner"],
-                    "properties": {"reason": {"type": "string"}, "winner": {"type": "string", "enum": ["甲", "乙"]}}}
+                    "properties": {"reason": {"type": "string"}, "winner": {"type": "string", "enum": ["A", "B"]}}}
 
 
 def premise_card(premise: str) -> str:
-    """需求全文去掉第一段（交付要求），剩下的就是选题卡。"""
+    """Strip the opening requirements paragraph from the premise file, returning the story concept card."""
     return read_text(EVALS / "premises" / f"{premise}.md").split("\n\n", 1)[1].strip()
 
 
 class Spec:
-    """一轮评审的设置：交付分几份、各步的提示词、比较维度、配对方式、分组用的随机种子。"""
+    """Per-round judging configuration: deliverable parts, prompts, dimensions, pairing mode, and random seed."""
 
     def __init__(self, **kw) -> None:
         self.__dict__.update(kw)
@@ -546,11 +564,11 @@ SPECS = {
     "001-open-brief": ROUND1,
     "002-topic": Spec(parts=TOPIC_PARTS, locate=TOPIC_LOCATE, card=TOPIC_CARD, card_schema=TOPIC_CARD_SCHEMA,
                       cluster=TOPIC_CLUSTER, duel=TOPIC_DUEL, dims=TOPIC_DIMS, tracks={"topic": ["topic"]},
-                      cluster_system="你是网文和短剧行业编辑，只按要求输出。",
-                      duel_system="你是严格、公正的评审，只按要求输出。", seed=20261020, pairing="all"),
+                      cluster_system="You are a web-fiction and short-drama acquisitions editor. Output strictly in the requested format.",
+                      duel_system="You are a strict, impartial judge. Output strictly in the requested format.", seed=20261020, pairing="all"),
     "003-skeleton": Spec(parts=SKELETON_PARTS, locate=SKELETON_LOCATE, card=None, card_schema=None, cluster=None,
                          duel=SKELETON_DUEL, dims={"skeleton": {}}, tracks={"skeleton": ["skeleton"]},
-                         cluster_system=None, duel_system="你是严格、公正的评审，只按要求输出。", seed=20261030,
+                         cluster_system=None, duel_system="You are a strict, impartial judge. Output strictly in the requested format.", seed=20261030,
                          pairing="all", verdict=SKELETON_VERDICT, bare=True, brief=premise_card("003-skeleton"),
                          max_chars=3000),
 }
@@ -558,7 +576,7 @@ SPECS = {
 
 def spec(premise: str) -> Spec:
     if premise not in SPECS:
-        sys.exit(f"{premise} 没有登记评审设置，见 judge.py 的 SPECS")
+        sys.exit(f"{premise} is not registered in SPECS in judge.py")
     return SPECS[premise]
 
 
@@ -566,10 +584,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=["locate", "pack", "cards", "cluster", "duel", "reveal"])
     ap.add_argument("premise")
-    ap.add_argument("--work", required=True, type=Path, help="放匿名稿和中间结果的目录（仓库之外）")
-    ap.add_argument("--judge", choices=["opus", "gpt"], default="opus", help="谁当评审；gpt 用来复核")
-    ap.add_argument("--sample", type=int, default=0, help="duel 只试判这么多对（固定种子抽，每对两种顺序）")
-    ap.add_argument("--pairs", default="", help="duel 只试判这几对，写成 编号:编号,编号:编号（每对两种顺序）")
+    ap.add_argument("--work", required=True, type=Path, help="Directory outside the repo for blind packets and intermediate files")
+    ap.add_argument("--judge", choices=["opus", "gpt"], default="opus", help="Judge model to use; gpt is for cross-checking")
+    ap.add_argument("--sample", type=int, default=0, help="For duel: pilot-judge only N sampled pairs (fixed seed, both orders)")
+    ap.add_argument("--pairs", default="", help="For duel: judge only specific pairs formatted as code:code,code:code (both orders)")
     args = ap.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     global JUDGE, RAW

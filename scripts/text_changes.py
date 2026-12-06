@@ -1,11 +1,11 @@
-"""列出本次刷新里新增或改动的第三方文字（GitHub 仓库简介、SKILL.md 说明），供人工过目。
+"""List added or modified third-party text (GitHub repo descriptions and SKILL.md summaries) for manual review.
 
-网站项目页直接展示这些文字，它们每周自动刷新、不经人工审核。这里对比 git HEAD 和工作区，
-被 lib.third_party_text 拦下（网站上不展示）的条目单独列出。
+Website project pages render this text directly after automated weekly refreshes. This script compares
+git HEAD against the working tree and lists entries blocked by lib.third_party_text separately.
 
-用法：
-  python3 scripts/text_changes.py               # 打印到终端
-  python3 scripts/text_changes.py --out FILE    # 有变化时写入 FILE，没有变化不生成文件
+Usage:
+  python3 scripts/text_changes.py               # print to stdout
+  python3 scripts/text_changes.py --out FILE    # write FILE when changes exist; omit if unchanged
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from lib import DATA, META_PATH, ROOT, third_party_text
 
 INDEX_PATH = DATA / "skill_index.json"
 SITE = "https://shortdramaskills.com"
-BODY_MAX = 60_000  # GitHub issue 正文上限是 65536 字符
+BODY_MAX = 60_000  # GitHub issue body limit is 65,536 characters
 
 
 def at_head(path: Path) -> dict:
@@ -33,11 +33,11 @@ def in_tree(path: Path) -> dict:
 
 
 def texts(meta: dict, index: dict) -> dict[tuple[str, str], str]:
-    """(仓库, 位置) → 文字。位置是「仓库简介」或 SKILL.md 路径。"""
+    """Map (repo, location) -> text, where location is 'repo description' or a SKILL.md path."""
     out = {}
     for repo, m in meta.get("repos", {}).items():
         if (m.get("description") or "").strip():
-            out[(repo, "仓库简介")] = m["description"].strip()
+            out[(repo, "repo description")] = m["description"].strip()
     for repo, entry in index.get("repos", {}).items():
         for k in entry.get("skills", []):
             if k.get("description"):
@@ -48,49 +48,49 @@ def texts(meta: dict, index: dict) -> dict[tuple[str, str], str]:
 def section(title: str, rows: list[tuple[tuple[str, str], str]]) -> list[str]:
     if not rows:
         return []
-    lines = [f"## {title}（{len(rows)}）", ""]
+    lines = [f"## {title} ({len(rows)})", ""]
     by_repo: dict[str, list[tuple[str, str]]] = {}
     for (repo, where), text in rows:
         by_repo.setdefault(repo, []).append((where, text))
     for repo, items in by_repo.items():
-        lines += [f"**{repo}** · [网站页面]({SITE}/skills/{repo.lower()}/) · [GitHub](https://github.com/{repo})", "",
+        lines += [f"**{repo}** · [Site page]({SITE}/skills/{repo.lower()}/) · [GitHub](https://github.com/{repo})", "",
                   "```text"]
-        # 放进代码块：第三方文字里的 @提及、链接、图片都不会在 issue 里生效
-        lines += [f"{where}: {text.replace('```', "'''")}" for where, text in items]
+        # Code fences prevent @mentions, links, and images in third-party text from rendering in GitHub issues
+        lines += [f"{where}: " + text.replace("```", "'''") for where, text in items]
         lines += ["```", ""]
     return lines
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, help="有变化时写入这个文件")
+    ap.add_argument("--out", type=Path, help="Write report to this file if changes exist")
     args = ap.parse_args()
 
     old = texts(at_head(META_PATH), at_head(INDEX_PATH))
     new = texts(in_tree(META_PATH), in_tree(INDEX_PATH))
     changed = [(key, new[key]) for key in sorted(new) if old.get(key) != new[key]]
     if not changed:
-        print("第三方文字没有变化")
+        print("No third-party text changes")
         return
 
     blocked = [(key, text) for key, text in changed if not third_party_text(text)]
     shown = [(key, text) for key, text in changed if third_party_text(text)]
     lines = [
-        "网站项目页会直接展示仓库简介和 SKILL.md 说明。下面是本次自动刷新里新增或改动的条目，扫一眼有没有广告、"
-        "引流或写给 AI 的指令。有问题的话，在 `data/ignore.toml` 里撤下整个项目，"
-        "或者在 `scripts/lib.py` 的 `THIRD_PARTY_BLOCK` 里加一条规则。",
+        "Website project pages display repository descriptions and SKILL.md summaries directly. Below are entries added "
+        "or modified during this refresh — scan for ads, spam, or prompt-injection attempts. If anything looks wrong, "
+        "remove the project in `data/ignore.toml` or add a pattern to `THIRD_PARTY_BLOCK` in `scripts/lib.py`.",
         "",
-        *section("已拦下，网站上不展示", blocked),
-        *section("新增或改动，已在网站上展示", shown),
+        *section("Blocked (hidden on site)", blocked),
+        *section("Added or changed (shown on site)", shown),
     ]
     body = "\n".join(lines)
     if len(body) > BODY_MAX:
         body = body[:BODY_MAX].rsplit("\n", 1)[0]
         if body.count("```") % 2:
             body += "\n```"
-        body += "\n\n（内容太长，后面的省略了，完整差异见本次提交里的 data/ 改动。）\n"
+        body += "\n\n(Output truncated due to length; see the data/ diff in this commit for the full changes.)\n"
 
-    print(f"第三方文字：{len(shown)} 条新增或改动，{len(blocked)} 条被拦下")
+    print(f"Third-party text: {len(shown)} added or changed, {len(blocked)} blocked")
     if args.out:
         args.out.write_text(body, encoding="utf-8")
     else:

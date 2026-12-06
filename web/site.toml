@@ -1,18 +1,18 @@
-# 网站配置。页面内容来自 data/ 和 web/content/，由 scripts/build_site.py 生成到 web/dist/。
+# Site configuration. Page content comes from data/ and web/content/, built into web/dist/ by scripts/build_site.py.
 
 base_url = "https://shortdramaskills.com"
-repo     = "UnderleveledBuilder/awesome-short-drama-skills"
+repo     = "mistykoyalzoho/awesome-short-drama-skills"
 og_image = "/static/og.png"
 
-# IndexNow 密钥：网站根目录会生成 <key>.txt，用于向 Bing 等搜索引擎推送新页面
+# IndexNow key: generates <key>.txt at the site root for notifying Bing and other search engines of updated pages
 indexnow_key = "e26ef76d42aa1f0d4a9faab509a5d395"
 
-# 站长平台的所有权验证标签，验证通过后不要删
+# Search engine webmaster ownership verification meta tags
 [verify]
 baidu-site-verification = "codeva-5Z89R6cE6k"
 bytedance-verification-code = "TWNeT0qVSXQ5qaWuGJ2L"
 
-# 公众号。name 留空时不显示关注入口；qr 是 web/static/ 下的二维码文件名
-[wechat]
+# Optional community/newsletter link; leave name empty to hide
+[community]
 name = ""
 qr   = ""

@@ -1,6 +1,6 @@
 name: Update
 
-# 2026-11-13 起只能手动触发：每周一的刷新改在维护者自己的机器上按同样步骤跑，这个文件留作参考。
+# Manual dispatch only: weekly refreshes follow these same steps locally; kept here for reference.
 on:
   workflow_dispatch:
 
@@ -24,42 +24,42 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 刷新元数据
+      - name: Refresh metadata
         run: python scripts/refresh.py --fix-renames
 
-      - name: 刷新 SKILL.md 索引（网站项目页用）
-        continue-on-error: true   # 只影响网站项目页；失败时沿用上次的索引，不挡 README
+      - name: Refresh SKILL.md index (used by website project pages)
+        continue-on-error: true   # Only affects website project pages; keep prior index on failure without blocking README
         run: python scripts/index_skills.py
 
-      - name: 生成 README
+      - name: Build README
         run: python scripts/build.py
 
-      - name: 列出第三方文字变化
+      - name: List third-party text changes
         continue-on-error: true
         run: python scripts/text_changes.py --out text-changes.md
 
-      - name: 提交变更
+      - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data README.md README.en.md
+          git add data README.md
           if git diff --cached --quiet; then
-            echo "没有变化"
+            echo "No changes"
           else
-            git commit -m "chore: 刷新元数据与 README"
+            git commit -m "chore: refresh metadata and README"
             git push
           fi
 
-      - name: 搜索候选项目
+      - name: Discover candidate projects
         if: github.event_name != 'push'
         run: |
           python scripts/discover.py --days 7 --out candidates.md
           if grep -q '^| \[' candidates.md; then
-            gh issue create --title "候选项目 $(date +%F)" --body-file candidates.md
+            gh issue create --title "Candidate projects $(date +%F)" --body-file candidates.md
           fi
 
-      - name: 第三方文字变化开成 issue
+      - name: Open issue for third-party text changes
         run: |
           if [ -f text-changes.md ]; then
-            gh issue create --title "网站上的第三方文字有变化 $(date +%F)" --body-file text-changes.md
+            gh issue create --title "Third-party website text changes $(date +%F)" --body-file text-changes.md
           fi

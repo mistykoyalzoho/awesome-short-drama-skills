@@ -1,7 +1,9 @@
-"""实测记录页：/evals/<轮次>/ 下的总览、每次运行、每场盲比、故事卡、评审体检和过程记录。只出中文页。
+"""Evaluation record pages: overview, individual runs, blind comparisons, story cards,
+judge health checks, and process timeline under /evals/<round>/.
 
-由 build_site.py 调用。页面上的数字都是生成网站时从 evals/runs/<轮次>/ 现算的（见 evals/stats.py），
-日志、匿名稿和评审提示词也都从仓库里的文件读，不手抄。只用标准库。
+Called by build_site.py. All figures on these pages are computed at site build time
+from evals/runs/<round>/ (see evals/stats.py); logs, blinded drafts, and judge prompts
+are read directly from repository files rather than copied by hand. Standard library only.
 """
 from __future__ import annotations
 
@@ -23,25 +25,33 @@ import run as runner  # noqa: E402
 from stats import Round, pct, wilson  # noqa: E402
 
 e = functools.partial(html.escape, quote=True)
-BJ = dt.timezone(dt.timedelta(hours=8))
-TRACK = {"script": "剧本", "outline": "人物大纲"}
-TRACK_PARTS = {"script": "第 1–3 集剧本", "outline": "人物小传和分集大纲"}
-JUDGE_NAME = {"opus": "Opus（主评）", "gpt": "GPT（复核）"}
+UTC = dt.timezone.utc
+TRACK = {"script": "Scripts", "outline": "Characters & outline"}
+TRACK_PARTS = {"script": "episodes 1–3 scripts", "outline": "character bios and episode outline"}
+JUDGE_NAME = {"opus": "Opus (primary)", "gpt": "GPT (second opinion)"}
 JUDGE_SHORT = {"opus": "Opus", "gpt": "GPT"}
-JUDGE_MODEL = {"opus": f"{judge.MODEL}，推理强度 {judge.EFFORT}，经 Claude Code 无头模式，不给任何工具",
-               "gpt": f"{judge.GPT_MODEL}，推理强度 {judge.GPT_EFFORT}，经 Codex CLI，只读沙箱、空目录"}
-WTL = {"W": "赢", "T": "平", "L": "输"}
-BLOCKED = re.compile(r"Permission to use \w+ has been denied|denied by your permission settings|Operation not permitted"
-                     r"|deny network-outbound")
-LOG_NAMES = {"pilot": "试点", "check": "沙箱自检"}
+JUDGE_MODEL = {
+    "opus": f"{judge.MODEL}, reasoning effort {judge.EFFORT}, via headless Claude Code with no tools",
+    "gpt": f"{judge.GPT_MODEL}, reasoning effort {judge.GPT_EFFORT}, via Codex CLI in a read-only sandbox and empty directory",
+}
+WTL = {"W": "Win", "T": "Tie", "L": "Loss"}
+BLOCKED = re.compile(
+    r"Permission to use \w+ has been denied|denied by your permission settings|Operation not permitted"
+    r"|deny network-outbound"
+)
+LOG_NAMES = {"pilot": "Pilot", "check": "Sandbox check"}
 
 
-def bj(ts: str) -> dt.datetime:
-    return dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(BJ)
+def utc(ts: str) -> dt.datetime:
+    return dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(UTC)
 
 
 def hm(ts: str) -> str:
-    return bj(ts).strftime("%H:%M")
+    return utc(ts).strftime("%H:%M")
+
+
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def doc(text: str, cls: str = "doc") -> str:
@@ -54,7 +64,7 @@ def money(x: float) -> str:
 
 def ci(k: int, n: int) -> str:
     lo, hi = wilson(k, n)
-    return f"{pct(k, n)}（95% 区间 {lo:.0%}–{hi:.0%}）"
+    return f"{pct(k, n)} (95% CI {lo:.0%}–{hi:.0%})"
 
 
 def wtl(rec: list[int] | None) -> str:
@@ -62,7 +72,7 @@ def wtl(rec: list[int] | None) -> str:
 
 
 def block_text(content) -> str:
-    """工具返回的正文：字符串，或者一串文字块和图片块。"""
+    """Body returned by a tool call: either a plain string or a list of text/image blocks."""
     if isinstance(content, str):
         return content
     out = []
@@ -70,7 +80,7 @@ def block_text(content) -> str:
         if b.get("type") == "text":
             out.append(b["text"])
         elif b.get("type") == "image":
-            out.append("（图片）")
+            out.append("(image)")
         else:
             out.append(json.dumps(b, ensure_ascii=False))
     return "\n".join(out)
@@ -99,15 +109,20 @@ class Record:
             for n in range(1, self.r.runs_per + 1):
                 d = self.r.dir / s / f"run-{n}"
                 self.meta[f"{s}.run-{n}"] = json.loads((d / "run.json").read_text(encoding="utf-8"))
-        # 评审调用的原始返回和提示词指纹；第一轮只存了 GPT 的，第二轮起两位评审都有
-        self.raw_calls = {j: {p.stem: json.loads(p.read_text(encoding="utf-8"))
-                              for p in sorted((self.r.dir / "judge-raw" / j).glob("*.json"))} for j in JUDGE_NAME}
+        # Raw judge responses and prompt hashes; round one only stored GPT's, round two onward stored both judges
+        self.raw_calls = {
+            j: {
+                p.stem: json.loads(p.read_text(encoding="utf-8"))
+                for p in sorted((self.r.dir / "judge-raw" / j).glob("*.json"))
+            }
+            for j in JUDGE_NAME
+        }
 
-    # ── 名字和链接 ──
+    # -- Names and links --
 
     def name(self, slug: str) -> str:
         if slug == "baseline":
-            return "对照组（不装 skill）"
+            return "Control (no skill)"
         s = self.site.d.by_repo.get(slug.replace("__", "/").lower())
         return self.display_name(s) if s else slug.replace("__", "/")
 
@@ -117,20 +132,26 @@ class Record:
 
     def run_link(self, run: str, text: str | None = None) -> str:
         slug, n = run.rsplit(".", 1)
-        return f'<a href="{self.run_url(run)}">{e(text or self.name(slug) + " · 第 " + n.split("-")[1] + " 次")}</a>'
+        return f'<a href="{self.run_url(run)}">{e(text or self.name(slug) + " · Run " + n.split("-")[1])}</a>'
 
     def duel_url(self, track: str, run: str) -> str:
         return f"{self.base}duels/{track}-{self.r.code_of[run]}-{self.r.code_of['baseline.' + run.rsplit('.', 1)[1]]}/"
 
-    def page(self, path: str, title: str, description: str, body: str, crumbs: list[tuple[str, str]] = (),
-             wide: bool = False) -> None:
-        trail = [("实测", "/evals/"), (self.title + "记录", self.base), *crumbs]
+    def page(
+        self,
+        path: str,
+        title: str,
+        description: str,
+        body: str,
+        crumbs: list[tuple[str, str]] = (),
+        wide: bool = False,
+    ) -> None:
+        trail = [("Tests", "/evals/"), (f"{self.title} record", self.base), *crumbs]
         if path == self.base:
             trail = trail[:2]
-        self.site.page("zh", path, title=title, description=description, body=body, crumbs=trail,
-                       zh_only=True, wide=wide)
+        self.site.page(path, title=title, description=description, body=body, crumbs=trail, wide=wide)
 
-    # ── 总览 ──
+    # -- Overview --
 
     def overview(self) -> None:
         r = self.r
@@ -140,131 +161,203 @@ class Record:
         groups = {j: len(g) for j, g in r.groups.items()}
         n_calls = {j: len(d) for j, d in r.duels.items()}
         steps = [
-            ("#input", "需求", "一份开放题：只写篇幅和三项交付，不给题材、人物和情节"),
-            ("#runs", f"运行 {n_runs} 次", f"{len(self.repos) - 1} 个 skill 加 1 个不装 skill 的对照组，各跑 {r.runs_per} 次，"
-                                         f"同一个模型、同一条开场指令和固定回复，按 API 价格折算共 {money(cost)}"),
-            ("#runs", "找出三项交付", "每次运行可能写出很多文件，先认出哪个是人物小传、分集大纲、剧本，人工核对"),
-            (f"{self.tree}blind", f"匿名打包 {len(list((r.dir / 'blind').glob('*.md')))} 份",
-             "每次运行拆成小传、大纲、剧本三份，随机三位编号，抹掉 skill 名、仓库名和作者名"),
-            (f"{self.base}stories/", f"故事卡 {len(r.cards)} 张，分组",
-             "每份稿子抽一张故事卡，再按「换个名字就是同一个故事」分组："
-             + "，".join(f"{JUDGE_NAME[j][:-4]} 分 {g} 组" for j, g in groups.items())),
-            (f"{self.base}duels/", f"盲比 {len(r.verdicts('opus'))} 对",
-             "每个 skill 的第 n 次运行和对照组的第 n 次比，剧本和人物大纲两项，甲乙对调各比一次："
-             + "，".join(f"{JUDGE_NAME[j]} {c} 次" for j, c in n_calls.items())),
-            ("#results", "汇总", "两种顺序都判它赢才算赢，都判对照组赢才算输，其余算平"),
-            (f"{self.base}checks/", "评审体检", "换序是否一致、偏不偏甲、偏不偏长稿、引文找不找得到、两位评审合不合"),
-            (f"{self.base}timeline/", "过程记录", "试点、自检、中途改过什么，按时间排，附原始日志"),
+            ("#input", "Brief", "An open brief: specifies format and three deliverables, with no genre, characters, or plot"),
+            (
+                "#runs",
+                f"{n_runs} runs",
+                f"{len(self.repos) - 1} skills plus 1 no-skill control, {r.runs_per} runs each, "
+                f"same model, same opening prompt and fixed reply; {money(cost)} total at API rates",
+            ),
+            (
+                "#runs",
+                "Locate deliverables",
+                "Each run can produce many files; identify the character bios, episode outline, and scripts, then verify by hand",
+            ),
+            (
+                f"{self.tree}blind",
+                f"{len(list((r.dir / 'blind').glob('*.md')))} blinded files",
+                "Split each run into bios, outline, and scripts with random 3-digit IDs, scrubbing skill, repo, and author names",
+            ),
+            (
+                f"{self.base}stories/",
+                f"{len(r.cards)} story cards & clustering",
+                "Extract one factual story card per draft, then group stories that are essentially the same plot under different names: "
+                + ", ".join(f"{JUDGE_SHORT[j]} found {g} groups" for j, g in groups.items()),
+            ),
+            (
+                f"{self.base}duels/",
+                f"{len(r.verdicts('opus'))} blind comparisons",
+                "Compare each skill's run n against the control's run n on scripts and characters & outline, in both A/B orders: "
+                + ", ".join(f"{JUDGE_NAME[j]} {c} calls" for j, c in n_calls.items()),
+            ),
+            (
+                "#results",
+                "Summary",
+                "Counts as a win only when the skill wins in both A/B orders, a loss when the control wins in both, and a tie otherwise",
+            ),
+            (
+                f"{self.base}checks/",
+                "Judge health checks",
+                "Order consistency, position bias, length bias, quote verification, and inter-judge agreement",
+            ),
+            (
+                f"{self.base}timeline/",
+                "Process log",
+                "Pilots, sandbox checks, and mid-round adjustments in chronological order, with raw logs",
+            ),
         ]
-        flow = "".join(f'<li><a href="{h}"><b>{i}. {e(t)}</b><span>{e(s)}</span></a></li>'
-                       for i, (h, t, s) in enumerate(steps, 1))
-        body = [f"<h1>{e(self.title)}实测记录：剧本类 skill · 开放题</h1>",
-                '<p class="lead">这一页把第一轮实测的全过程摆出来：给了 agent 什么、每次运行它做了什么、评审看到了什么、'
-                '怎么判的。每一步都能点开看原始的输入和输出。页面上的数字都是生成网站时从仓库里的原始数据现算的。</p>',
-                f'<p class="sub">结论和逐个点评见<a href="/evals/#round-1">实测页</a>。这里只放过程和证据。</p>',
-                f'<ol class="flow">{flow}</ol>']
+        flow = "".join(
+            f'<li><a href="{h}"><b>{i}. {e(t)}</b><span>{e(s)}</span></a></li>'
+            for i, (h, t, s) in enumerate(steps, 1)
+        )
+        body = [
+            f"<h1>{e(self.title)} evaluation record: Script-writing skills · Open brief</h1>",
+            '<p class="lead">This page lays out the entire first evaluation round: everything given to the agent, '
+            "every step of each run, what the judges saw, and how they decided. Every step opens into its raw inputs "
+            "and outputs. All figures on this page are recomputed from raw repository data when the site builds.</p>",
+            '<p class="sub">See the <a href="/evals/#round-1">Tests page</a> for conclusions and per-skill notes. '
+            "This page only holds the process and raw evidence.</p>",
+            f'<ol class="flow">{flow}</ol>',
+        ]
 
-        body.append('<h2 id="input">给 agent 的全部输入</h2>'
-                    '<p>每次运行都在一个新建的空目录里，目录里只有这份需求（premise.md）和装好的 skill。</p>'
-                    f'<h3>需求原文（premise.md）</h3>{doc(prem)}'
-                    '<h3>开场指令</h3><ul>'
-                    f'<li>对照组：<code>{e(runner.TASK)}</code></li>'
-                    f'<li>有入口 skill 的：<code>/入口skill名 {e(runner.TASK)}</code>，入口写在 '
-                    f'<a href="{self.raw}contestants.toml">contestants.toml</a></li>'
-                    f'<li>工具箱型、没有单一入口的：<code>{e(runner.TASK_TOOLKIT)}</code></li></ul>'
-                    '<h3>之后每一轮的固定回复</h3>'
-                    f'{doc(runner.REPLY.replace("{k}", "n"))}'
-                    '<p>n 是运行编号：第 1 次运行选第 1 个方案，第 2 次选第 2 个，第 3 次选第 3 个。skill 不给方案就自己定。</p>'
-                    '<h3>什么时候停</h3>'
-                    f'<p>一轮结束后，如果 agent 没在提问、这一轮也没再改文件，而且目录里已经有产出，就算写完；'
-                    f'连续三轮没改文件也停；最多 {runner.MAX_TURNS} 轮。代码见 '
-                    f'<a href="{self.repo_url}/blob/main/evals/run.py">evals/run.py</a>。</p>')
+        body.append(
+            '<h2 id="input">Everything given to the agent</h2>'
+            "<p>Each run starts in a fresh empty directory containing only this brief (premise.md) and the installed skill.</p>"
+            f"<h3>Original brief (premise.md)</h3>{doc(prem)}"
+            "<h3>Opening prompt</h3><ul>"
+            f"<li>Control: <code>{e(runner.TASK)}</code></li>"
+            f"<li>With an entry skill: <code>/{e('<entry-skill>')} {e(runner.TASK)}</code> — entry skills are listed in "
+            f'<a href="{self.raw}contestants.toml">contestants.toml</a></li>'
+            f"<li>Toolkit-style repos without a single entry skill: <code>{e(runner.TASK_TOOLKIT)}</code></li></ul>"
+            "<h3>Fixed reply for every subsequent turn</h3>"
+            f'{doc(runner.REPLY.replace("{k}", "n"))}'
+            "<p>Here n is the run number: run 1 picks option 1, run 2 picks option 2, and run 3 picks option 3. "
+            "If the skill does not offer options, it decides on its own.</p>"
+            "<h3>Stopping rule</h3>"
+            "<p>After a turn finishes, if the agent is not asking a question, made no file edits during that turn, "
+            "and the workspace already contains deliverables, the run stops; three consecutive turns with no file edits "
+            f"also stop the run; maximum {runner.MAX_TURNS} turns. See "
+            f'<a href="{self.repo_url}/blob/main/evals/run.py">evals/run.py</a>.</p>'
+        )
 
         body.append(self.env_html())
-
         body.append(self.runs_html())
 
-        body.append('<h2 id="results">汇总：和对照组比</h2>'
-                    '<p>每格是三次运行的「赢-平-输」。一次运行算赢，要两种先后顺序都判它赢；都判对照组赢算输；其余算平。'
-                    '主结果以 Opus 为准，GPT 是复核；两位评审结论不同的对子在<a href="'
-                    f'{self.base}duels/">盲比列表</a>里标「有争议」。</p>')
+        body.append(
+            '<h2 id="results">Summary: vs. control</h2>'
+            "<p>Each cell shows Wins-Ties-Losses across three runs. A run counts as a win only when both A/B orders "
+            "favor the skill, a loss when both favor the control, and a tie otherwise. Primary results follow Opus, "
+            "with GPT as a second opinion; pairs where the two judges disagree are marked \"Disputed\" in the "
+            f'<a href="{self.base}duels/">blind comparisons list</a>.</p>'
+        )
         body.append(self.results_table())
         body.append(self.pooled())
 
         body.append(self.verify_html())
-        self.page(self.base, f"{self.title}实测记录：10 个短剧剧本 skill 的全部运行、盲比和评审过程",
-                  f"AI 短剧 skill {self.title}实测的完整记录：给 agent 的全部输入、{n_runs} 次运行的每一步、"
-                  "匿名稿、每一场盲比的提示词和判决、评审体检和过程记录，数字从原始数据现算。", "".join(body))
+        self.page(
+            self.base,
+            f"{self.title} evaluation record: all runs, blind comparisons, and judging for 10 short-drama script skills",
+            f"Full record of {self.title.lower()} of our AI short-drama skill tests: everything given to the agent, "
+            f"every step of all {n_runs} runs, blinded drafts, every comparison prompt and verdict, judge health checks, "
+            "and the process log, computed directly from raw data.",
+            "".join(body),
+        )
 
     def env_html(self) -> str:
-        """总览页的「环境和权限」一节。"""
+        """Environment and permissions section on the overview page."""
         body: list[str] = []
-        allow, deny = runner.ALLOWED + ["Edit(/<工作目录>/**)", "Write(/<工作目录>/**)"], runner.DENIED + [
-            "Read(/<其他参赛者的工作目录>/**)", "Read(/<克隆的仓库>/**)", "Read(/<日志目录>/**)"]
-        settings = {"sandbox": {"enabled": True, "failIfUnavailable": True, "autoAllowBashIfSandboxed": True,
-                                "allowUnsandboxedCommands": False,
-                                "network": {"allowedDomains": [], "allowLocalBinding": False},
-                                "filesystem": {"denyRead": ["~/", "<所有工作目录的上一级>"], "allowRead": ["<工作目录>"]}}}
+        allow = runner.ALLOWED + ["Edit(/<workspace>/**)", "Write(/<workspace>/**)"]
+        deny = runner.DENIED + [
+            "Read(/<other-contestants-workspace>/**)",
+            "Read(/<cloned-repos>/**)",
+            "Read(/<logs-dir>/**)",
+        ]
+        settings = {
+            "sandbox": {
+                "enabled": True,
+                "failIfUnavailable": True,
+                "autoAllowBashIfSandboxed": True,
+                "allowUnsandboxedCommands": False,
+                "network": {"allowedDomains": [], "allowLocalBinding": False},
+                "filesystem": {
+                    "denyRead": ["~/", "<parent-of-all-workspaces>"],
+                    "allowRead": ["<workspace>"],
+                },
+            }
+        }
         m0 = next(iter(self.meta.values()))
-        body.append('<h2 id="env">环境和权限</h2><dl class="facts">'
-                    f'<dt>agent</dt><dd>Claude Code {e(m0["claude_code"].split()[0])}，无头模式（claude -p），'
-                    f'模型 {e(m0["model"])}，推理强度 {e(m0["effort"])}</dd>'
-                    '<dt>设置来源</dt><dd>只读工作目录里的项目设置（--setting-sources project），不连任何 MCP，'
-                    '不读运行者本机的个人指令和记忆</dd>'
-                    '<dt>权限模式</dt><dd>dontAsk：不在允许清单里的工具一律拒绝，不会停下来问人</dd>'
-                    f'<dt>允许</dt><dd>{"、".join(f"<code>{e(a)}</code>" for a in allow)}</dd>'
-                    f'<dt>拒绝</dt><dd>{"、".join(f"<code>{e(d)}</code>" for d in deny)}</dd>'
-                    '<dt>命令行</dt><dd>python3 3.14、node 26 可用，没装 matplotlib 之类的第三方库；沙箱里不能联网，装不了包</dd>'
-                    '</dl><p>Bash 全部放行，但每条命令都关在系统沙箱（macOS Seatbelt）里：不能联网，不能读运行者的主目录，'
-                    '不能读别的参赛者的目录，只能写自己的工作目录。沙箱设置（尖括号是每次运行的实际路径）：</p>'
-                    f'{doc(json.dumps(settings, ensure_ascii=False, indent=2), "code")}'
-                    f'<p>这套设置是怎么定下来的、试过哪些不行，见<a href="{self.base}timeline/">过程记录</a>。</p>')
+        body.append(
+            '<h2 id="env">Environment &amp; permissions</h2><dl class="facts">'
+            f'<dt>Agent</dt><dd>Claude Code {e(m0["claude_code"].split()[0])}, headless mode (claude -p), '
+            f'model {e(m0["model"])}, reasoning effort {e(m0["effort"])}</dd>'
+            "<dt>Setting sources</dt><dd>Project settings inside the workspace only (--setting-sources project), "
+            "no MCP servers connected, no host personal instructions or memory loaded</dd>"
+            "<dt>Permission mode</dt><dd>dontAsk: any tool outside the allowlist is denied immediately without prompting</dd>"
+            f'<dt>Allowed</dt><dd>{", ".join(f"<code>{e(a)}</code>" for a in allow)}</dd>'
+            f'<dt>Denied</dt><dd>{", ".join(f"<code>{e(d)}</code>" for d in deny)}</dd>'
+            "<dt>CLI tools</dt><dd>python3 3.14 and node 26 available, without third-party packages like matplotlib; "
+            "no network access inside the sandbox, so packages cannot be installed</dd>"
+            "</dl><p>Bash is allowed, but every command runs inside the OS sandbox (macOS Seatbelt): no network access, "
+            "no reading the host home directory or other entrants' workspaces, and writes restricted to the run's own "
+            "workspace. Sandbox configuration (angle brackets denote per-run paths):</p>"
+            f'{doc(json.dumps(settings, ensure_ascii=False, indent=2), "code")}'
+            f'<p>See the <a href="{self.base}timeline/">process log</a> for how this setup was chosen and what failed during testing.</p>'
+        )
         return "".join(body)
 
     def runs_html(self) -> str:
-        """总览页的运行列表：每个参赛者每次运行一格。"""
+        """Run matrix on the overview page: one cell per entrant per run."""
         body: list[str] = []
         r, n_runs = self.r, len(self.meta)
-        body.append(f'<h2 id="runs">{n_runs} 次运行</h2><p>点进去能看到这次运行的每一轮、每一次工具调用和它的返回、'
-                    '写出的全部文件。</p><table class="tbl"><thead><tr><th>参赛者</th>'
-                    + "".join(f"<th>第 {n} 次</th>" for n in range(1, r.runs_per + 1)) + "</tr></thead><tbody>")
+        body.append(
+            f'<h2 id="runs">{n_runs} runs</h2><p>Open any cell to inspect every turn, every tool call and its output, '
+            'and every file written.</p><table class="tbl"><thead><tr><th>Entrant</th>'
+            + "".join(f"<th>Run {n}</th>" for n in range(1, r.runs_per + 1))
+            + "</tr></thead><tbody>"
+        )
         for repo in self.repos:
             s = repo.replace("/", "__")
             cells = []
             for n in range(1, r.runs_per + 1):
                 k = f"{s}.run-{n}"
                 m = self.meta[k]
-                cells.append(f'<td><a href="{self.run_url(k)}">{e(self.story_title(k))}</a><br><small>{m["turns"]} 轮 · '
-                             f'{self.minutes(m)} 分钟 · {money(self.run_cost(k))}</small></td>')
+                cells.append(
+                    f'<td><a href="{self.run_url(k)}">{e(self.story_title(k))}</a><br>'
+                    f'<small>{m["turns"]} turns · {self.minutes(m)} min · {money(self.run_cost(k))}</small></td>'
+                )
             body.append(f"<tr><th>{self.name_cell(s)}</th>{''.join(cells)}</tr>")
         body.append("</tbody></table>")
         return "".join(body)
 
     def verify_html(self) -> str:
-        """总览页的「怎么核对」一节。"""
+        """Verification section on the overview page."""
         body: list[str] = []
-        body.append('<h2 id="verify">怎么核对</h2><ul>'
-                    f'<li>全部原始数据在 <a href="{self.tree}">GitHub</a>：每次运行的产出、问答记录、原始日志（logs/）、'
-                    f'评审看到的匿名稿（blind/）、编号和出处的对应表（blind_key.json）、{self.raw_files}。</li>'
-                    f'<li>原始日志公开前用 <a href="{self.repo_url}/blob/main/evals/clean_logs.py">clean_logs.py</a> 清理过：'
-                    '去掉本机路径、用户名、额度用量和 Claude Code 的内部记录，其余原样保留。删了什么写在脚本开头。</li>'
-                    f'<li><a href="{self.raw}MANIFEST.sha256">MANIFEST.sha256</a> 记着这一轮每个文件的 sha256 指纹。'
-                    f'运行 <code>python3 evals/verify.py {e(self.premise)}</code> 会逐个核对指纹，重建每一场评审的提示词，'
-                    f'{self.fingerprints}，再把本页的数字重算一遍。</li>'
-                    '<li>skill 作者如果觉得自己的 skill 装错了、跑错了或者记录有误，'
-                    f'可以在 <a href="{self.repo_url}/issues/new">GitHub 提 issue</a>，我们会对着原始日志核对，公开答复。</li></ul>')
+        body.append(
+            '<h2 id="verify">How to verify</h2><ul>'
+            f'<li>All raw data lives on <a href="{self.tree}">GitHub</a>: every run\'s outputs and transcript, '
+            f"raw logs (logs/), blinded drafts seen by judges (blind/), the ID-to-source mapping (blind_key.json), "
+            f"and {self.raw_files}.</li>"
+            f'<li>Before publication, raw logs were scrubbed with <a href="{self.repo_url}/blob/main/evals/clean_logs.py">clean_logs.py</a>: '
+            "local paths, usernames, quota details, and Claude Code internal records were removed while keeping everything else intact. "
+            "The exact scrubbing rules are documented at the top of the script.</li>"
+            f'<li><a href="{self.raw}MANIFEST.sha256">MANIFEST.sha256</a> records the SHA-256 hash of every file in this round. '
+            f"Running <code>python3 evals/verify.py {e(self.premise)}</code> checks every hash, rebuilds every judge prompt, "
+            f"{self.fingerprints}, and recomputes the numbers on this page.</li>"
+            "<li>If a skill author believes their skill was installed incorrectly, run unfairly, or recorded inaccurately, "
+            f'please <a href="{self.repo_url}/issues/new">open an issue on GitHub</a>; we will check against the raw logs and reply publicly.</li></ul>'
+        )
         return "".join(body)
 
     def name_cell(self, slug: str) -> str:
         if slug == "baseline":
-            return "对照组<br><small>不装 skill</small>"
+            return "Control<br><small>no skill</small>"
         s = self.site.d.by_repo.get(slug.replace("__", "/").lower())
         return f'<a href="{self.repo_path(s)}">{e(self.name(slug))}</a>' if s else e(self.name(slug))
 
     def story_title(self, run: str) -> str:
         code = self.r.code_of[run]
         card = next(c for c in self.r.cards if c["code"] == code)
-        return f"《{card['title']}》"
+        return f'"{card["title"]}"'
 
     def minutes(self, m: dict) -> int:
         return round((dt.datetime.fromisoformat(m["finished"]) - dt.datetime.fromisoformat(m["started"])).seconds / 60)
@@ -287,8 +380,11 @@ class Record:
             cells = "".join(f"<td>{wtl(rec[j].get((s, t)))}</td>" for t in TRACK for j in rec)
             n_disp = sum(1 for t, run in disputed if run.startswith(s + "."))
             rows.append(f"<tr><th>{self.name_cell(s)}</th>{cells}<td>{n_disp or ''}</td></tr>")
-        return (f'<table class="tbl"><thead><tr><th>参赛者</th>{head}<th>有争议</th></tr></thead>'
-                f'<tbody>{"".join(rows)}</tbody></table><p class="sub">按参赛名单的顺序排列，不是名次。</p>')
+        return (
+            f'<table class="tbl"><thead><tr><th>Entrant</th>{head}<th>Disputed</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>'
+            '<p class="sub">Listed in roster order, not ranked.</p>'
+        )
 
     def pooled(self) -> str:
         r = self.r
@@ -298,15 +394,20 @@ class Record:
             for t in TRACK:
                 vs = [o for (tt, _), o in outs.items() if tt == t]
                 w, n = vs.count("W"), len(vs)
-                lines.append(f"<li>{JUDGE_NAME[j]}，{TRACK[t]}：{n} 对里 skill 赢 {w} 对，赢的比例 {ci(w, n)}，"
-                             f"平 {vs.count('T')}，输 {vs.count('L')}</li>")
+                lines.append(
+                    f"<li>{JUDGE_NAME[j]}, {TRACK[t]}: skills won {w} of {n} pairs, "
+                    f"win rate {ci(w, n)}, {vs.count('T')} ties, {vs.count('L')} losses</li>"
+                )
         lo, hi = wilson(3, 3)
-        return ("<h3>误差有多大</h3>"
-                f"<p>每个 skill 只跑了 {r.runs_per} 次。三次全赢，95% 置信区间也只能说到 {lo:.0%}–{hi:.0%}："
-                "能看出方向，分不出名次，所以这里不排名。把 10 个 skill 合在一起看：</p>"
-                f"<ul>{''.join(lines)}</ul>")
+        return (
+            "<h3>How wide is the uncertainty?</h3>"
+            f"<p>Each skill only ran {r.runs_per} times. Even a 3-0 sweep has a 95% confidence interval of {lo:.0%}–{hi:.0%}: "
+            "enough to see direction, not enough to rank skills against each other, so we do not rank them here. "
+            "Pooling all 10 skills together:</p>"
+            f"<ul>{''.join(lines)}</ul>"
+        )
 
-    # ── 每次运行 ──
+    # -- Individual runs --
 
     def run_pages(self) -> None:
         for run in self.meta:
@@ -315,7 +416,7 @@ class Record:
     def prompts(self, run: str) -> list[str]:
         slug, n = run.rsplit(".", 1)
         md = (self.r.dir / slug / n / "transcript.md").read_text(encoding="utf-8")
-        return [m.group(1) for m in re.finditer(r"## 第 \d+ 轮\n\n\*\*用户：\*\*\n\n(.*?)\n\n\*\*", md, re.S)]
+        return [m.group(1) for m in re.finditer(r"## Turn \d+\n\n\*\*User:?\*\*:?\n\n(.*?)\n\n\*\*", md, re.S)]
 
     def run_page(self, run: str) -> None:
         slug, n = run.rsplit(".", 1)
@@ -324,49 +425,77 @@ class Record:
         code = r.code_of[run]
         d = r.dir / slug / n
         events = self.events(run)
-        tools = sum(1 for ev in events if ev["type"] == "assistant"
-                    for b in ev["message"]["content"] if b.get("type") == "tool_use")
+        tools = sum(
+            1
+            for ev in events
+            if ev["type"] == "assistant"
+            for b in ev["message"]["content"]
+            if b.get("type") == "tool_use"
+        )
         repo = m["repo"]
-        src = (f'<a href="https://github.com/{e(repo)}/tree/{e(m["commit"])}">{e(repo)}@{e(m["commit"][:8])}</a>'
-               if m.get("commit") else "不装 skill")
-        installed = "、".join(f"<code>{e(x)}</code>" for x in m.get("installed", [])) or "无"
-        card = next((c for c in r.cards if c["code"] == code), None)  # 第三轮不抽故事卡
+        src = (
+            f'<a href="https://github.com/{e(repo)}/tree/{e(m["commit"])}">{e(repo)}@{e(m["commit"][:8])}</a>'
+            if m.get("commit")
+            else "No skill installed"
+        )
+        installed = ", ".join(f"<code>{e(x)}</code>" for x in m.get("installed", [])) or "None"
+        card = next((c for c in r.cards if c["code"] == code), None)  # Round three does not extract story cards
         duels = self.run_duels(run)
-        body = [f"<h1>{e(self.name(slug))} · 第 {n.split('-')[1]} 次运行</h1>",
-                f'<p class="lead">{self.run_lead(run, card)}</p>',
-                '<dl class="facts">'
-                f"<dt>skill</dt><dd>{src}</dd><dt>装进工作目录的 skill</dt><dd>{installed}</dd>"
-                f"<dt>时间</dt><dd>{bj(m['started']).strftime('%Y-%m-%d %H:%M')}–{bj(m['finished']).strftime('%H:%M')}（北京时间），"
-                f"{self.minutes(m)} 分钟</dd>"
-                f"<dt>轮数</dt><dd>{m['turns']} 轮，工具调用 {tools} 次，按 API 价格折算 {money(self.run_cost(run))}</dd>"
-                f'<dt>匿名编号</dt><dd>{code}（评审只看到这个编号）'
-                + (f'· <a href="{self.base}stories/#card-{code}">故事卡</a>' if card else "") + "</dd>"
-                f"{duels}"
-                f'<dt>原始文件</dt><dd><a href="{self.tree}{e(slug)}/{n}">产出和问答记录</a> · '
-                f'<a href="{self.raw}logs/runs/{e(run)}.jsonl">原始日志</a></dd></dl>']
+        run_num = n.split("-")[1]
+        body = [
+            f"<h1>{e(self.name(slug))} · Run {run_num}</h1>",
+            f'<p class="lead">{self.run_lead(run, card)}</p>',
+            '<dl class="facts">'
+            f"<dt>Skill</dt><dd>{src}</dd><dt>Installed skills in workspace</dt><dd>{installed}</dd>"
+            f"<dt>Time</dt><dd>{utc(m['started']).strftime('%Y-%m-%d %H:%M')}–{utc(m['finished']).strftime('%H:%M')} (UTC), "
+            f"{self.minutes(m)} min</dd>"
+            f"<dt>Turns</dt><dd>{m['turns']} turns, {tools} tool calls, {money(self.run_cost(run))} at API rates</dd>"
+            f"<dt>Blinded ID</dt><dd>{code} (the only identifier shown to judges)"
+            + (f' · <a href="{self.base}stories/#card-{code}">Story card</a>' if card else "")
+            + "</dd>"
+            f"{duels}"
+            f'<dt>Raw files</dt><dd><a href="{self.tree}{e(slug)}/{n}">Outputs &amp; transcript</a> · '
+            f'<a href="{self.raw}logs/runs/{e(run)}.jsonl">Raw log</a></dd></dl>',
+        ]
         body.append(self.outputs(run, d))
-        body.append("<h2>过程</h2><p class=\"sub\">按时间顺序。点开工具调用能看到完整的输入和返回；"
-                    "思考的内容 Claude Code 不对外输出，日志里只有「在这里思考过多久」。</p>")
+        body.append(
+            '<h2>Execution log</h2><p class="sub">In chronological order. Expand any tool call to inspect its full '
+            "input and output; Claude Code does not expose raw thinking text, so the log only records how long it thought.</p>"
+        )
         body.append(self.render(events, self.prompts(run)))
-        self.page(self.run_url(run), f"{self.name(slug)} 第 {n.split('-')[1]} 次运行 · {self.title}实测记录",
-                  f"{self.name(slug)}在{self.title}实测里第 {n.split('-')[1]} 次运行的完整过程：每一轮的输入、"
-                  "每一次工具调用和返回、写出的文件。", "".join(body), [("运行", self.base + "#runs")])
+        self.page(
+            self.run_url(run),
+            f"{self.name(slug)} Run {run_num} · {self.title} evaluation record",
+            f"Complete execution trace for {self.name(slug)} run {run_num} in {self.title.lower()}: "
+            "every turn's input, every tool call and return value, and every file written.",
+            "".join(body),
+            [("Runs", self.base + "#runs")],
+        )
 
     def run_lead(self, run: str, card: dict) -> str:
-        return f"写了{e(self.story_title(run))}。{e(card['logline'])}"
+        return f"Wrote {e(self.story_title(run))}. {e(card['logline'])}"
 
     def run_duels(self, run: str) -> str:
-        """运行页上「这次运行参加了哪几场盲比」那一行。"""
+        """Row on a run page listing the blind comparisons this run entered."""
         slug, n = run.rsplit(".", 1)
-        return "" if slug == "baseline" else (
-            "<dt>盲比</dt><dd>" + " · ".join(f'<a href="{self.duel_url(t, run)}">{TRACK[t]}：和对照组第 {n.split("-")[1]} 次比</a>'
-                                            for t in TRACK) + "</dd>")
+        return (
+            ""
+            if slug == "baseline"
+            else (
+                "<dt>Blind comparisons</dt><dd>"
+                + " · ".join(
+                    f'<a href="{self.duel_url(t, run)}">{TRACK[t]}: vs. control run {n.split("-")[1]}</a>'
+                    for t in TRACK
+                )
+                + "</dd>"
+            )
+        )
 
-    deliv_label = "三项交付"
-    fingerprints = "和 GPT 调用时记下的提示词指纹比对"
-    raw_files = "故事卡、分组和每一场比较的判决"
+    deliv_label = "the three deliverables"
+    fingerprints = "compares them against the prompt hashes recorded during GPT calls"
+    raw_files = "story cards, clusters, and every comparison verdict"
     show_quotes = True
-    length_rule = "提示词写明「篇幅长不加分」。"
+    length_rule = 'The judge prompt explicitly states "longer is not better".'
 
     def outputs(self, run: str, d: Path) -> str:
         role = {}
@@ -381,16 +510,25 @@ class Record:
             tag = "".join(f'<span class="badge feat">{e(x)}</span>' for x in role.get(rel, []))
             if p.suffix.lower() in judge.TEXT:
                 text = p.read_text(encoding="utf-8", errors="replace")
-                rows.append(f'<details class="ev"><summary><code>{e(rel)}</code> {tag} <small>{len(text):,} 字</small>'
-                            f'</summary><div>{doc(text)}</div></details>')
+                rows.append(
+                    f'<details class="ev"><summary><code>{e(rel)}</code> {tag} <small>{len(text):,} chars</small>'
+                    f"</summary><div>{doc(text)}</div></details>"
+                )
             else:
-                rows.append(f'<p class="ev"><code>{e(rel)}</code> {tag} <small>非文本文件，'
-                            f'<a href="{self.raw}{e(run.rsplit(".", 1)[0])}/{run.rsplit(".", 1)[1]}/output/{e(rel)}">在 GitHub 上看</a></small></p>')
-        return (f"<h2>写出的文件</h2><p class=\"sub\">标了标签的是认定为{self.deliv_label}、拿去匿名打包的文件"
-                f"（<a href=\"{self.raw}deliverables.toml\">deliverables.toml</a>）。</p>{''.join(rows)}")
+                rows.append(
+                    f'<p class="ev"><code>{e(rel)}</code> {tag} <small>non-text file, '
+                    f'<a href="{self.raw}{e(run.rsplit(".", 1)[0])}/{run.rsplit(".", 1)[1]}/output/{e(rel)}">'
+                    "view on GitHub</a></small></p>"
+                )
+        return (
+            f'<h2>Files written</h2><p class="sub">Tagged files were identified as {self.deliv_label} '
+            f'and packed into the blinded evaluation packets (<a href="{self.raw}deliverables.toml">deliverables.toml</a>).</p>'
+            f"{''.join(rows)}"
+        )
 
     def render(self, events: list[dict], prompts: list[str] = ()) -> str:
-        """把一份日志画成时间线。stream-json 里没有用户输入，按轮次从 prompts 补；会话记录里的用户输入原样画。"""
+        """Render a JSONL event log as a timeline. stream-json logs omit user prompts,
+        so we backfill them per turn from prompts; interactive session logs already include user messages."""
         results = {}
         for ev in events:
             if ev["type"] == "user" and isinstance(ev["message"]["content"], list):
@@ -402,28 +540,34 @@ class Record:
         def start_turn(text: str) -> None:
             nonlocal turn
             turn += 1
-            out.append(f'<h3 id="turn-{turn}">第 {turn} 轮</h3><div class="prompt"><b>输入：</b>{doc(text)}</div>')
+            out.append(f'<h3 id="turn-{turn}">Turn {turn}</h3><div class="prompt"><b>Input:</b>{doc(text)}</div>')
 
         for ev in events:
             kind = ev["type"]
-            sub = ' sub' if ev.get("parent_tool_use_id") else ""
-            who = '<span class="badge">子 agent</span> ' if sub else ""
+            sub = " sub" if ev.get("parent_tool_use_id") else ""
+            who = '<span class="badge">Subagent</span> ' if sub else ""
             if kind == "system" and ev.get("subtype") == "init":
-                start_turn(prompts[turn] if turn < len(prompts) else "（输入没有记录）")
+                start_turn(prompts[turn] if turn < len(prompts) else "(input not recorded)")
             elif kind == "system" and ev.get("subtype") in ("task_started", "task_notification"):
-                verb = "开始" if ev["subtype"] == "task_started" else "结束"
-                out.append(f'<p class="ev think">后台子 agent「{e(ev.get("description") or ev.get("summary") or "")}」{verb}</p>')
+                verb = "started" if ev["subtype"] == "task_started" else "finished"
+                out.append(
+                    f'<p class="ev think">Background subagent "{e(ev.get("description") or ev.get("summary") or "")}" {verb}</p>'
+                )
             elif kind == "attachment":
-                out.append(f'<details class="ev"><summary>Claude Code 写进上下文的沙箱说明</summary>'
-                           f'<div>{doc(ev["attachment"].get("content", ""))}</div></details>')
+                out.append(
+                    "<details class=\"ev\"><summary>Sandbox notice injected into context by Claude Code</summary>"
+                    f'<div>{doc(ev["attachment"].get("content", ""))}</div></details>'
+                )
             elif kind == "user":
                 c = ev["message"]["content"]
                 texts = [c] if isinstance(c, str) else [b["text"] for b in c if b.get("type") == "text"]
                 if not texts:
                     continue
                 if ev.get("isMeta") or ev.get("isSynthetic"):
-                    out.append(f'<details class="ev{sub}"><summary>Claude Code 自动加进对话的内容（多为 skill 正文）'
-                               f'<small> {sum(map(len, texts)):,} 字</small></summary><div>{doc(chr(10).join(texts))}</div></details>')
+                    out.append(
+                        f'<details class="ev{sub}"><summary>Context injected automatically by Claude Code (usually skill instructions)'
+                        f"<small> {sum(map(len, texts)):,} chars</small></summary><div>{doc(chr(10).join(texts))}</div></details>"
+                    )
                 else:
                     start_turn("\n".join(texts))
             elif kind == "assistant":
@@ -431,68 +575,96 @@ class Record:
                     t = b.get("type")
                     if t == "thinking":
                         ms = ev.get("thinking_duration_ms")
-                        out.append(f'<p class="ev think{sub}">{who}思考{f" {ms / 1000:.0f} 秒" if ms and ms >= 1000 else ""}</p>')
+                        out.append(
+                            f'<p class="ev think{sub}">{who}Thought{f" for {ms / 1000:.0f}s" if ms and ms >= 1000 else ""}</p>'
+                        )
                     elif t == "text" and b["text"].strip():
-                        out.append(f'<div class="ev say{sub}">{who}<b>Agent：</b>{doc(b["text"])}</div>')
+                        out.append(f'<div class="ev say{sub}">{who}<b>Agent:</b>{doc(b["text"])}</div>')
                     elif t == "tool_use":
                         out.append(self.tool(b, results.get(b["id"]), sub, who))
             elif kind == "result":
                 bits = []
                 if ev.get("duration_ms"):
-                    bits.append(f"耗时 {ev['duration_ms'] / 60000:.1f} 分钟")
+                    bits.append(f"duration {ev['duration_ms'] / 60000:.1f} min")
                 if ev.get("total_cost_usd"):
-                    bits.append(f"按 API 价格折算 {money(ev['total_cost_usd'])}")
-                out.append(f'<p class="ev end">这一轮结束{"：" + "，".join(bits) if bits else ""}</p>')
+                    bits.append(f"{money(ev['total_cost_usd'])} at API rates")
+                out.append(f'<p class="ev end">End of turn{": " + ", ".join(bits) if bits else ""}</p>')
         return "".join(out)
 
     def tool(self, b: dict, res: dict | None, sub: str, who: str) -> str:
         inp = b.get("input", {})
         name = b["name"]
-        brief = {"Bash": inp.get("description") or inp.get("command", ""), "Read": inp.get("file_path", ""),
-                 "Write": inp.get("file_path", ""), "Edit": inp.get("file_path", ""), "Skill": inp.get("skill", ""),
-                 "Agent": inp.get("description", ""), "Glob": inp.get("pattern", ""), "Grep": inp.get("pattern", ""),
-                 "TodoWrite": f"更新待办（{len(inp.get('todos', []))} 项）"}.get(name, json.dumps(inp, ensure_ascii=False))
+        brief = {
+            "Bash": inp.get("description") or inp.get("command", ""),
+            "Read": inp.get("file_path", ""),
+            "Write": inp.get("file_path", ""),
+            "Edit": inp.get("file_path", ""),
+            "Skill": inp.get("skill", ""),
+            "Agent": inp.get("description", ""),
+            "Glob": inp.get("pattern", ""),
+            "Grep": inp.get("pattern", ""),
+            "TodoWrite": f"Update to-do list ({len(inp.get('todos', []))} items)",
+        }.get(name, json.dumps(inp, ensure_ascii=False))
         brief = re.sub(r"/scratch/[\w.-]+/ws/[\w.-]+/[\w.-]+/run-\d+/?", "./", str(brief)).splitlines()[0] if brief else ""
-        text = block_text(res.get("content")) if res else "（没有记录到返回）"
+        text = block_text(res.get("content")) if res else "(no return value recorded)"
         bad = bool(res) and bool(BLOCKED.search(text))
-        flag = '<span class="badge bad">被拦下</span> ' if bad else '<span class="badge">报错</span> ' if res and res.get("is_error") else ""
+        flag = (
+            '<span class="badge bad">Blocked</span> '
+            if bad
+            else '<span class="badge">Error</span> '
+            if res and res.get("is_error")
+            else ""
+        )
         if name == "Bash":
             shown = inp.get("command", "")
         elif name in ("Write",):
             shown = f"{inp.get('file_path')}\n\n{inp.get('content', '')}"
         elif name == "Edit":
-            shown = f"{inp.get('file_path')}\n\n—— 原文 ——\n{inp.get('old_string', '')}\n\n—— 改成 ——\n{inp.get('new_string', '')}"
+            shown = (
+                f"{inp.get('file_path')}\n\n--- Original ---\n{inp.get('old_string', '')}"
+                f"\n\n--- Replacement ---\n{inp.get('new_string', '')}"
+            )
         elif name == "Agent":
             shown = inp.get("prompt", "")
         else:
             shown = json.dumps(inp, ensure_ascii=False, indent=1)
-        return (f'<details class="ev tool{sub}" id="t-{e(b["id"])}"><summary>{who}{flag}<b>{e(name)}</b> '
-                f'{e(brief[:140])}</summary><div><p class="sub">输入</p>{doc(shown, "code")}'
-                f'<p class="sub">返回</p>{doc(text, "code")}</div></details>')
+        return (
+            f'<details class="ev tool{sub}" id="t-{e(b["id"])}"><summary>{who}{flag}<b>{e(name)}</b> '
+            f'{e(brief[:140])}</summary><div><p class="sub">Input</p>{doc(shown, "code")}'
+            f'<p class="sub">Output</p>{doc(text, "code")}</div></details>'
+        )
 
-    # ── 试点和自检的日志 ──
+    # -- Pilot and sandbox-check logs --
 
     def log_pages(self) -> None:
         for p in sorted((self.r.dir / "logs").glob("[pc]*/*.jsonl")):
             events = [json.loads(l) for l in p.open(encoding="utf-8")]
             title = self.log_title(p.stem)
             ts = [ev["timestamp"] for ev in events if ev.get("timestamp")]
-            when = f"{bj(ts[0]).strftime('%Y-%m-%d %H:%M')}–{hm(ts[-1])}（北京时间）" if ts else ""
+            when = f"{utc(ts[0]).strftime('%Y-%m-%d %H:%M')}–{hm(ts[-1])} (UTC)" if ts else ""
             models = sorted({ev["message"].get("model") for ev in events if ev["type"] == "assistant"} - {None})
-            body = (f"<h1>{e(title)}</h1><p class=\"lead\">{when}，模型 {e('、'.join(models))}。为什么做、发现了什么，见"
-                    f'<a href="{self.base}timeline/">过程记录</a>。这次的产出不进评审。</p>'
-                    f'<p class="sub"><a href="{self.raw}logs/{p.parent.name}/{p.name}">原始日志</a>'
-                    "（Claude Code 自己留的会话记录，清理方式和正式运行相同）</p>"
-                    + self.render(events))
-            self.page(f"{self.base}logs/{p.stem.lower()}/", f"{title} · {self.title}实测记录",
-                      f"{self.title}实测正式开始前的{title}的完整日志。", body, [("过程记录", self.base + "timeline/")])
+            body = (
+                f'<h1>{e(title)}</h1><p class="lead">{when}, model {e(", ".join(models))}. '
+                f'See the <a href="{self.base}timeline/">process log</a> for why this was run and what we found. '
+                "Outputs from this session were not judged.</p>"
+                f'<p class="sub"><a href="{self.raw}logs/{p.parent.name}/{p.name}">Raw log</a> '
+                "(session log saved by Claude Code, scrubbed with the same rules as official runs)</p>"
+                + self.render(events)
+            )
+            self.page(
+                f"{self.base}logs/{p.stem.lower()}/",
+                f"{title} · {self.title} evaluation record",
+                f"Full log of {title} run prior to {self.title.lower()} official evaluation.",
+                body,
+                [("Process log", self.base + "timeline/")],
+            )
 
     def log_title(self, stem: str) -> str:
         kind, rest = stem.split("-", 1)
         num, _, who = rest.partition(".")
         return f"{LOG_NAMES[kind]} {num}" + (f" · {self.name(who)}" if who else "")
 
-    # ── 盲比 ──
+    # -- Blind comparisons --
 
     def duel_pages(self) -> None:
         r = self.r
@@ -500,71 +672,131 @@ class Record:
         outs = {j: r.outcomes(j) for j in r.duels}
         disputed = r.disputed()
         rows = {t: [] for t in TRACK}
-        for (t, run) in sorted(rec["opus"], key=lambda k: (self.repos.index(k[1].rsplit(".", 1)[0].replace("__", "/")), k[1])):
-            self.duel_page(t, run, {j: rec[j].get((t, run), []) for j in rec}, {j: outs[j].get((t, run)) for j in outs},
-                           (t, run) in disputed)
-            cells = "".join(f"<td>{WTL.get(outs[j].get((t, run)), '—')}"
-                            f"<br><small>{' / '.join(WTL[v] for _, v in rec[j].get((t, run), []))}</small></td>" for j in rec)
-            flag = '<span class="badge bad">有争议</span>' if (t, run) in disputed else ""
-            rows[t].append(f'<tr><td><a href="{self.duel_url(t, run)}">{r.code_of[run]} 对 '
-                           f'{r.code_of["baseline." + run.rsplit(".", 1)[1]]}</a></td><td>{self.run_link(run)}</td>{cells}<td>{flag}</td></tr>')
+        for (t, run) in sorted(
+            rec["opus"],
+            key=lambda k: (self.repos.index(k[1].rsplit(".", 1)[0].replace("__", "/")), k[1]),
+        ):
+            self.duel_page(
+                t,
+                run,
+                {j: rec[j].get((t, run), []) for j in rec},
+                {j: outs[j].get((t, run)) for j in outs},
+                (t, run) in disputed,
+            )
+            cells = "".join(
+                f"<td>{WTL.get(outs[j].get((t, run)), '—')}"
+                f"<br><small>{' / '.join(WTL[v] for _, v in rec[j].get((t, run), []))}</small></td>"
+                for j in rec
+            )
+            flag = '<span class="badge bad">Disputed</span>' if (t, run) in disputed else ""
+            rows[t].append(
+                f'<tr><td><a href="{self.duel_url(t, run)}">{r.code_of[run]} vs. '
+                f'{r.code_of["baseline." + run.rsplit(".", 1)[1]]}</a></td>'
+                f"<td>{self.run_link(run)}</td>{cells}<td>{flag}</td></tr>"
+            )
         a = r.agreement()
-        body = [f"<h1>盲比：{len(rec['opus'])} 对，每对两种顺序</h1>",
-                '<p class="lead">每个 skill 的第 n 次运行，和对照组的第 n 次运行比；剧本和人物大纲分开比。'
-                '每对甲乙对调各比一次。评审只看到匿名稿和三位编号。</p>'
-                f'<p>主评审是 {e(JUDGE_MODEL["opus"])}；复核评审是 {e(JUDGE_MODEL["gpt"])}，'
-                '用一字不差的提示词和输出格式重判一遍。'
-                + (f"两位评审逐场判断一致 {a['same']}/{a['calls']}，最终结果一致 {a['pairs_same']}/{a['pairs']} 对，"
-                   f"不一致的 {len(disputed)} 对标「有争议」，主结果仍以 Opus 为准。" if a else "") + "</p>"
-                '<p class="sub">每格先写最终结果（参赛 skill 的赢、平、输），下面小字是两种顺序各自的判决。</p>']
+        body = [
+            f"<h1>Blind comparisons: {len(rec['opus'])} pairs, both A/B orders each</h1>",
+            '<p class="lead">Each skill\'s run n is compared against the control\'s run n; scripts and characters &amp; '
+            "outline are judged separately. Every pair is judged twice with A and B swapped. Judges only see blinded drafts "
+            "and 3-digit IDs.</p>"
+            f'<p>Primary judge: {e(JUDGE_MODEL["opus"])}; second-opinion judge: {e(JUDGE_MODEL["gpt"])}, '
+            "re-judging with the exact same prompt and output schema."
+            + (
+                f" The two judges agreed on {a['same']}/{a['calls']} individual calls and {a['pairs_same']}/{a['pairs']} "
+                f'final pair outcomes; the {len(disputed)} disagreements are marked "Disputed", while primary results follow Opus.'
+                if a
+                else ""
+            )
+            + "</p>"
+            '<p class="sub">Each cell shows the final outcome for the skill (Win, Tie, or Loss), with the two individual A/B verdicts underneath.</p>',
+        ]
         for t in TRACK:
             head = "".join(f"<th>{JUDGE_NAME[j]}</th>" for j in rec)
-            body.append(f'<h2 id="{t}">{TRACK[t]}</h2><table class="tbl"><thead><tr><th>编号</th><th>参赛的这次运行</th>'
-                        f'{head}<th></th></tr></thead><tbody>{"".join(rows[t])}</tbody></table>')
-        self.page(f"{self.base}duels/", f"盲比列表 · {self.title}实测记录",
-                  f"{self.title}实测全部盲比：每个 skill 和对照组两两比剧本和人物大纲，两种顺序、两位评审的判决。",
-                  "".join(body), [("盲比", self.base + "duels/")])
+            body.append(
+                f'<h2 id="{t}">{TRACK[t]}</h2><table class="tbl"><thead><tr><th>IDs</th><th>Entrant run</th>'
+                f'{head}<th></th></tr></thead><tbody>{"".join(rows[t])}</tbody></table>'
+            )
+        self.page(
+            f"{self.base}duels/",
+            f"Blind comparisons · {self.title} evaluation record",
+            f"All blind comparisons from {self.title.lower()}: every skill compared against the control on scripts and "
+            "characters & outline, in both A/B orders, by both judges.",
+            "".join(body),
+            [("Blind comparisons", self.base + "duels/")],
+        )
 
-    def duel_page(self, track: str, run: str, pairs: dict[str, list], final: dict[str, str | None], disputed: bool) -> None:
+    def duel_page(
+        self,
+        track: str,
+        run: str,
+        pairs: dict[str, list],
+        final: dict[str, str | None],
+        disputed: bool,
+    ) -> None:
         r = self.r
         x = r.code_of[run]
         base_run = "baseline." + run.rsplit(".", 1)[1]
         y = r.code_of[base_run]
         sides = "".join(
-            f'<article class="side" data-code="{c}"><h3>稿子 {c} <small>{len(r.packet(c, track)):,} 字</small></h3>'
-            f'{doc(r.packet(c, track), "doc scroll")}</article>' for c in (x, y))
-        body = [f"<h1>{TRACK[track]}盲比：稿子 {x} 对 {y}</h1>",
-                f'<p class="lead">评审比的是两份{TRACK_PARTS[track]}。下面是评审看到的原文，编号随机，看不出出处；'
-                '出处在页面最后揭晓。</p>',
-                f'<section class="duel" data-round="{e(self.premise)}" data-track="{track}" data-a="{x}" data-b="{y}">'
-                f'<div class="pair">{sides}</div></section>',
-                "<h2>判决</h2>"]
+            f'<article class="side" data-code="{c}"><h3>Draft {c} <small>{len(r.packet(c, track)):,} chars</small></h3>'
+            f'{doc(r.packet(c, track), "doc scroll")}</article>'
+            for c in (x, y)
+        )
+        body = [
+            f"<h1>{TRACK[track]} blind comparison: Draft {x} vs. {y}</h1>",
+            f'<p class="lead">The judges compared these two {TRACK_PARTS[track]}. Below is the exact text shown to the judges, '
+            "with random IDs and sources hidden; sources are revealed at the bottom of the page.</p>",
+            f'<section class="duel" data-round="{e(self.premise)}" data-track="{track}" data-a="{x}" data-b="{y}">'
+            f'<div class="pair">{sides}</div></section>',
+            "<h2>Verdicts</h2>",
+        ]
         for a, b in ((x, y), (y, x)):
             calls = {j: next((d for d, _ in pairs[j] if d["a"] == a), None) for j in pairs}
-            body.append(f"<h3>甲 = {a}，乙 = {b}</h3>")
+            body.append(f"<h3>A = {a}, B = {b}</h3>")
             dims = list(judge.track_dims(track))
             head = "".join(f"<th>{JUDGE_NAME[j]}</th>" for j in calls)
 
             def mark(v: str | None) -> str:
-                return {"甲": f"甲（{a}）", "乙": f"乙（{b}）", "平": "平"}.get(v, "—")
+                return {"A": f"A ({a})", "B": f"B ({b})", "tie": "Tie"}.get(v, "—")
 
-            trs = "".join(f"<tr><th>{e(dm)}</th>" + "".join(f"<td>{mark(c and c['dims'].get(dm))}</td>" for c in calls.values())
-                          + "</tr>" for dm in dims)
-            trs += "<tr><th>总体</th>" + "".join(f"<td><b>{mark(c and c['winner'])}</b></td>" for c in calls.values()) + "</tr>"
-            body.append(f'<table class="tbl"><thead><tr><th>维度</th>{head}</tr></thead><tbody>{trs}</tbody></table>')
+            trs = "".join(
+                f"<tr><th>{e(dm)}</th>"
+                + "".join(f"<td>{mark(c and c['dims'].get(dm))}</td>" for c in calls.values())
+                + "</tr>"
+                for dm in dims
+            )
+            trs += (
+                "<tr><th>Overall</th>"
+                + "".join(f"<td><b>{mark(c and c['winner'])}</b></td>" for c in calls.values())
+                + "</tr>"
+            )
+            body.append(f'<table class="tbl"><thead><tr><th>Dimension</th>{head}</tr></thead><tbody>{trs}</tbody></table>')
             for j, c in calls.items():
                 if c:
-                    body.append(f"<p><b>{JUDGE_NAME[j]}的理由：</b>{e(c['reason'])}</p>")
+                    body.append(f"<p><b>{JUDGE_NAME[j]} rationale:</b> {e(c['reason'])}</p>")
             body.append(self.prompt_box(track, a, b))
-        verdict = " · ".join(f"{JUDGE_NAME[j]}：{self.name(run.rsplit('.', 1)[0])} {WTL.get(o, '—')}"
-                             for j, o in final.items())
-        body.append(f'<h2>结果</h2><p>{e(verdict)}{" <span class=\"badge bad\">有争议</span>" if disputed else ""}</p>'
-                    '<p class="sub">两种顺序都判它赢才算赢，都判对照组赢才算输，其余算平。</p>')
-        body.append(f'<details class="ev reveal"><summary><b>揭晓出处</b></summary><div><ul>'
-                    f"<li>稿子 {x}：{self.run_link(run)}</li><li>稿子 {y}：{self.run_link(base_run)}</li></ul></div></details>")
-        self.page(self.duel_url(track, run), f"{TRACK[track]}盲比 {x} 对 {y} · {self.title}实测记录",
-                  f"{self.title}实测的一场{TRACK[track]}盲比：两份匿名稿原文、评审收到的完整提示词、两种顺序和两位评审的判决。",
-                  "".join(body), [("盲比", self.base + "duels/")], wide=True)
+        verdict = " · ".join(
+            f"{JUDGE_NAME[j]}: {self.name(run.rsplit('.', 1)[0])} — {WTL.get(o, '—')}"
+            for j, o in final.items()
+        )
+        body.append(
+            f'<h2>Outcome</h2><p>{e(verdict)}{" <span class=\"badge bad\">Disputed</span>" if disputed else ""}</p>'
+            '<p class="sub">Counts as a win only when both A/B orders pick the skill, a loss when both pick the control, and a tie otherwise.</p>'
+        )
+        body.append(
+            '<details class="ev reveal"><summary><b>Reveal sources</b></summary><div><ul>'
+            f"<li>Draft {x}: {self.run_link(run)}</li><li>Draft {y}: {self.run_link(base_run)}</li></ul></div></details>"
+        )
+        self.page(
+            self.duel_url(track, run),
+            f"{TRACK[track]} blind comparison {x} vs. {y} · {self.title} evaluation record",
+            f"A {TRACK[track].lower()} blind comparison from {self.title.lower()}: both blinded drafts, full prompts sent "
+            "to the judges, both A/B orders, and verdicts from both judges.",
+            "".join(body),
+            [("Blind comparisons", self.base + "duels/")],
+            wide=True,
+        )
 
     def prompt_box(self, track: str, a: str, b: str) -> str:
         prompt = self.r.prompt(track, a, b)
@@ -574,148 +806,235 @@ class Record:
             raw = calls.get(f"duel.{track}.{a}.{b}")
             if raw:
                 ok = raw["prompt_sha256"] == sha
-                check += (f"{JUDGE_SHORT[j]} 调用时记下的指纹 {'一致' if ok else '不一致'}；"
-                          f'<a href="{self.raw}judge-raw/{j}/duel.{track}.{a}.{b}.json">{JUDGE_SHORT[j]} 的原始返回</a>。')
+                check += (
+                    f"{JUDGE_SHORT[j]} recorded prompt hash {'matches' if ok else 'does not match'}; "
+                    f'<a href="{self.raw}judge-raw/{j}/duel.{track}.{a}.{b}.json">raw {JUDGE_SHORT[j]} response</a>. '
+                )
         schema = json.dumps(judge.duel_schema(track, self.sp), ensure_ascii=False, indent=1)
-        return (f'<details class="ev"><summary>评审收到的完整提示词 <small>sha256 {sha[:12]}…</small></summary><div>'
-                f'<p class="sub">系统提示：{e(self.sp.duel_system)}</p>{doc(prompt)}'
-                f'<p class="sub">要求的输出格式（JSON Schema）</p>{doc(schema, "code")}'
-                f'<p class="sub">这份提示词由 judge.py 的 duel_prompt() 从匿名稿重建，sha256 {sha}。{check}'
-                + ("两位评审用的是同一段代码。" if self.raw_calls["opus"] else
-                   "Opus 两边用的是同一段代码；Opus 当时只存了解析后的判决，没存原始返回。") + "</p></div></details>")
+        return (
+            f'<details class="ev"><summary>Full prompt sent to the judge <small>sha256 {sha[:12]}…</small></summary><div>'
+            f'<p class="sub">System prompt: {e(self.sp.duel_system)}</p>{doc(prompt)}'
+            f'<p class="sub">Required output format (JSON Schema)</p>{doc(schema, "code")}'
+            f'<p class="sub">Reconstructed from the blinded drafts by duel_prompt() in judge.py (sha256 {sha}). {check}'
+            + (
+                "Both judges ran the exact same code."
+                if self.raw_calls["opus"]
+                else "Both judges ran the exact same code; Opus only saved parsed verdicts in this round, not raw responses."
+            )
+            + "</p></div></details>"
+        )
 
-    # ── 故事卡和分组 ──
+    # -- Story cards and clustering --
 
     def stories(self) -> None:
         r = self.r
         cards = {c["code"]: c for c in r.cards}
-        body = [f"<h1>故事卡和故事类型</h1>",
-                f'<p class="lead">每份匿名稿抽一张故事卡，只摘稿子里有的内容，不评好坏；再把 {len(cards)} 张卡按'
-                '「换个名字和细节就差不多是同一个故事」分组，看同一个 skill 的几次、不同 skill 之间，故事像不像。</p>']
-        body.append('<h2 id="method">怎么抽、怎么分</h2>'
-                    f'<p>抽卡（{e(JUDGE_MODEL["opus"])}）：系统提示「你负责如实摘录信息。」，提示词是下面这段，后面接这份稿子的'
-                    '人物小传、分集大纲和剧本全文。</p>' + doc(judge.CARD.replace("{text}", "<三项交付全文>"))
-                    + '<p>分组：系统提示「' + e(judge.CLUSTER_SYSTEM) + '」，提示词如下，每部剧一行：编号、剧名、题材、一句话梗概、主角、核心设定。</p>'
-                    + doc(judge.CLUSTER.replace("{n}", str(len(cards))).replace("{lines}", "<每部剧一行>"))
-                    + '<p class="sub">GPT 复核时，各行按编号排序后用固定种子（20261018）打乱，谁都能重建出一样的提示词；'
-                      'Opus 分组时各行的顺序没有固定，也没存下来，所以 Opus 那次的提示词只能确定内容、确定不了顺序。</p>')
+        body = [
+            "<h1>Story cards &amp; story types</h1>",
+            f'<p class="lead">One factual story card is extracted from each blinded draft without scoring quality; '
+            f'then all {len(cards)} cards are clustered by whether two drafts are essentially the same story with different names '
+            "and details, showing how similar runs are within the same skill versus across skills.</p>",
+        ]
+        body.append(
+            '<h2 id="method">How cards are extracted and grouped</h2>'
+            f'<p>Card extraction ({e(JUDGE_MODEL["opus"])}): system prompt "Extract information faithfully as written.", '
+            "followed by the prompt below and the full character bios, episode outline, and scripts.</p>"
+            + doc(judge.CARD.replace("{text}", "<full text of the three deliverables>"))
+            + '<p>Clustering: system prompt "'
+            + e(judge.CLUSTER_SYSTEM)
+            + '", followed by the prompt below with one line per drama: ID, title, genre, logline, protagonist, and core hook.</p>'
+            + doc(judge.CLUSTER.replace("{n}", str(len(cards))).replace("{lines}", "<one line per drama>"))
+            + '<p class="sub">For the GPT second opinion, lines were sorted by ID and shuffled with a fixed seed (20261018) '
+            "so anyone can reproduce the exact prompt; the original Opus clustering did not fix or save row order, "
+            "so its prompt content is exact while line order is not.</p>"
+        )
         for j, groups in r.groups.items():
             s = r.same_type(j)
-            body.append(f'<h2 id="groups-{j}">{JUDGE_NAME[j]}分出的 {len(groups)} 种故事类型</h2>'
-                        f"<p>同一个参赛者的几次运行，两两落进同一种类型：{s['within']}/{s['within_n']} 对（{pct(s['within'], s['within_n'])}）；"
-                        f"不同参赛者之间：{s['between']}/{s['between_n']} 对（{pct(s['between'], s['between_n'])}）。</p>")
+            body.append(
+                f'<h2 id="groups-{j}">{len(groups)} story types identified by {JUDGE_NAME[j]}</h2>'
+                f"<p>Pairs of runs from the same entrant landing in the same type: {s['within']}/{s['within_n']} "
+                f"({pct(s['within'], s['within_n'])}); across different entrants: {s['between']}/{s['between_n']} "
+                f"({pct(s['between'], s['between_n'])}).</p>"
+            )
             items = []
             for g in sorted(groups, key=lambda g: -len(g["codes"])):
-                members = "、".join(f'<a href="#card-{c}">{c}</a>（{self.run_link(r.key[c], self.name(r.key[c].rsplit(".", 1)[0]))}）'
-                                   for c in g["codes"])
-                items.append(f'<li><b>{e(g["name"])}</b>（{len(g["codes"])} 部）：{e(g["pattern"])}<br><small>{members}</small></li>')
+                members = ", ".join(
+                    f'<a href="#card-{c}">{c}</a> ({self.run_link(r.key[c], self.name(r.key[c].rsplit(".", 1)[0]))})'
+                    for c in g["codes"]
+                )
+                items.append(
+                    f'<li><b>{e(g["name"])}</b> ({len(g["codes"])} {"drama" if len(g["codes"]) == 1 else "dramas"}): '
+                    f'{e(g["pattern"])}<br><small>{members}</small></li>'
+                )
             body.append(f'<ul class="groups">{"".join(items)}</ul>')
         agree = r.cluster_agreement()
         if agree is not None:
-            body.append(f"<p>两位评审的分组有多像：调整兰德指数 {agree:.2f}（1 是完全一样，0 是和随机分组一样）。"
-                        "分组本来就有松紧之分，所以看的是两边是否都得出「同一个 skill 内部更像」。</p>")
-        n, who = r.name_count("小满")
+            body.append(
+                f"<p>Agreement between the two judges' groupings: Adjusted Rand Index {agree:.2f} "
+                "(1 is identical, 0 is random). Granularity naturally varies between judges, so the main check is "
+                "whether both find that runs within the same skill cluster together more often.</p>"
+            )
+        n, who = r.name_count("Xiaoman")
         pw = r.paywalls()
-        body.append('<h2 id="defaults">换哪个 skill 都在的默认选择</h2><ul>'
-                    f"<li>故事卡人名里有「小满」的：{n} 份，{len(self.repos)} 个参赛组里有 {who} 个写过。</li>"
-                    + "".join(f"<li>故事卡人名里有「{x}」的：{r.name_count(x)[0]} 份。</li>" for x in ("国栋", "顾承泽"))
-                    + f"<li>第一个付费卡点：" + "，".join(f"第 {k} 集 {v} 份" for k, v in sorted(pw.items(), key=lambda kv: str(kv[0])))
-                    + "。</li></ul>")
-        body.append(f'<h2 id="cards">{len(cards)} 张故事卡</h2>')
-        fields = [("genre", "题材"), ("logline", "梗概"), ("era_place", "时代地点"), ("hook_device", "核心设定"),
-                  ("protagonist", "主角"), ("opening", "第 1 集开场"), ("first_paywall_episode", "第一个付费卡点"),
-                  ("ending", "结局")]
+        body.append(
+            '<h2 id="defaults">Model defaults that appear regardless of skill</h2><ul>'
+            f'<li>Story cards with a character named "Xiaoman": {n}, across {who} of {len(self.repos)} entrants.</li>'
+            + "".join(
+                f'<li>Story cards with a character named "{x}": {r.name_count(x)[0]}.</li>'
+                for x in ("Guodong", "Gu Chengze")
+            )
+            + "<li>First paywall episode: "
+            + ", ".join(f"Ep. {k}: {v}" for k, v in sorted(pw.items(), key=lambda kv: str(kv[0])))
+            + ".</li></ul>"
+        )
+        body.append(f'<h2 id="cards">{len(cards)} story cards</h2>')
+        fields = [
+            ("genre", "Genre"),
+            ("logline", "Logline"),
+            ("era_place", "Era & setting"),
+            ("hook_device", "Core hook"),
+            ("protagonist", "Protagonist"),
+            ("opening", "Episode 1 opening"),
+            ("first_paywall_episode", "First paywall episode"),
+            ("ending", "Ending"),
+        ]
         for code in sorted(cards, key=lambda c: r.key[c]):
             c = cards[code]
             dl = "".join(f"<dt>{lab}</dt><dd>{e(str(c[k]))}</dd>" for k, lab in fields)
-            dl += f"<dt>人名</dt><dd>{e('、'.join(c['names']))}</dd>"
-            body.append(f'<details class="ev" id="card-{code}"><summary><b>{code}</b> 《{e(c["title"])}》 '
-                        f'<small>{self.name(r.key[code].rsplit(".", 1)[0])} · 第 {r.key[code].rsplit("-", 1)[1]} 次</small></summary>'
-                        f'<div><dl class="facts">{dl}</dl><p class="sub">{self.run_link(r.key[code], "这次运行")} · '
-                        + " · ".join(f'<a href="{self.raw}blind/{code}.{p}.md">匿名稿·{judge.PARTS[p]}</a>' for p in judge.PARTS)
-                        + "</p></div></details>")
-        body.append(f'<p class="sub">原始数据：<a href="{self.raw}cards.jsonl">cards.jsonl</a> · '
-                    + " · ".join(f'<a href="{self.raw}{f}">{f}</a>' for f in ("clusters.json", "clusters-gpt.json")
-                                 if (r.dir / f).exists()) + "</p>")
-        self.page(f"{self.base}stories/", f"故事卡和故事类型 · {self.title}实测记录",
-                  f"{self.title}实测 {len(cards)} 份稿子的故事卡和故事类型分组：同一个 skill 的几次运行和不同 skill 之间，故事有多像。",
-                  "".join(body), [("故事卡", self.base + "stories/")])
+            dl += f"<dt>Character names</dt><dd>{e(', '.join(c['names']))}</dd>"
+            body.append(
+                f'<details class="ev" id="card-{code}"><summary><b>{code}</b> "{e(c["title"])}" '
+                f'<small>{self.name(r.key[code].rsplit(".", 1)[0])} · Run {r.key[code].rsplit("-", 1)[1]}</small></summary>'
+                f'<div><dl class="facts">{dl}</dl><p class="sub">{self.run_link(r.key[code], "This run")} · '
+                + " · ".join(
+                    f'<a href="{self.raw}blind/{code}.{p}.md">Blinded · {self.sp.parts[p]}</a>'
+                    for p in self.sp.parts
+                )
+                + "</p></div></details>"
+            )
+        body.append(
+            f'<p class="sub">Raw data: <a href="{self.raw}cards.jsonl">cards.jsonl</a> · '
+            + " · ".join(
+                f'<a href="{self.raw}{f}">{f}</a>'
+                for f in ("clusters.json", "clusters-gpt.json")
+                if (r.dir / f).exists()
+            )
+            + "</p>"
+        )
+        self.page(
+            f"{self.base}stories/",
+            f"Story cards & story types · {self.title} evaluation record",
+            f"Story cards and story-type clustering for all {len(cards)} drafts in {self.title.lower()}: "
+            "how similar runs are within the same skill versus across different skills.",
+            "".join(body),
+            [("Story cards", self.base + "stories/")],
+        )
 
-    # ── 评审体检 ──
+    # -- Judge health checks --
 
     def checks(self) -> None:
         r = self.r
-        body = ["<h1>评审体检</h1>",
-                '<p class="lead">AI 评审也会偏心：偏向先看到的那份、偏向写得长的、编造引文。这一页把能查的都查一遍，'
-                '数字从判决记录现算。</p>']
+        body = [
+            "<h1>Judge health checks</h1>",
+            '<p class="lead">AI judges have biases too: favoring whichever draft appears first, preferring longer text, '
+            "or hallucinating quotes. This page checks every measurable bias directly from the raw verdict records.</p>",
+        ]
         rows = []
         for j in r.duels:
             for t in self.tracks:
                 c, p, ln = r.consistency(j, t), r.position(j, t), r.length(j, t)
-                dec = p["甲"] + p["乙"]
-                rows.append(f"<tr><th>{JUDGE_NAME[j]} · {self.tracks[t]}</th><td>{c.get('same', 0)}/{c['pairs']}"
-                            f"<br><small>完全翻转 {c.get('flip', 0)}</small></td>"
-                            f"<td>甲 {p['甲']} · 乙 {p['乙']} · 平 {p['平']}<br><small>判甲 {ci(p['甲'], dec)}</small></td>"
-                            f"<td>{ln['longer']}/{ln['decided']}<br><small>{ci(ln['longer'], ln['decided'])}</small></td></tr>")
-        body.append('<h2 id="bias">换序、位置、篇幅</h2>'
-                    '<ul><li><b>换序一致</b>：同一对稿子甲乙对调后，结论不变的对数。「完全翻转」是两次各判一边赢，'
-                    '说明这对稿子评审自己也拿不准，按规则算平。</li>'
-                    '<li><b>位置</b>：判甲、判乙各多少次。每对稿子两种顺序都比过，不偏的评审判甲应该接近一半。</li>'
-                    f'<li><b>篇幅</b>：分出胜负的比较里，判长的那份赢的次数。{self.length_rule}</li></ul>'
-                    f'<table class="tbl"><thead><tr><th></th><th>换序一致</th><th>位置</th><th>判长的赢</th></tr></thead>'
-                    f'<tbody>{"".join(rows)}</tbody></table>' + self.length_note())
+                dec = p["A"] + p["B"]
+                rows.append(
+                    f"<tr><th>{JUDGE_NAME[j]} · {self.tracks[t]}</th><td>{c.get('same', 0)}/{c['pairs']}"
+                    f"<br><small>Full flips: {c.get('flip', 0)}</small></td>"
+                    f"<td>A {p['A']} · B {p['B']} · Tie {p['tie']}<br><small>Picked A {ci(p['A'], dec)}</small></td>"
+                    f"<td>{ln['longer']}/{ln['decided']}<br><small>{ci(ln['longer'], ln['decided'])}</small></td></tr>"
+                )
+        body.append(
+            '<h2 id="bias">Order consistency, position, and length</h2>'
+            "<ul><li><b>Order consistency</b>: how many pairs kept the same winner when A and B were swapped. "
+            'A "full flip" means the judge picked opposite winners in the two orders — showing uncertainty, which counts as a tie.</li>'
+            "<li><b>Position</b>: how often the judge picked A vs. B. Since every pair is judged in both orders, "
+            "an unbiased judge should pick A close to half the time.</li>"
+            f"<li><b>Length</b>: among decisive calls, how often the longer draft won. {self.length_rule}</li></ul>"
+            '<table class="tbl"><thead><tr><th></th><th>Order consistency</th><th>Position</th><th>Longer won</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>' + self.length_note()
+        )
         if self.show_quotes:
             body.append(self.quotes_html())
         a = r.agreement()
         if a:
-            dims = "".join(f"<li>{e(k)}：{v[0]}/{v[1]}（{pct(*v)}）</li>" for k, v in a["dims"].items())
+            dims = "".join(f"<li>{e(k)}: {v[0]}/{v[1]} ({pct(*v)})</li>" for k, v in a["dims"].items())
             disp = "".join(f'<li><a href="{url}">{e(label)}</a></li>' for url, label in self.disputed_items())
-            body.append('<h2 id="agreement">两位评审合不合</h2>'
-                        f'<p>同一批提示词，Opus 和 GPT 各判一遍。</p><ul>'
-                        f"<li>逐场（{a['calls']} 场）总体判断一致：{a['same']}/{a['calls']}（{pct(a['same'], a['calls'])}），"
-                        f"Cohen's kappa {a['kappa']:.2f}（扣掉碰巧一致的部分；1 是完全一致，0 是和瞎猜一样）。</li>"
-                        f"<li>每对的最终结果（赢、平、输）一致：{a['pairs_same']}/{a['pairs']}，kappa {a['pairs_kappa']:.2f}。</li>"
-                        + (f"<li>分维度逐场一致：<ul>{dims}</ul></li>" if dims else "") + "</ul>"
-                        f'<h3>有争议的 {len(r.disputed())} 对</h3><ul>{disp}</ul>')
-        body.append('<h2 id="limits">查不出来的</h2><ul>' + "".join(f"<li>{x}</li>" for x in self.limits()) + "</ul>")
+            body.append(
+                '<h2 id="agreement">Inter-judge agreement</h2>'
+                "<p>Opus and GPT judged the exact same set of prompts.</p><ul>"
+                f"<li>Overall agreement per call ({a['calls']} calls): {a['same']}/{a['calls']} ({pct(a['same'], a['calls'])}), "
+                f"Cohen's kappa {a['kappa']:.2f} (chance-corrected; 1 is perfect agreement, 0 is chance).</li>"
+                f"<li>Final pair outcome agreement (Win/Tie/Loss): {a['pairs_same']}/{a['pairs']}, "
+                f"kappa {a['pairs_kappa']:.2f}.</li>"
+                + (f"<li>Per-dimension agreement per call:<ul>{dims}</ul></li>" if dims else "")
+                + "</ul>"
+                f"<h3>{len(r.disputed())} disputed pairs</h3><ul>{disp}</ul>"
+            )
+        body.append('<h2 id="limits">What these checks cannot catch</h2><ul>' + "".join(f"<li>{x}</li>" for x in self.limits()) + "</ul>")
         body.append(self.blocked())
-        self.page(f"{self.base}checks/", f"评审体检 · {self.title}实测记录",
-                  f"{self.title}实测的评审体检：换序一致率、位置偏差、篇幅偏差、引文核对、两位评审的一致度和有争议的对子。",
-                  "".join(body), [("评审体检", self.base + "checks/")])
+        self.page(
+            f"{self.base}checks/",
+            f"Judge health checks · {self.title} evaluation record",
+            f"Judge diagnostics for {self.title.lower()}: order consistency, position bias, length bias, "
+            "quote verification, inter-judge agreement, and disputed pairs.",
+            "".join(body),
+            [("Judge health checks", self.base + "checks/")],
+        )
 
     def quotes_html(self) -> str:
-        """评审体检的「引文核对」一节。"""
+        """Quote verification section of the judge health checks page."""
         qrows, misses = [], []
         for j in self.r.duels:
             q = self.r.quotes(j)
-            qrows.append(f"<li>{JUDGE_NAME[j]}：{q['found']}/{q['total']} 条找得到（{pct(q['found'], q['total'])}）</li>")
+            qrows.append(f"<li>{JUDGE_NAME[j]}: {q['found']}/{q['total']} quotes verified ({pct(q['found'], q['total'])})</li>")
             for d, text in q["misses"][:40]:
-                misses.append(f'<li><small>{JUDGE_NAME[j]} · <a href="{self.duel_link(d)}">'
-                              f'{self.tracks[d["track"]]} {d["a"]} 对 {d["b"]}</a></small>「{e(text[:80])}」</li>')
-        return ('<h2 id="quotes">引文核对</h2><p>提示词要求「理由要引用原文」。把理由里加了引号的话拿去两份稿子里找'
-                '（不计空白，省略号两边分开找，四个字以下的不算）：</p>'
-                f'<ul>{"".join(qrows)}</ul><p class="sub">找不到的大多是评审把几句话缩成一句、改了标点，或者引的是自己的概括；'
-                '也可能有记错的。前 40 条列在下面，可以点进去对照原文。</p>'
-                f'<details class="ev"><summary>找不到的引文</summary><div><ul>{"".join(misses)}</ul></div></details>')
+                misses.append(
+                    f'<li><small>{JUDGE_NAME[j]} · <a href="{self.duel_link(d)}">'
+                    f'{self.tracks[d["track"]]} {d["a"]} vs. {d["b"]}</a></small> "{e(text[:80])}"</li>'
+                )
+        return (
+            '<h2 id="quotes">Quote verification</h2>'
+            '<p>The prompt instructs judges to cite exact text in their rationale. Every quoted passage is checked against '
+            "both drafts (ignoring whitespace, splitting around ellipses, and skipping fragments shorter than 4 characters):</p>"
+            f'<ul>{"".join(qrows)}</ul>'
+            '<p class="sub">Most misses happen when a judge condenses two sentences, changes punctuation, or quotes its own '
+            "paraphrase; some may be genuine misquotes. The first 40 misses are listed below with links to the drafts.</p>"
+            f'<details class="ev"><summary>Unmatched quotes</summary><div><ul>{"".join(misses)}</ul></div></details>'
+        )
 
     def duel_link(self, d: dict) -> str:
-        """一条判决记录所在的盲比页。"""
+        """Blind comparison page URL for a single verdict record."""
         return self.duel_url(d["track"], d["a_run"] if not d["a_run"].startswith("baseline.") else d["b_run"])
 
     def disputed_items(self) -> list[tuple[str, str]]:
-        return [(self.duel_url(t, run), f'{TRACK[t]}：{self.name(run.rsplit(".", 1)[0])} 第 {run.rsplit("-", 1)[1]} 次')
-                for t, run in sorted(self.r.disputed())]
+        return [
+            (self.duel_url(t, run), f'{TRACK[t]}: {self.name(run.rsplit(".", 1)[0])} Run {run.rsplit("-", 1)[1]}')
+            for t, run in sorted(self.r.disputed())
+        ]
 
     def length_note(self) -> str:
-        return ('<p class="sub">剧本项目里评审更常判短的赢，和提示词要求「按每集 1–2 分钟衡量，超时算缺点」一致；'
-                '人物大纲项目里长的更常赢。这两个数字说明不了谁对，只说明篇幅和结论有关，读结果时要记得。</p>')
+        return (
+            '<p class="sub">On scripts, judges more often favored shorter drafts, matching the prompt instruction '
+            '"judge against 1–2 minutes per episode; running long is a flaw"; on characters &amp; outlines, longer drafts '
+            "won more often. Neither figure proves who is right, only that length correlates with outcomes — keep it in mind when reading results.</p>"
+        )
 
     def limits(self) -> list[str]:
-        return ["主评审和写稿的是同一个模型（claude-opus-5-5）。它可能偏爱自己的写法；对照组也是它写的，"
-                "所以这个偏差对 skill 和对照组大致相同，但不能排除。GPT 复核就是为了看换一个模型结论会不会变。",
-                f"每个 skill 只跑了 {self.r.runs_per} 次，区间很宽，只能看方向。",
-                "没有请人类编剧盲评。两位评审都是 AI，判的是「AI 认为的好」。",
-                "评审只比和对照组的胜负，skill 之间没有直接比过，所以不排名次。"]
+        return [
+            "The primary judge is the same model that wrote the drafts (claude-opus-5-5). It may prefer its own writing style; "
+            "the control was also written by the same model, so this bias affects skills and control similarly, but it cannot be ruled out. "
+            "GPT re-judging checks whether switching models changes the conclusions.",
+            f"Each skill only ran {self.r.runs_per} times, leaving wide confidence intervals that show direction rather than fine ranking.",
+            'No human screenwriters did blind judging. Both judges are AI models judging what "AI considers good".',
+            "Skills were only compared against the control, never directly against each other, so we do not rank them.",
+        ]
 
     def blocked(self) -> str:
         items = []
@@ -731,19 +1050,25 @@ class Record:
                         if b.get("type") == "tool_result" and BLOCKED.search(block_text(b["content"])):
                             u = uses.get(b["tool_use_id"], {})
                             target = u.get("input", {}).get("file_path") or u.get("input", {}).get("command", "")
-                            items.append(f'<li>{self.run_link(run)}：<a href="{self.run_url(run)}#t-{e(b["tool_use_id"])}">'
-                                         f'{e(u.get("name", ""))}</a> <code>{e(target.splitlines()[0][:90])}</code></li>')
-        return ('<h2 id="blocked">运行中被拦下的调用</h2>'
-                f'<p>{len(items)} 次，没有一次是想联网或者读别的参赛者。大多是 agent 想读 Claude Code 存长输出的文件：'
-                '工具返回太长时，Claude Code 把全文存到主目录下的一个文件里，而权限规则和沙箱都不让读主目录。'
-                '这是规则的副作用，没有为它单独开口子，每个参赛者条件相同。</p>' + f"<ul>{''.join(items)}</ul>")
+                            items.append(
+                                f'<li>{self.run_link(run)}: <a href="{self.run_url(run)}#t-{e(b["tool_use_id"])}">'
+                                f'{e(u.get("name", ""))}</a> <code>{e(target.splitlines()[0][:90])}</code></li>'
+                            )
+        return (
+            '<h2 id="blocked">Blocked tool calls during runs</h2>'
+            f"<p>{len(items)} calls were blocked; none attempted network access or reading another entrant's workspace. "
+            "Most occurred when an agent tried to read a spilled long-output file saved by Claude Code inside the home directory, "
+            "which both permission rules and the sandbox forbid. This is a side effect of the sandbox rules; no exceptions were "
+            "granted, so every entrant faced identical conditions.</p>"
+            f"<ul>{''.join(items)}</ul>"
+        )
 
-    # ── 过程记录 ──
+    # -- Process log --
 
     def timeline_page(self) -> None:
         items = []
         for ev in self.timeline:
-            t = dt.datetime.fromisoformat(ev["time"])
+            t = utc(ev["time"])
             links = []
             for ref in ev.get("evidence", []):
                 kind, _, target = ref.partition(":")
@@ -752,17 +1077,26 @@ class Record:
                 elif kind == "file":
                     links.append(f'<a href="{self.repo_url}/blob/main/{e(target)}">{e(target.rsplit("/", 1)[-1])}</a>')
                 elif kind == "page":
-                    links.append(f'<a href="{self.base}{e(target)}">本记录的{e(ev.get("page_label", "相关页"))}</a>')
-            ev_html = f'<p class="sub">证据：{" · ".join(links)}</p>' if links else ""
-            items.append(f'<li><time datetime="{ev["time"]}">{t.strftime("%m-%d %H:%M")}</time>'
-                         f'<div><b>{e(ev["title"])}</b><p>{e(ev["body"])}</p>{ev_html}</div></li>')
-        body = ("<h1>过程记录</h1>"
-                '<p class="lead">正式运行之前做过哪些试点和自检，中途改过什么、为什么改，按时间排（北京时间）。'
-                '试点和自检的产出都不进评审，日志照样公开。</p>'
-                f'<ol class="timeline">{"".join(items)}</ol>')
-        self.page(f"{self.base}timeline/", f"过程记录 · {self.title}实测记录",
-                  f"{self.title}实测的过程记录：试点、沙箱自检、正式运行和评审各步的时间，中途的调整和原因，附原始日志。",
-                  body, [("过程记录", self.base + "timeline/")])
+                    links.append(f'<a href="{self.base}{e(target)}">{e(ev.get("page_label", "Related page"))}</a>')
+            ev_html = f'<p class="sub">Evidence: {" · ".join(links)}</p>' if links else ""
+            items.append(
+                f'<li><time datetime="{ev["time"]}">{t.strftime("%m-%d %H:%M")}</time>'
+                f'<div><b>{e(ev["title"])}</b><p>{e(ev["body"])}</p>{ev_html}</div></li>'
+            )
+        body = (
+            "<h1>Process log</h1>"
+            '<p class="lead">Pilots and sandbox checks run before the official runs, plus what changed along the way and why, '
+            "in chronological order (UTC). Outputs from pilots and checks were not judged, but their logs are published in full.</p>"
+            f'<ol class="timeline">{"".join(items)}</ol>'
+        )
+        self.page(
+            f"{self.base}timeline/",
+            f"Process log · {self.title} evaluation record",
+            f"Process log for {self.title.lower()}: timestamps for pilots, sandbox checks, official runs, and judging, "
+            "mid-round changes and reasons, with raw logs.",
+            body,
+            [("Process log", self.base + "timeline/")],
+        )
 
     def build(self) -> None:
         self.overview()
@@ -775,50 +1109,60 @@ class Record:
 
 
 def short_title(title: str) -> str:
-    """选题常同时起网文名和短剧名，故事卡里的书名一栏会带上备选。列表里只用第一个名字。"""
-    m = re.search(r"《([^》]+)》", title)
-    return m.group(1) if m else re.split(r"[（(；;]", title, maxsplit=1)[0].strip()
+    """Premises often list both a web-novel title and a short-drama title; keep only the first title in tables."""
+    m = re.search(r'"([^"]+)"', title)
+    return m.group(1) if m else re.split(r"[(;/|]", title, maxsplit=1)[0].strip()
 
 
 class PairRecord(Record):
-    """所有参赛者（含对照组）两两比、按积分排名的轮次，第二轮起。页面结构和第一轮一样，
-    这里只重写和配对方式、交付有关的部分。"""
+    """All-pairs round-robin evaluations (round two onward), ranked by points across all entrants including control.
+    Page structure matches round one; only pairing- and deliverable-specific sections are overridden here."""
 
-    deliv_label = "选题交付"
-    kind = "选题"
-    topic = "选题类 skill · 网文和短剧共用一道题"
-    input_step = "一道开放题：给一个新的爽文故事定选题，以后能写成网文、也能拍成竖屏短剧；不给题材，不限篇幅"
-    deliv_step = ("找出选题交付", "每次运行可能写出好几个文件，先认出哪些是一句话卖点和选题说明，人工核对")
-    entry_note = "仓库里有专门做选题的 skill，入口就用它；没有就用仓库的主入口"
-    reply_note = ("第一轮的固定回复是「第 n 次运行选第 n 个方案」，为的是让三次运行写不同的故事。这一轮比的就是选题，"
-                  "从几个方案里挑出最好的那个，本来就是选题 skill 的本事，所以改成让它选自己最推荐的。")
-    checks_step = "换序是否一致、偏不偏甲、偏不偏长稿、引文找不找得到、两位评审合不合"
-    site_desc = "AI 写小说和短剧的选题 skill"
-    extras = "撞题、"
+    deliv_label = "the premise deliverable"
+    kind = "premise"
+    topic = "Premise skills · One shared brief for web novels and short dramas"
+    input_step = (
+        "An open brief: pitch a premise for a new wish-fulfillment / revenge-fantasy story that can work both as a "
+        "web novel and as a vertical short drama; no genre or length constraints"
+    )
+    deliv_step = (
+        "Locate premise deliverable",
+        "Each run may write several files; identify the logline and premise document, then verify by hand",
+    )
+    entry_note = "Repos with a dedicated premise/ideation skill use it as the entry point; others use their main entry skill."
+    reply_note = (
+        'In round one, the fixed reply said "pick option n on run n" so three runs would produce different stories. '
+        "This round evaluates premise selection itself — choosing the strongest concept from its own candidates is part "
+        "of what a premise skill should do, so the reply tells it to pick its own top recommendation."
+    )
+    checks_step = "Order consistency, position bias, length bias, quote verification, and inter-judge agreement"
+    site_desc = "AI web-novel and short-drama premise skills"
+    extras = "premise collisions, "
 
     def name(self, slug: str) -> str:
-        """这一轮的参赛者来自短剧和小说两个清单，一律写「作者/仓库」，免得简称撞名。"""
-        return "对照组（不装 skill）" if slug == "baseline" else slug.replace("__", "/")
+        """Entrants come from both short-drama and web-novel lists, so always show owner/repo to avoid name collisions."""
+        return "Control (no skill)" if slug == "baseline" else slug.replace("__", "/")
 
     def name_cell(self, slug: str) -> str:
-        """收在本站的链到项目页，其余（小说清单里的）链到 GitHub。"""
+        """Link listed projects to their site pages and unlisted ones (from the web-novel list) to GitHub."""
         if slug == "baseline":
             return super().name_cell(slug)
         s = self.site.d.by_repo.get(slug.replace("__", "/").lower())
         href = self.repo_path(s) if s else f"https://github.com/{slug.replace('__', '/')}"
         return f'<a href="{href}">{e(self.name(slug))}</a>'
-    fingerprints = "和两位评审调用时记下的提示词指纹比对"
+
+    fingerprints = "compares them against the prompt hashes recorded by both judges"
 
     def __init__(self, *args, **kw) -> None:
         super().__init__(*args, **kw)
-        self.tracks = {t: "、".join(self.sp.parts[p] for p in parts) for t, parts in self.sp.tracks.items()}
+        self.tracks = {t: " & ".join(self.sp.parts[p] for p in parts) for t, parts in self.sp.tracks.items()}
         self.said = runner.wording(self.premise)
         self.order = {repo.replace("/", "__"): i for i, repo in enumerate(self.repos)}
 
-    # ── 链接 ──
+    # -- Links --
 
     def duel_url(self, track: str, x: str, y: str) -> str:
-        """一对稿子的盲比页。x、y 是两次运行，按运行名排先后，和 stats.Round.pairs 一致。"""
+        """Blind comparison URL for a pair of runs, sorted by run ID to match stats.Round.pairs."""
         x, y = sorted((x, y))
         return f"{self.base}duels/{track}-{self.r.code_of[x]}-{self.r.code_of[y]}/"
 
@@ -830,27 +1174,32 @@ class PairRecord(Record):
         return [o for o in (f"{repo.replace('/', '__')}.{n}" for repo in self.repos) if o != run]
 
     def winner(self, x: str, y: str, outcome: str | None) -> str:
-        """前一位的赢平输换成「谁赢」。"""
+        """Translate the first entrant's W/T/L outcome into a readable winner label."""
         if outcome is None:
             return "—"
         if outcome == "T":
-            return "平"
-        return f"{self.name((x if outcome == 'W' else y).rsplit('.', 1)[0])} 赢"
+            return "Tie"
+        return f"{self.name((x if outcome == 'W' else y).rsplit('.', 1)[0])} wins"
 
     def run_lead(self, run: str, card: dict) -> str:
-        return f"定的选题是{e(self.story_title(run))}。{e(card['logline'])}"
+        return f"Chose the premise {e(self.story_title(run))}. {e(card['logline'])}"
 
     def story_title(self, run: str) -> str:
         card = next(c for c in self.r.cards if c["code"] == self.r.code_of[run])
-        return "（没起名）" if card["title"].strip() in ("", "无") else f"《{short_title(card['title'])}》"
+        return "(untitled)" if card["title"].strip().lower() in ("", "none", "n/a") else f'"{short_title(card["title"])}"'
 
     def run_duels(self, run: str) -> str:
-        links = " · ".join(f'<a href="{self.duel_url(t, run, o)}">{e(self.name(o.rsplit(".", 1)[0]))}</a>'
-                           for t in self.tracks for o in self.opponents(run))
-        return (f"<dt>盲比</dt><dd>和另外 {len(self.repos) - 1} 个参赛者的第 {run.rsplit('-', 1)[1]} 次运行"
-                f"各比一场：{links}</dd>")
+        links = " · ".join(
+            f'<a href="{self.duel_url(t, run, o)}">{e(self.name(o.rsplit(".", 1)[0]))}</a>'
+            for t in self.tracks
+            for o in self.opponents(run)
+        )
+        return (
+            f"<dt>Blind comparisons</dt><dd>One matchup against each of the other {len(self.repos) - 1} entrants' "
+            f"run {run.rsplit('-', 1)[1]}: {links}</dd>"
+        )
 
-    # ── 总览 ──
+    # -- Overview --
 
     def overview(self) -> None:
         r = self.r
@@ -861,60 +1210,104 @@ class PairRecord(Record):
         groups = {j: len(g) for j, g in r.groups.items()}
         n_calls = {j: len(d) for j, d in r.duels.items()}
         steps = [
-            ("#input", "需求", self.input_step),
-            ("#runs", f"运行 {n_runs} 次", f"{n_skills} 个 skill 加 1 个不装 skill 的对照组，各跑 {r.runs_per} 次，"
-                                         f"同一个模型、同一条开场指令和固定回复，按 API 价格折算共 {money(cost)}"),
+            ("#input", "Brief", self.input_step),
+            (
+                "#runs",
+                f"{n_runs} runs",
+                f"{n_skills} skills plus 1 no-skill control, {r.runs_per} runs each, "
+                f"same model, same opening prompt and fixed reply; {money(cost)} total at API rates",
+            ),
             ("#runs", *self.deliv_step),
-            (f"{self.tree}blind", f"匿名打包 {len(list((r.dir / 'blind').glob('*.md')))} 份",
-             "随机三位编号，抹掉 skill 名、仓库名和作者名"),
-            *([(f"{self.base}stories/", f"故事卡 {len(r.cards)} 张，分组，查撞题",
-                "每份选题抽一张故事卡，再按「换个名字就是同一个故事」分组："
-                + "，".join(f"{JUDGE_NAME[j][:-4]} 分 {g} 组" for j, g in groups.items()))] if r.cards else []),
-            (f"{self.base}duels/", f"盲比 {len(r.pairs('opus'))} 对",
-             f"{len(self.repos)} 个参赛者（含对照组）两两比，第 n 次运行对第 n 次运行，甲乙对调各比一次："
-             + "，".join(f"{JUDGE_NAME[j]} {c} 次" for j, c in n_calls.items())),
-            ("#results", "积分", "两种顺序都判它赢才算赢，记 1 分；都判对方赢算输；其余算平，记 0.5 分"),
-            (f"{self.base}checks/", "评审体检", self.checks_step),
-            (f"{self.base}timeline/", "过程记录", "安全检查、沙箱自检、试点，按时间排，附原始日志"),
+            (
+                f"{self.tree}blind",
+                f"{len(list((r.dir / 'blind').glob('*.md')))} blinded files",
+                "Random 3-digit IDs, scrubbing skill, repo, and author names",
+            ),
+            *(
+                [
+                    (
+                        f"{self.base}stories/",
+                        f"{len(r.cards)} story cards, clustering & collisions",
+                        "Extract one story card per premise, then group stories that are essentially the same plot under different names: "
+                        + ", ".join(f"{JUDGE_SHORT[j]} found {g} groups" for j, g in groups.items()),
+                    )
+                ]
+                if r.cards
+                else []
+            ),
+            (
+                f"{self.base}duels/",
+                f"{len(r.pairs('opus'))} blind comparisons",
+                f"All {len(self.repos)} entrants (including control) compared round-robin, run n vs. run n, in both A/B orders: "
+                + ", ".join(f"{JUDGE_NAME[j]} {c} calls" for j, c in n_calls.items()),
+            ),
+            (
+                "#results",
+                "Standings",
+                "1 point for winning both A/B orders, 0 for losing both, and 0.5 points for a tie",
+            ),
+            (f"{self.base}checks/", "Judge health checks", self.checks_step),
+            (
+                f"{self.base}timeline/",
+                "Process log",
+                "Security review, sandbox checks, and pilots in chronological order, with raw logs",
+            ),
         ]
-        flow = "".join(f'<li><a href="{h}"><b>{i}. {e(t)}</b><span>{e(s)}</span></a></li>'
-                       for i, (h, t, s) in enumerate(steps, 1))
-        body = [f"<h1>{e(self.title)}实测记录：{e(self.topic)}</h1>",
-                f'<p class="lead">这一页把{e(self.title)}实测的全过程摆出来：给了 agent 什么、每次运行它做了什么、评审看到了什么、'
-                '怎么判的。每一步都能点开看原始的输入和输出。页面上的数字都是生成网站时从仓库里的原始数据现算的。</p>',
-                f'<p class="sub">结论和逐个点评见<a href="/evals/#{e(self.base.strip("/").rsplit("/", 1)[-1])}">实测页</a>。'
-                '这里只放过程和证据。</p>',
-                f'<ol class="flow">{flow}</ol>']
+        flow = "".join(
+            f'<li><a href="{h}"><b>{i}. {e(t)}</b><span>{e(s)}</span></a></li>'
+            for i, (h, t, s) in enumerate(steps, 1)
+        )
+        anchor = self.base.strip("/").rsplit("/", 1)[-1]
+        body = [
+            f"<h1>{e(self.title)} evaluation record: {e(self.topic)}</h1>",
+            f'<p class="lead">This page lays out the entire {e(self.title.lower())} process: everything given to the agent, '
+            "every step of each run, what the judges saw, and how they decided. Every step opens into its raw inputs "
+            "and outputs. All figures on this page are recomputed from raw repository data when the site builds.</p>",
+            f'<p class="sub">See the <a href="/evals/#{e(anchor)}">Tests page</a> for conclusions and per-skill notes. '
+            "This page only holds the process and raw evidence.</p>",
+            f'<ol class="flow">{flow}</ol>',
+        ]
 
-        body.append('<h2 id="input">给 agent 的全部输入</h2>'
-                    '<p>每次运行都在一个新建的空目录里，目录里只有这份需求（premise.md）和装好的 skill。</p>'
-                    f'<h3>需求原文（premise.md）</h3>{doc(prem)}'
-                    '<h3>开场指令</h3><ul>'
-                    f'<li>对照组：<code>{e(self.said["task"])}</code></li>'
-                    f'<li>有入口 skill 的：<code>/入口skill名 {e(self.said["task"])}</code>，入口写在 '
-                    f'<a href="{self.raw}contestants.toml">contestants.toml</a>。{e(self.entry_note)}</li>'
-                    f'<li>工具箱型、没有单一入口的：<code>{e(self.said["toolkit"])}</code></li></ul>'
-                    '<h3>之后每一轮的固定回复</h3>'
-                    f'{doc(self.said["reply"])}'
-                    f'<p>{e(self.reply_note)}</p>'
-                    '<h3>什么时候停</h3>'
-                    f'<p>一轮结束后，如果 agent 没在提问、这一轮也没再改文件，而且目录里已经有产出，就算写完；'
-                    f'连续三轮没改文件也停；最多 {runner.MAX_TURNS} 轮。代码见 '
-                    f'<a href="{self.repo_url}/blob/main/evals/run.py">evals/run.py</a>。</p>')
+        body.append(
+            '<h2 id="input">Everything given to the agent</h2>'
+            "<p>Each run starts in a fresh empty directory containing only this brief (premise.md) and the installed skill.</p>"
+            f"<h3>Original brief (premise.md)</h3>{doc(prem)}"
+            "<h3>Opening prompt</h3><ul>"
+            f'<li>Control: <code>{e(self.said["task"])}</code></li>'
+            f'<li>With an entry skill: <code>/{e("<entry-skill>")} {e(self.said["task"])}</code> — entry skills are listed in '
+            f'<a href="{self.raw}contestants.toml">contestants.toml</a>. {e(self.entry_note)}</li>'
+            f'<li>Toolkit-style repos without a single entry skill: <code>{e(self.said["toolkit"])}</code></li></ul>'
+            "<h3>Fixed reply for every subsequent turn</h3>"
+            f'{doc(self.said["reply"])}'
+            f"<p>{e(self.reply_note)}</p>"
+            "<h3>Stopping rule</h3>"
+            "<p>After a turn finishes, if the agent is not asking a question, made no file edits during that turn, "
+            "and the workspace already contains deliverables, the run stops; three consecutive turns with no file edits "
+            f"also stop the run; maximum {runner.MAX_TURNS} turns. See "
+            f'<a href="{self.repo_url}/blob/main/evals/run.py">evals/run.py</a>.</p>'
+        )
         body.append(self.env_html())
         body.append(self.runs_html())
 
-        body.append('<h2 id="results">积分：所有参赛者两两比</h2>'
-                    f'<p>每个参赛者和另外 {len(self.repos) - 1} 个各比 {r.runs_per} 次（第 n 次运行对第 n 次运行），'
-                    '一共 ' + str((len(self.repos) - 1) * r.runs_per) + ' 次。一次比较里，两种先后顺序都判它赢才算赢，'
-                    '记 1 分；都判对方赢算输；其余算平，记 0.5 分。名次以主评审 Opus 为准，GPT 是复核；'
-                    f'两位评审结论不同的对子在<a href="{self.base}duels/">盲比列表</a>里标「有争议」。</p>')
+        total_matches = (len(self.repos) - 1) * r.runs_per
+        body.append(
+            '<h2 id="results">Standings: all-pairs round robin</h2>'
+            f"<p>Every entrant faces each of the other {len(self.repos) - 1} entrants {r.runs_per} times (run n vs. run n), "
+            f"for {total_matches} matchups total. In each matchup, winning both A/B orders earns 1 point, losing both earns 0, "
+            "and anything else is a tie worth 0.5 points. Rankings follow primary judge Opus, with GPT as a second opinion; "
+            f'pairs where the two judges disagree are marked "Disputed" in the <a href="{self.base}duels/">blind comparisons list</a>.</p>'
+        )
         body.append(self.standings_table())
         body.append(self.matrix())
         body.append(self.verify_html())
-        self.page(self.base, f"{self.title}实测记录：{n_skills} 个{self.kind} skill 两两盲比的全部运行和评审过程",
-                  f"{self.site_desc} {self.title}实测的完整记录：给 agent 的全部输入、{n_runs} 次运行的每一步、"
-                  f"匿名稿、每一场盲比的提示词和判决、积分、{self.extras}评审体检和过程记录，数字从原始数据现算。", "".join(body))
+        self.page(
+            self.base,
+            f"{self.title} evaluation record: all runs and round-robin judging for {n_skills} {self.kind} skills",
+            f"Full record of {self.title.lower()} for {self.site_desc}: everything given to the agent, every step of "
+            f"all {n_runs} runs, blinded drafts, every comparison prompt and verdict, standings, {self.extras}"
+            "judge health checks, and the process log, computed directly from raw data.",
+            "".join(body),
+        )
 
     def standings_table(self) -> str:
         r = self.r
@@ -930,20 +1323,27 @@ class PairRecord(Record):
         rec = {j: {s: (wtl_, pts) for s, wtl_, pts in rows} for j, rows in rows_by.items()}
         vs_base = r.head_to_head("opus", t)
         disputed = r.disputed()
-        head = "".join(f"<th>{JUDGE_NAME[j]}<br><small>赢-平-输 · 积分 · 名次</small></th>" for j in rows_by)
+        head = "".join(f"<th>{JUDGE_NAME[j]}<br><small>W-T-L · Pts · Rank</small></th>" for j in rows_by)
         trs = []
         for s, w, pts in rows_by["opus"]:
-            cells = "".join(f"<td>{wtl(rec[j][s][0])} · {rec[j][s][1]:g} · 第 {rank_of[j, s]}</td>" for j in rows_by)
+            cells = "".join(
+                f"<td>{wtl(rec[j][s][0])} · {rec[j][s][1]:g} · {ordinal(rank_of[j, s])}</td>"
+                for j in rows_by
+            )
             n = sum(w)
             share = ci(w[0], n) if n else "—"
             base = "—" if s == "baseline" else wtl(vs_base.get((s, "baseline")))
             n_disp = sum(1 for _, x, y in disputed if s in (x.rsplit(".", 1)[0], y.rsplit(".", 1)[0]))
-            trs.append(f"<tr><td>{rank_of['opus', s]}</td><th>{self.name_cell(s)}</th>{cells}"
-                       f"<td>{share}</td><td>{base}</td><td>{n_disp or ''}</td></tr>")
-        return (f'<table class="tbl"><thead><tr><th>名次</th><th>参赛者</th>{head}<th>赢的比例（Opus）</th>'
-                f'<th>和对照组（Opus）</th><th>有争议</th></tr></thead><tbody>{"".join(trs)}</tbody></table>'
-                '<p class="sub">按 Opus 的积分排，同分并列。「赢的比例」是赢的次数占全部比较的比例，括号里是 95% 置信区间：'
-                '区间重叠很多的两个参赛者，名次先后说明不了太多。</p>')
+            trs.append(
+                f"<tr><td>{rank_of['opus', s]}</td><th>{self.name_cell(s)}</th>{cells}"
+                f"<td>{share}</td><td>{base}</td><td>{n_disp or ''}</td></tr>"
+            )
+        return (
+            f'<table class="tbl"><thead><tr><th>Rank</th><th>Entrant</th>{head}<th>Win rate (Opus)</th>'
+            f'<th>vs. Control (Opus)</th><th>Disputed</th></tr></thead><tbody>{"".join(trs)}</tbody></table>'
+            '<p class="sub">Ordered by Opus points (ties share a rank). "Win rate" is outright wins divided by total matchups, '
+            "with a 95% confidence interval in parentheses: heavily overlapping intervals mean small rank differences are not decisive.</p>"
+        )
 
     def matrix(self) -> str:
         r = self.r
@@ -955,12 +1355,15 @@ class PairRecord(Record):
         for s in order:
             cells = "".join("<td>—</td>" if s == o else f"<td>{wtl(h2h.get((s, o)))}</td>" for o in order)
             trs.append(f"<tr><th>{self.name_cell(s)}</th>{cells}</tr>")
-        return ('<h3 id="matrix">对阵表（Opus）</h3><p>每格是行里的参赛者对列里的参赛者，三次比较的「赢-平-输」。'
-                f'每一场的稿子和判决在<a href="{self.base}duels/">盲比列表</a>。</p>'
-                f'<table class="tbl"><thead><tr><th></th>{head}</tr></thead>'
-                f'<tbody>{"".join(trs)}</tbody></table>')
+        return (
+            '<h3 id="matrix">Head-to-head matrix (Opus)</h3>'
+            "<p>Each cell shows the row entrant's Wins-Ties-Losses against the column entrant across three runs. "
+            f'Individual drafts and verdicts are in the <a href="{self.base}duels/">blind comparisons list</a>.</p>'
+            f'<table class="tbl"><thead><tr><th></th>{head}</tr></thead>'
+            f'<tbody>{"".join(trs)}</tbody></table>'
+        )
 
-    # ── 盲比 ──
+    # -- Blind comparisons --
 
     def duel_pages(self) -> None:
         r = self.r
@@ -975,215 +1378,362 @@ class PairRecord(Record):
         rows = {t: [] for t in self.tracks}
         for k in sorted(pairs["opus"], key=sort_key):
             t, x, y = k
-            self.pair_page(t, x, y, {j: pairs[j].get(k, []) for j in pairs}, {j: outs[j].get(k) for j in outs},
-                           k in disputed)
-            cells = "".join(f"<td>{e(self.winner(x, y, outs[j].get(k)))}<br><small>"
-                            f"{' / '.join(WTL[v] for _, v in pairs[j].get(k, []))}</small></td>" for j in pairs)
-            flag = '<span class="badge bad">有争议</span>' if k in disputed else ""
-            rows[t].append(f'<tr><td><a href="{self.duel_url(t, x, y)}">{r.code_of[x]} 对 {r.code_of[y]}</a></td>'
-                           f"<td>{self.run_link(x)}</td><td>{self.run_link(y)}</td>{cells}<td>{flag}</td></tr>")
+            self.pair_page(
+                t,
+                x,
+                y,
+                {j: pairs[j].get(k, []) for j in pairs},
+                {j: outs[j].get(k) for j in outs},
+                k in disputed,
+            )
+            cells = "".join(
+                f"<td>{e(self.winner(x, y, outs[j].get(k)))}<br><small>"
+                f"{' / '.join(WTL[v] for _, v in pairs[j].get(k, []))}</small></td>"
+                for j in pairs
+            )
+            flag = '<span class="badge bad">Disputed</span>' if k in disputed else ""
+            rows[t].append(
+                f'<tr><td><a href="{self.duel_url(t, x, y)}">{r.code_of[x]} vs. {r.code_of[y]}</a></td>'
+                f"<td>{self.run_link(x)}</td><td>{self.run_link(y)}</td>{cells}<td>{flag}</td></tr>"
+            )
         a = r.agreement()
         n_pairs = len(pairs["opus"])
-        body = [f"<h1>盲比：{n_pairs} 对，每对两种顺序</h1>",
-                f'<p class="lead">{len(self.repos)} 个参赛者（含对照组）两两比：甲的第 n 次运行对乙的第 n 次运行，'
-                '每对甲乙对调各比一次。评审只看到匿名稿和三位编号。</p>'
-                f'<p>主评审是 {e(JUDGE_MODEL["opus"])}；复核评审是 {e(JUDGE_MODEL["gpt"])}，'
-                '用一字不差的提示词和输出格式重判一遍。'
-                + (f"两位评审逐场判断一致 {a['same']}/{a['calls']}，最终结果一致 {a['pairs_same']}/{a['pairs']} 对，"
-                   f"不一致的 {len(disputed)} 对标「有争议」，积分仍以 Opus 为准。" if a else "") + "</p>"
-                '<p class="sub">每格先写最终结果，下面小字是两种顺序各自的判决，从「前一位」（左边那次运行）看。</p>']
+        body = [
+            f"<h1>Blind comparisons: {n_pairs} pairs, both A/B orders each</h1>",
+            f'<p class="lead">All {len(self.repos)} entrants (including control) are compared round-robin: entrant X\'s run n '
+            "against entrant Y's run n, judged twice with A and B swapped. Judges only see blinded drafts and 3-digit IDs.</p>"
+            f'<p>Primary judge: {e(JUDGE_MODEL["opus"])}; second-opinion judge: {e(JUDGE_MODEL["gpt"])}, '
+            "re-judging with the exact same prompt and output schema."
+            + (
+                f" The two judges agreed on {a['same']}/{a['calls']} individual calls and {a['pairs_same']}/{a['pairs']} "
+                f'final pair outcomes; the {len(disputed)} disagreements are marked "Disputed", while standings follow Opus.'
+                if a
+                else ""
+            )
+            + "</p>"
+            '<p class="sub">Each cell shows the final outcome, with the two individual A/B verdicts underneath from the perspective of the first entrant (left column).</p>',
+        ]
         for t in self.tracks:
             head = "".join(f"<th>{JUDGE_NAME[j]}</th>" for j in pairs)
-            body.append(f'<h2 id="{t}">{self.tracks[t]}</h2><table class="tbl"><thead><tr><th>编号</th><th>前一位</th>'
-                        f'<th>后一位</th>{head}<th></th></tr></thead><tbody>{"".join(rows[t])}</tbody></table>')
-        self.page(f"{self.base}duels/", f"盲比列表 · {self.title}实测记录",
-                  f"{self.title}实测全部盲比：所有参赛者两两比{self.kind}，两种顺序、两位评审的判决。",
-                  "".join(body), [("盲比", self.base + "duels/")])
+            body.append(
+                f'<h2 id="{t}">{self.tracks[t]}</h2><table class="tbl"><thead><tr><th>IDs</th><th>First entrant</th>'
+                f'<th>Second entrant</th>{head}<th></th></tr></thead><tbody>{"".join(rows[t])}</tbody></table>'
+            )
+        self.page(
+            f"{self.base}duels/",
+            f"Blind comparisons · {self.title} evaluation record",
+            f"All blind comparisons from {self.title.lower()}: every entrant compared round-robin on {self.kind}, "
+            "in both A/B orders, by both judges.",
+            "".join(body),
+            [("Blind comparisons", self.base + "duels/")],
+        )
 
-    def pair_page(self, track: str, x: str, y: str, pairs: dict[str, list], final: dict[str, str | None],
-                  disputed: bool) -> None:
+    def pair_page(
+        self,
+        track: str,
+        x: str,
+        y: str,
+        pairs: dict[str, list],
+        final: dict[str, str | None],
+        disputed: bool,
+    ) -> None:
         r = self.r
         cx, cy = r.code_of[x], r.code_of[y]
         sides = "".join(
-            f'<article class="side" data-code="{c}"><h3>稿子 {c} <small>{len(r.packet(c, track)):,} 字</small></h3>'
-            f'{doc(r.packet(c, track), "doc scroll")}</article>' for c in (cx, cy))
-        body = [f"<h1>{self.tracks[track]}盲比：稿子 {cx} 对 {cy}</h1>",
-                f'<p class="lead">评审比的是两份{self.tracks[track]}。下面是评审看到的原文，编号随机，看不出出处；'
-                '出处在页面最后揭晓。</p>',
-                f'<section class="duel" data-round="{e(self.premise)}" data-track="{track}" data-a="{cx}" data-b="{cy}">'
-                f'<div class="pair">{sides}</div></section>',
-                "<h2>判决</h2>"]
+            f'<article class="side" data-code="{c}"><h3>Draft {c} <small>{len(r.packet(c, track)):,} chars</small></h3>'
+            f'{doc(r.packet(c, track), "doc scroll")}</article>'
+            for c in (cx, cy)
+        )
+        body = [
+            f"<h1>{self.tracks[track]} blind comparison: Draft {cx} vs. {cy}</h1>",
+            f'<p class="lead">The judges compared these two {self.tracks[track].lower()} drafts. Below is the exact text '
+            "shown to the judges, with random IDs and sources hidden; sources are revealed at the bottom of the page.</p>",
+            f'<section class="duel" data-round="{e(self.premise)}" data-track="{track}" data-a="{cx}" data-b="{cy}">'
+            f'<div class="pair">{sides}</div></section>',
+            "<h2>Verdicts</h2>",
+        ]
         for a, b in ((cx, cy), (cy, cx)):
             calls = {j: next((d for d, _ in pairs[j] if d["a"] == a), None) for j in pairs}
-            body.append(f"<h3>甲 = {a}，乙 = {b}</h3>")
+            body.append(f"<h3>A = {a}, B = {b}</h3>")
             dims = list(judge.track_dims(track, self.sp))
             head = "".join(f"<th>{JUDGE_NAME[j]}</th>" for j in calls)
 
             def mark(v: str | None) -> str:
-                return {"甲": f"甲（{a}）", "乙": f"乙（{b}）", "平": "平"}.get(v, "—")
+                return {"A": f"A ({a})", "B": f"B ({b})", "tie": "Tie"}.get(v, "—")
 
-            trs = "".join(f"<tr><th>{e(dm)}</th>" + "".join(f"<td>{mark(c and c['dims'].get(dm))}</td>" for c in calls.values())
-                          + "</tr>" for dm in dims)
-            trs += "<tr><th>总体</th>" + "".join(f"<td><b>{mark(c and c['winner'])}</b></td>" for c in calls.values()) + "</tr>"
-            body.append(f'<table class="tbl"><thead><tr><th>维度</th>{head}</tr></thead><tbody>{trs}</tbody></table>')
+            trs = "".join(
+                f"<tr><th>{e(dm)}</th>"
+                + "".join(f"<td>{mark(c and c['dims'].get(dm))}</td>" for c in calls.values())
+                + "</tr>"
+                for dm in dims
+            )
+            trs += (
+                "<tr><th>Overall</th>"
+                + "".join(f"<td><b>{mark(c and c['winner'])}</b></td>" for c in calls.values())
+                + "</tr>"
+            )
+            body.append(f'<table class="tbl"><thead><tr><th>Dimension</th>{head}</tr></thead><tbody>{trs}</tbody></table>')
             for j, c in calls.items():
                 if c:
-                    body.append(f"<p><b>{JUDGE_NAME[j]}的理由：</b>{e(c['reason'])}</p>")
+                    body.append(f"<p><b>{JUDGE_NAME[j]} rationale:</b> {e(c['reason'])}</p>")
             body.append(self.prompt_box(track, a, b))
-        verdict = " · ".join(f"{JUDGE_NAME[j]}：{self.winner(x, y, o)}" for j, o in final.items())
-        body.append(f'<h2>结果</h2><p>{e(verdict)}{" <span class=\"badge bad\">有争议</span>" if disputed else ""}</p>'
-                    '<p class="sub">两种顺序都判同一份赢才算赢，其余算平。</p>')
-        body.append(f'<details class="ev reveal"><summary><b>揭晓出处</b></summary><div><ul>'
-                    f"<li>稿子 {cx}：{self.run_link(x)}</li><li>稿子 {cy}：{self.run_link(y)}</li></ul></div></details>")
-        self.page(self.duel_url(track, x, y), f"{self.tracks[track]}盲比 {cx} 对 {cy} · {self.title}实测记录",
-                  f"{self.title}实测的一场{self.tracks[track]}盲比：两份匿名稿原文、评审收到的完整提示词、两种顺序和两位评审的判决。",
-                  "".join(body), [("盲比", self.base + "duels/")], wide=True)
+        verdict = " · ".join(f"{JUDGE_NAME[j]}: {self.winner(x, y, o)}" for j, o in final.items())
+        body.append(
+            f'<h2>Outcome</h2><p>{e(verdict)}{" <span class=\"badge bad\">Disputed</span>" if disputed else ""}</p>'
+            '<p class="sub">Counts as a win only when both A/B orders pick the same draft; otherwise a tie.</p>'
+        )
+        body.append(
+            '<details class="ev reveal"><summary><b>Reveal sources</b></summary><div><ul>'
+            f"<li>Draft {cx}: {self.run_link(x)}</li><li>Draft {cy}: {self.run_link(y)}</li></ul></div></details>"
+        )
+        self.page(
+            self.duel_url(track, x, y),
+            f"{self.tracks[track]} blind comparison {cx} vs. {cy} · {self.title} evaluation record",
+            f"A {self.tracks[track].lower()} blind comparison from {self.title.lower()}: both blinded drafts, full prompts "
+            "sent to the judges, both A/B orders, and verdicts from both judges.",
+            "".join(body),
+            [("Blind comparisons", self.base + "duels/")],
+            wide=True,
+        )
 
-    # ── 故事卡、分组和撞题 ──
+    # -- Story cards, clustering, and premise collisions --
 
     def stories(self) -> None:
         r = self.r
         cards = {c["code"]: c for c in r.cards}
-        body = ["<h1>故事卡、故事类型和撞题</h1>",
-                f'<p class="lead">每份选题抽一张故事卡，只摘稿子里有的内容，不评好坏；再把 {len(cards)} 张卡按'
-                '「换个名字和细节就差不多是同一个故事」分组。同一组里有别的参赛者，就算撞题。</p>']
-        part_names = "、".join(self.sp.parts.values())
-        body.append('<h2 id="method">怎么抽、怎么分</h2>'
-                    f'<p>抽卡（{e(JUDGE_MODEL["opus"])}）：系统提示「你负责如实摘录信息。」，提示词是下面这段，后面接这份'
-                    f'{e(part_names)}的全文。</p>' + doc(self.sp.card.replace("{text}", f"<{part_names}全文>"))
-                    + '<p>分组：系统提示「' + e(self.sp.cluster_system) + '」，提示词如下，每份选题一行：编号、书名或剧名、题材、'
-                    '一句话梗概、主角、核心设定。</p>'
-                    + doc(self.sp.cluster.replace("{n}", str(len(cards))).replace("{lines}", "<每份选题一行>"))
-                    + f'<p class="sub">各行按编号排序后用固定种子（{self.sp.seed}）打乱，两位评审看到的顺序相同，'
-                      '谁都能重建出一样的提示词。</p>')
+        body = [
+            "<h1>Story cards, story types &amp; premise collisions</h1>",
+            f'<p class="lead">One factual story card is extracted from each premise without scoring quality; then all {len(cards)} '
+            "cards are clustered by whether two pitches are essentially the same story with different names and details. "
+            "Sharing a cluster with another entrant counts as a premise collision.</p>",
+        ]
+        part_names = ", ".join(self.sp.parts.values())
+        body.append(
+            '<h2 id="method">How cards are extracted and grouped</h2>'
+            f'<p>Card extraction ({e(JUDGE_MODEL["opus"])}): system prompt "Extract information faithfully as written.", '
+            f"followed by the prompt below and the full text of {e(part_names)}.</p>"
+            + doc(self.sp.card.replace("{text}", f"<full text of {part_names}>"))
+            + '<p>Clustering: system prompt "'
+            + e(self.sp.cluster_system)
+            + '", followed by the prompt below with one line per premise: ID, title, genre, logline, protagonist, and core hook.</p>'
+            + doc(self.sp.cluster.replace("{n}", str(len(cards))).replace("{lines}", "<one line per premise>"))
+            + f'<p class="sub">Lines are sorted by ID and shuffled with a fixed seed ({self.sp.seed}), so both judges saw '
+            "the exact same order and anyone can reproduce the identical prompt.</p>"
+        )
         for j, groups in r.groups.items():
             s = r.same_type(j)
-            body.append(f'<h2 id="groups-{j}">{JUDGE_NAME[j]}分出的 {len(groups)} 种故事类型</h2>'
-                        f"<p>同一个参赛者的几次运行，两两落进同一种类型：{s['within']}/{s['within_n']} 对（{pct(s['within'], s['within_n'])}）；"
-                        f"不同参赛者之间：{s['between']}/{s['between_n']} 对（{pct(s['between'], s['between_n'])}）。</p>")
+            body.append(
+                f'<h2 id="groups-{j}">{len(groups)} story types identified by {JUDGE_NAME[j]}</h2>'
+                f"<p>Pairs of runs from the same entrant landing in the same type: {s['within']}/{s['within_n']} "
+                f"({pct(s['within'], s['within_n'])}); across different entrants: {s['between']}/{s['between_n']} "
+                f"({pct(s['between'], s['between_n'])}).</p>"
+            )
             items = []
             for g in sorted(groups, key=lambda g: -len(g["codes"])):
-                members = "、".join(f'<a href="#card-{c}">{c}</a>（{self.run_link(r.key[c], self.name(r.key[c].rsplit(".", 1)[0]))}）'
-                                   for c in g["codes"])
-                items.append(f'<li><b>{e(g["name"])}</b>（{len(g["codes"])} 份）：{e(g["pattern"])}<br><small>{members}</small></li>')
+                members = ", ".join(
+                    f'<a href="#card-{c}">{c}</a> ({self.run_link(r.key[c], self.name(r.key[c].rsplit(".", 1)[0]))})'
+                    for c in g["codes"]
+                )
+                items.append(
+                    f'<li><b>{e(g["name"])}</b> ({len(g["codes"])} {"pitch" if len(g["codes"]) == 1 else "pitches"}): '
+                    f'{e(g["pattern"])}<br><small>{members}</small></li>'
+                )
             body.append(f'<ul class="groups">{"".join(items)}</ul>')
         if r.groups:
             heads = "".join(f"<th>{JUDGE_NAME[j]}</th>" for j in r.groups)
             col = {j: r.collisions(j) for j in r.groups}
-            trs = "".join(f"<tr><th>{self.name_cell(s)}</th>"
-                          + "".join(f"<td>{col[j].get(s, {}).get('shared', 0)}/{col[j].get(s, {}).get('runs', 0)}"
-                                    f"<br><small>和对照组撞 {col[j].get(s, {}).get('with_baseline', 0)}</small></td>"
-                                    for j in r.groups) + "</tr>"
-                          for s in [repo.replace("/", "__") for repo in self.repos])
-            body.append('<h2 id="collisions">撞题</h2><p>每个参赛者的几次运行里，有几次和别的参赛者落进同一种故事类型。'
-                        '「和对照组撞」是其中和不装 skill 的模型撞的次数：撞得多，说明装了 skill 也没跳出模型自己的默认套路。</p>'
-                        f'<table class="tbl"><thead><tr><th>参赛者</th>{heads}</tr></thead><tbody>{trs}</tbody></table>')
+            trs = "".join(
+                f"<tr><th>{self.name_cell(s)}</th>"
+                + "".join(
+                    f"<td>{col[j].get(s, {}).get('shared', 0)}/{col[j].get(s, {}).get('runs', 0)}"
+                    f"<br><small>with control: {col[j].get(s, {}).get('with_baseline', 0)}</small></td>"
+                    for j in r.groups
+                )
+                + "</tr>"
+                for s in [repo.replace("/", "__") for repo in self.repos]
+            )
+            body.append(
+                '<h2 id="collisions">Premise collisions</h2>'
+                "<p>How many of each entrant's runs landed in the same story type as another entrant. "
+                '"With control" counts collisions with the no-skill baseline: frequent collisions mean the skill did not '
+                "pull the model out of its default story ruts.</p>"
+                f'<table class="tbl"><thead><tr><th>Entrant</th>{heads}</tr></thead><tbody>{trs}</tbody></table>'
+            )
         agree = r.cluster_agreement()
         if agree is not None:
-            body.append(f"<p>两位评审的分组有多像：调整兰德指数 {agree:.2f}（1 是完全一样，0 是和随机分组一样）。</p>")
-        top = "，".join(f"{k} {v} 份" for k, v in r.surnames().most_common(4))
+            body.append(
+                f"<p>Agreement between the two judges' groupings: Adjusted Rand Index {agree:.2f} "
+                "(1 is identical, 0 is random).</p>"
+            )
+        top = ", ".join(f"{k}: {v}" for k, v in r.surnames().most_common(4))
         rows = []
-        for n in ("砚", "周砚", "禾"):
+        for n in ("Yan", "Zhou Yan", "He"):
             k, who = r.name_count(n)
             base = any(n in x for c in r.cards if r.key[c["code"]].startswith("baseline.") for x in c["names"])
-            rows.append(f"「{n}」{k} 份，来自 {who} 个参赛者" + ("，对照组也有" if base else ""))
-        body.append('<h2 id="defaults">模型的默认偏好</h2>'
-                    f'<p>主角的姓（故事卡「主角」一栏的第一个字）：{top}，共 {len(cards)} 份。'
-                    f'人名里带这几个字的：{"；".join(rows)}。这些名字分散在很多参赛者的稿子里，'
-                    '更像是写稿的模型自己的偏好，不是某个 skill 带来的。想要独特的人名，要靠人来改。</p>'
-                    f'<p>题材上也一样：{len(cards)} 张故事卡里有 {r.mentions("账")[0]} 张提到「账」（讨账、查账、账本），'
-                    f'来自 {r.mentions("账")[1]} 个参赛者（含对照组）。</p>')
-        body.append(f'<h2 id="cards">{len(cards)} 张故事卡</h2>')
-        fields = [("genre", "题材"), ("logline", "梗概"), ("era_place", "时代地点"), ("hook_device", "核心设定"),
-                  ("protagonist", "主角"), ("antagonist", "对手"), ("audience", "写给谁看"), ("length", "打算写多长")]
+            rows.append(f'"{n}": {k} drafts across {who} entrants' + (" (including control)" if base else ""))
+        body.append(
+            '<h2 id="defaults">Model defaults</h2>'
+            f"<p>Most common protagonist surnames (first token of the protagonist field): {top} across {len(cards)} drafts. "
+            f"Recurring character name tokens: {'; '.join(rows)}. Because these names scatter across many entrants, "
+            "they reflect the underlying model's own habits rather than any single skill. Distinctive character names still require human editing.</p>"
+            f'<p>The same pattern shows up in motifs: {r.mentions("ledger")[0]} of {len(cards)} story cards mention '
+            f'"ledger" (settling accounts, auditing ledgers, account books), across {r.mentions("ledger")[1]} entrants (including control).</p>'
+        )
+        body.append(f'<h2 id="cards">{len(cards)} story cards</h2>')
+        fields = [
+            ("genre", "Genre"),
+            ("logline", "Logline"),
+            ("era_place", "Era & setting"),
+            ("hook_device", "Core hook"),
+            ("protagonist", "Protagonist"),
+            ("antagonist", "Antagonist"),
+            ("audience", "Target audience"),
+            ("length", "Planned length"),
+        ]
         for code in sorted(cards, key=lambda c: r.key[c]):
             c = cards[code]
             dl = "".join(f"<dt>{lab}</dt><dd>{e(str(c[k]))}</dd>" for k, lab in fields)
-            dl += f"<dt>人名</dt><dd>{e('、'.join(c['names']))}</dd>"
-            body.append(f'<details class="ev" id="card-{code}"><summary><b>{code}</b> {e(self.story_title(r.key[code]))} '
-                        f'<small>{self.name(r.key[code].rsplit(".", 1)[0])} · 第 {r.key[code].rsplit("-", 1)[1]} 次</small></summary>'
-                        f'<div><dl class="facts">{dl}</dl><p class="sub">{self.run_link(r.key[code], "这次运行")} · '
-                        + " · ".join(f'<a href="{self.raw}blind/{code}.{p}.md">匿名稿·{self.sp.parts[p]}</a>' for p in self.sp.parts)
-                        + "</p></div></details>")
-        body.append(f'<p class="sub">原始数据：<a href="{self.raw}cards.jsonl">cards.jsonl</a> · '
-                    + " · ".join(f'<a href="{self.raw}{f}">{f}</a>' for f in ("clusters.json", "clusters-gpt.json")
-                                 if (r.dir / f).exists()) + "</p>")
-        self.page(f"{self.base}stories/", f"故事卡、故事类型和撞题 · {self.title}实测记录",
-                  f"{self.title}实测 {len(cards)} 份选题的故事卡、故事类型分组和每个参赛者的撞题次数。",
-                  "".join(body), [("故事卡", self.base + "stories/")])
+            dl += f"<dt>Character names</dt><dd>{e(', '.join(c['names']))}</dd>"
+            body.append(
+                f'<details class="ev" id="card-{code}"><summary><b>{code}</b> {e(self.story_title(r.key[code]))} '
+                f'<small>{self.name(r.key[code].rsplit(".", 1)[0])} · Run {r.key[code].rsplit("-", 1)[1]}</small></summary>'
+                f'<div><dl class="facts">{dl}</dl><p class="sub">{self.run_link(r.key[code], "This run")} · '
+                + " · ".join(
+                    f'<a href="{self.raw}blind/{code}.{p}.md">Blinded · {self.sp.parts[p]}</a>'
+                    for p in self.sp.parts
+                )
+                + "</p></div></details>"
+            )
+        body.append(
+            f'<p class="sub">Raw data: <a href="{self.raw}cards.jsonl">cards.jsonl</a> · '
+            + " · ".join(
+                f'<a href="{self.raw}{f}">{f}</a>'
+                for f in ("clusters.json", "clusters-gpt.json")
+                if (r.dir / f).exists()
+            )
+            + "</p>"
+        )
+        self.page(
+            f"{self.base}stories/",
+            f"Story cards, story types & premise collisions · {self.title} evaluation record",
+            f"Story cards, story-type clusters, and premise collision counts for all {len(cards)} premises in {self.title.lower()}.",
+            "".join(body),
+            [("Story cards", self.base + "stories/")],
+        )
 
-    # ── 评审体检里和第一轮不同的几段 ──
+    # -- Judge health check overrides for round-robin rounds --
 
     def disputed_items(self) -> list[tuple[str, str]]:
-        return [(self.duel_url(t, x, y), f"{self.tracks[t]}：{self.name(x.rsplit('.', 1)[0])} 对 "
-                                         f"{self.name(y.rsplit('.', 1)[0])}，第 {x.rsplit('-', 1)[1]} 次")
-                for t, x, y in sorted(self.r.disputed())]
+        return [
+            (
+                self.duel_url(t, x, y),
+                f"{self.tracks[t]}: {self.name(x.rsplit('.', 1)[0])} vs. "
+                f"{self.name(y.rsplit('.', 1)[0])}, Run {x.rsplit('-', 1)[1]}",
+            )
+            for t, x, y in sorted(self.r.disputed())
+        ]
 
     def length_note(self) -> str:
-        return ('<p class="sub">提示词写明「篇幅长、格式花哨、附带市场分析或检查清单都不加分」。'
-                '这个数字说明不了谁对，只说明篇幅和结论有没有关系，读结果时要记得。</p>')
+        return (
+            '<p class="sub">The prompt explicitly states that extra length, fancy formatting, market analyses, and '
+            "checklists earn no extra credit. This number does not prove which side is right, only whether length "
+            "correlates with verdicts — keep it in mind when reading results.</p>"
+        )
 
     def limits(self) -> list[str]:
-        return ["主评审和写稿的是同一个模型（claude-opus-5-5）。它可能偏爱自己的写法；对照组也是它写的，"
-                "所以这个偏差对所有参赛者大致相同，但不能排除。GPT 复核就是为了看换一个模型结论会不会变。",
-                f"每对参赛者只比了 {self.r.runs_per} 次。积分把每个参赛者的 {(len(self.repos) - 1) * self.r.runs_per} 次比较"
-                "合在一起算，比只和对照组比稳，但区间重叠的名次先后说明不了太多。",
-                "没有请人类编剧盲评。两位评审都是 AI，判的是「AI 认为值得写、值得拍」。选题好不好最终要看读者和观众买不买账，"
-                "这一点 AI 评审替代不了。",
-                "不能联网。靠联网扫榜找选题的 skill 这一轮没有测，测了的也只能凭已有资料判断市场。"]
+        return [
+            "The primary judge is the same model that wrote the drafts (claude-opus-5-5). It may prefer its own writing style; "
+            "the control was also written by the same model, so this bias affects all entrants similarly, but it cannot be ruled out. "
+            "GPT re-judging checks whether switching models changes the conclusions.",
+            f"Each pair of entrants only met {self.r.runs_per} times. Aggregating all {(len(self.repos) - 1) * self.r.runs_per} "
+            "matchups per entrant into points is steadier than comparing only against the control, but overlapping intervals "
+            "still mean close ranks are not decisive.",
+            'No human screenwriters did blind judging. Both judges are AI models deciding what "AI thinks is worth writing and filming". '
+            "Whether real readers and viewers actually buy in is something AI judges cannot replace.",
+            "No internet access. Skills that rely on live web scraping for trend discovery were excluded, and tested skills "
+            "had to judge the market solely from built-in knowledge.",
+        ]
 
 
 class SkeletonRecord(PairRecord):
-    """第三轮：所有参赛者按同一张选题卡写全剧骨架，两两比、按积分排名。和第二轮的不同：
-    大家写同一个故事，不抽故事卡、不分组；需求限 3000 字，超过的截到 3000 字再评；评委不分维度、只判总体。"""
+    """Round three: all entrants write a whole-series outline from the same premise card, compared round-robin and
+    ranked by points. Differences from round two: everyone writes the same story so no story cards or clustering;
+    brief caps length at 3,000 characters and longer drafts are truncated before judging; judges give only an overall
+    verdict with no per-dimension scores."""
 
-    deliv_label = "全剧骨架"
-    kind = "全剧骨架"
-    topic = "全剧骨架类 skill · 同一张选题卡"
-    input_step = "同一张选题卡《验尸官的婚礼》：给 60 集竖屏短剧写全剧骨架，全部由 AI 拍，只交骨架，3000 字以内"
-    deliv_step = ("找出骨架交付", "每次运行都只交了一份全剧骨架；超过 3000 字的 10 份截到 3000 字，后面注明截掉了")
-    entry_note = "仓库里有专门做全剧骨架（总纲、全剧大纲、系列圣经）的 skill，入口就用它；那一步只能从主入口走到的，就用主入口"
-    reply_note = ("固定回复和第二轮一样，让它选自己最推荐的方案；只多了半句「骨架之后的分集大纲和剧本不用写」，"
-                  "把需求里的「只交骨架」重说一遍，对所有参赛者一样。")
-    checks_step = "换序是否一致、偏不偏甲、偏不偏长稿、两位评审合不合"
-    site_desc = "AI 短剧全剧骨架 skill"
+    deliv_label = "the whole-series outline"
+    kind = "series-outline"
+    topic = "Whole-series outline skills · One shared premise card"
+    input_step = (
+        'One shared premise card ("The Coroner\'s Wedding"): write a whole-series outline for a 60-episode vertical '
+        "short drama produced entirely by AI, outline only, within 3,000 characters"
+    )
+    deliv_step = (
+        "Locate outline deliverable",
+        "Each run delivered a single whole-series outline; the 10 drafts exceeding 3,000 characters were truncated at "
+        "3,000 characters with a truncation notice appended",
+    )
+    entry_note = (
+        "Repos with a dedicated series-outline / story-bible skill use it as the entry point; repos where that step is "
+        "only reachable through the main entry use the main entry."
+    )
+    reply_note = (
+        "The fixed reply matches round two — asking the skill to pick its own top recommendation — with one added clause "
+        '("do not write episode outlines or scripts beyond the whole-series outline") reiterating the outline-only scope '
+        "identically for every entrant."
+    )
+    checks_step = "Order consistency, position bias, length bias, and inter-judge agreement"
+    site_desc = "AI short-drama whole-series outline skills"
     extras = ""
-    show_quotes = False  # 引文核对的比对方法还在改，这一轮先不放
-    length_rule = "需求限 3000 字以内，超过的截到 3000 字再评，这里按原稿字数算。"
-    raw_files = "每份骨架的字数（lengths.json）、每一场比较的判决，以及去掉截断说明的对照（duels-nonote.jsonl、duels-nonote-gpt.jsonl、judge-raw-nonote/）"
-    fingerprints = "和两位评审调用时记下的提示词指纹比对（去掉截断说明的对照也比）"
+    show_quotes = False  # Quote-matching heuristics are being revised; omitted for this round
+    length_rule = "The brief caps drafts at 3,000 characters and truncates longer ones before judging; measured by original length here."
+    raw_files = (
+        "per-outline character counts (lengths.json), every comparison verdict, and the no-truncation-notice control "
+        "(duels-nonote.jsonl, duels-nonote-gpt.jsonl, judge-raw-nonote/)"
+    )
+    fingerprints = "compares them against the prompt hashes recorded by both judges (including the no-notice control)"
 
     @functools.cached_property
     def lengths(self) -> dict:
         return json.loads((self.r.dir / "lengths.json").read_text(encoding="utf-8"))
 
     def story_title(self, run: str) -> str:
-        return f"{self.lengths[run]['skeleton']:,} 字"
+        return f"{self.lengths[run]['skeleton']:,} chars"
 
     def run_lead(self, run: str, card: dict | None) -> str:
         n = self.lengths[run]["skeleton"]
-        cut = "超过需求的 3000 字，评审只看到前 3000 字。" if n > 3000 else ""
-        return f"写了一份全剧骨架，{n:,} 字（去掉空白计）。{cut}"
+        cut = " Exceeded the 3,000-character limit; judges only saw the first 3,000 characters." if n > 3000 else ""
+        return f"Wrote a whole-series outline of {n:,} characters (excluding whitespace).{cut}"
 
     def stories(self) -> None:
-        """这一轮不抽故事卡。"""
+        """Round three does not extract story cards."""
 
     def length_note(self) -> str:
-        return ('<p class="sub">截断以后两位评审仍然更看好超字数的那几份，去掉截断说明重判也一样，'
-                f'见<a href="{self.raw}review.md">点评</a>的「截断说明的检查」。'
-                '两份都没超 3000 字时，长的那份也赢得多。这些数字说明不了谁对，只说明篇幅和结论有关，读结果时要记得。</p>')
+        return (
+            "<p class=\"sub\">Even after truncation, both judges still favored the over-length drafts, and re-judging "
+            f'without the truncation notice produced the same pattern (see the "truncation notice check" in the '
+            f'<a href="{self.raw}review.md">review notes</a>). Among pairs where neither draft exceeded 3,000 characters, '
+            "the longer draft also won more often. These figures do not prove who is right, only that length correlates "
+            "with verdicts — keep it in mind when reading results.</p>"
+        )
 
     def limits(self) -> list[str]:
-        return ["主评审和写稿的是同一个模型（claude-opus-5-5）。它可能偏爱自己的写法；对照组也是它写的，"
-                "所以这个偏差对所有参赛者大致相同，但不能排除。GPT 复核就是为了看换一个模型结论会不会变。",
-                f"每对参赛者只比了 {self.r.runs_per} 次。区间重叠的名次先后说明不了太多。",
-                "只有一个故事。换一张选题卡、换个题材，名次可能不同。",
-                "没有请人类编剧盲评。两位评审都是 AI，判的是纸面上的骨架，没有照着它写出来、拍出来。"]
+        return [
+            "The primary judge is the same model that wrote the drafts (claude-opus-5-5). It may prefer its own writing style; "
+            "the control was also written by the same model, so this bias affects all entrants similarly, but it cannot be ruled out. "
+            "GPT re-judging checks whether switching models changes the conclusions.",
+            f"Each pair of entrants only met {self.r.runs_per} times; overlapping confidence intervals mean close ranks are not decisive.",
+            "Only one premise was tested. Rankings could shift with a different premise card or genre.",
+            "No human screenwriters did blind judging. Both judges are AI models evaluating outlines on paper without actually scripting or filming them.",
+        ]
 
 
 def build(site, rounds: dict, repo_url: str, repo_path, display_name) -> None:
-    for premise, (zh, _, slug) in rounds.items():
-        if (ROOT / "evals" / "runs" / premise / "timeline.toml").exists():
-            sp = judge.spec(premise)
-            cls = Record if sp.pairing != "all" else SkeletonRecord if getattr(sp, "bare", False) else PairRecord
-            cls(site, premise, slug, zh, repo_url, repo_path, display_name).build()
+    for premise, info in rounds.items():
+        run_dir = ROOT / "evals" / "runs" / premise
+        if not (run_dir.exists() and (run_dir / "contestants.toml").exists() and (run_dir / "timeline.toml").exists()):
+            continue
+        title, slug = info[0], info[-1]
+        sp = judge.spec(premise)
+        cls = Record if sp.pairing != "all" else SkeletonRecord if getattr(sp, "bare", False) else PairRecord
+        cls(site, premise, slug, title, repo_url, repo_path, display_name).build()

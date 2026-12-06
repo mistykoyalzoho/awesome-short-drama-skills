@@ -1,10 +1,10 @@
-// 访问日志：每个页面请求写一行到 Workers Analytics Engine（绑定名 CRAWL_LOG，数据集 shortdrama_crawl）。
-// 爬虫记 UA 和 IP，用来对照各家公布的 IP 段验真；真人只记页面、来源网站、utm_source、国家和网络运营商（ASN），
-// 不记 IP、不放 cookie。运营商用来把数据中心来的浏览器 UA 爬虫从真人里分出来。
-// 没绑定数据集或写入出错时照常返回页面。/static/* 不经过这里（见 web/_routes.json）。
-// 字段顺序由 ~/openclaw/products/geoseo 的 collect.py 读取，改动要两边一起改。
+// Access logger: writes one row per page request to Workers Analytics Engine (binding CRAWL_LOG, dataset shortdrama_crawl).
+// For bots, logs UA and IP to verify against published crawler IP ranges; for humans, logs only path, referrer host,
+// utm_source, country, and ASN (no IP, no cookies). ASN helps separate datacenter browser-UA scrapers from real visitors.
+// Returns the page normally if the dataset is unbound or logging fails. /static/* bypasses this worker (see web/_routes.json).
+// Field order is consumed by geoseo's collect.py; keep both sides in sync when changing fields.
 
-// [UA 里的名字, 公司, 类别]。类别：search 搜索索引；train 训练；user 用户提问时 AI 来读页面。先匹配的先算。
+// [UA substring, organization, category]. Categories: search (indexing), train (model training), user (live AI fetch). First match wins.
 const BOTS = [
   ["ChatGPT-User", "openai", "user"], ["OAI-SearchBot", "openai", "search"], ["GPTBot", "openai", "train"],
   ["Claude-User", "anthropic", "user"], ["Claude-SearchBot", "anthropic", "search"], ["ClaudeBot", "anthropic", "train"],
@@ -21,16 +21,17 @@ const BOTS = [
 ];
 const OTHER_BOT = /bot|crawl|spider|slurp|fetch|scrap|curl|wget|python|httpx|go-http|java\/|headless|preview/i;
 
-// 301 跳转。页面都经过 Functions，_redirects 不作用于这些路径，所以写在这里。
-// 站外把网址截成了 22 个字符（Search Console 的引荐网页是 kids.yahoo.co.jp 的搜索结果页），Google 照着抓到 404。
+// 301 redirects for truncated external URLs and legacy /en/ paths.
+// Pages pass through Functions, so _redirects does not apply to these routes.
 const REDIRECTS = {
-  "/en/skills/muxia0396/n": "/en/skills/muxia0396/novel-to-ai-short-drama-skill/",
+  "/en/skills/muxia0396/n": "/skills/muxia0396/novel-to-ai-short-drama-skill/",
+  "/skills/muxia0396/n": "/skills/muxia0396/novel-to-ai-short-drama-skill/",
   "/skills/liuxiao2005110": "/skills/liuxiao20051106-prog/ai-manga-drama/",
   "/skills/egguy886/write": "/skills/egguy886/write-screenplay-skill/",
   "/skills/zhaihao118/mic": "/skills/zhaihao118/micro-drama-skills/",
 };
 
-// 和 web/_headers 一致。_headers 不一定作用于经过 Functions 的响应，这里补上。
+// Matches web/_headers; _headers may not apply to responses served through Functions.
 const HEADERS = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
 
 function classify(ua) {
@@ -62,7 +63,7 @@ export async function onRequest(context) {
   }
 
   try {
-    // geoseo 用各家爬虫 UA 自测能否访问时带这个头，不记日志，免得混进真实爬虫数据
+    // Skip logging for internal crawler self-test probes
     if (env.CRAWL_LOG && !request.headers.has("X-Geoseo-Selftest")) {
       const ua = request.headers.get("User-Agent") || "";
       const c = classify(ua);
@@ -85,7 +86,7 @@ export async function onRequest(context) {
       });
     }
   } catch (e) {
-    // 日志失败不影响页面
+    // Never let analytics errors break page delivery
   }
   return res;
 }
