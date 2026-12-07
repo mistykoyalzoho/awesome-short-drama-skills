@@ -1,34 +1,34 @@
 <a id="resources"></a>
-## 相关资源
+## Resources
 
-- [awesome-story-skills](https://github.com/UnderleveledBuilder/awesome-story-skills)：让大模型讲好故事的方法合集，剧本和故事这一侧（大纲、人物、审稿、去 AI 味）的方法看这里，附方法指南
-- [awesome-novel-skills](https://github.com/UnderleveledBuilder/awesome-novel-skills)：写小说、网文的 skill 合集，短剧改编最常见的原著就出在这一侧
-- [awesome-social-media-skills](https://github.com/UnderleveledBuilder/awesome-social-media-skills)：自媒体运营 skill 精选，短剧做好后发抖音、小红书、视频号，写文案、做封面、定时发布看这里
-- [PAMPAS-Lab/awesome-ai-short-drama](https://github.com/PAMPAS-Lab/awesome-ai-short-drama)：AI 短剧生产资源列表（英文），偏开源系统、研究论文和商业产品
-- [zhaotoday/awesome-ai-video](https://github.com/zhaotoday/awesome-ai-video)：AI 视频生产资源全景，短剧平台、剪辑、ComfyUI、分发都有
-- [anthropics/skills](https://github.com/anthropics/skills)：官方 Agent Skills 仓库，含规范和示例，想自己写 skill 可以从这里看起
-- [vercel-labs/skills](https://github.com/vercel-labs/skills)：`npx skills` 安装工具，配套目录 [skills.sh](https://skills.sh)
-- [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills)：通用 skill 聚合列表
+- [awesome-story-skills](https://github.com/UnderleveledBuilder/awesome-story-skills/blob/main/README.en.md): open-source methods for getting LLMs to tell stories; covers the script and story side (outlines, characters, review, de-AI), with a method guide
+- [PAMPAS-Lab/awesome-ai-short-drama](https://github.com/PAMPAS-Lab/awesome-ai-short-drama): a resource list on AI short-drama production, focused on open-source systems, research papers and commercial products
+- [zhaotoday/awesome-ai-video](https://github.com/zhaotoday/awesome-ai-video): an overview of AI video production resources, from short-drama platforms to editing, ComfyUI and distribution
+- [awesome-novel-skills](https://github.com/UnderleveledBuilder/awesome-novel-skills/blob/main/README.en.md): skills for writing novels and web fiction, the usual source material for short-drama adaptation
+- [awesome-social-media-skills](https://github.com/UnderleveledBuilder/awesome-social-media-skills/blob/main/README.en.md): social media skills for publishing and promoting the finished drama on Douyin, Xiaohongshu, TikTok, YouTube and more
+- [anthropics/skills](https://github.com/anthropics/skills): the official Agent Skills repo with the spec and examples, a good starting point for writing your own skill
+- [vercel-labs/skills](https://github.com/vercel-labs/skills): the `npx skills` installer, with the [skills.sh](https://skills.sh) directory
+- [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills): a general list of agent skills
 
-## 参与贡献
+## Contributing
 
-推荐项目可以[提交 issue](../../issues/new?template=submit-skill.yml)，也可以直接改 `data/skills.toml` 发 PR，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。自己写的短剧 skill 也欢迎自荐。
+Suggest a project by [opening an issue](../../issues/new?template=submit-skill.yml), or edit `data/skills.toml` and open a PR; see [CONTRIBUTING.md](CONTRIBUTING.md). Your own short-drama skill is welcome too.
 
 <a id="badge"></a>
-## 收录徽章
+## Badge
 
-项目已被收录的作者，可以在自己的 README 里加上这个徽章：
+If your project is listed, you can add this badge to its README:
 
-[![收录于 Awesome Short Drama Skills](https://img.shields.io/badge/%E6%94%B6%E5%BD%95%E4%BA%8E-Awesome_Short_Drama_Skills-e8590c)](https://github.com/UnderleveledBuilder/awesome-short-drama-skills)
+[![Listed in Awesome Short Drama Skills](https://img.shields.io/badge/Listed_in-Awesome_Short_Drama_Skills-e8590c)](https://github.com/mistykoyalzoho/awesome-short-drama-skills)
 
 ```markdown
-[![收录于 Awesome Short Drama Skills](https://img.shields.io/badge/%E6%94%B6%E5%BD%95%E4%BA%8E-Awesome_Short_Drama_Skills-e8590c)](https://github.com/UnderleveledBuilder/awesome-short-drama-skills)
+[![Listed in Awesome Short Drama Skills](https://img.shields.io/badge/Listed_in-Awesome_Short_Drama_Skills-e8590c)](https://github.com/mistykoyalzoho/awesome-short-drama-skills)
 ```
 
-## 许可
+## License
 
 [CC0 1.0](LICENSE)
 
 ---
 
-维护者：X [@UnderleveledDev](https://x.com/UnderleveledDev) · 关注 GitHub [@UnderleveledBuilder](https://github.com/UnderleveledBuilder)，看新清单和下一轮实测结果
+Originally curated by [@UnderleveledDev](https://x.com/UnderleveledDev) / [@UnderleveledBuilder](https://github.com/UnderleveledBuilder) · Pure-English edition maintained at [mistykoyalzoho/awesome-short-drama-skills](https://github.com/mistykoyalzoho/awesome-short-drama-skills)

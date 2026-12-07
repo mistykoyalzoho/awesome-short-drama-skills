@@ -1,12 +1,11 @@
-"""根据 data/ 和 web/ 生成网站（shortdramaskills.com）到 web/dist/。只依赖标准库（Python 3.11+）。
+"""Build the static website (shortdramaskills.com) from data/ and web/ into web/dist/. Standard library only (Python 3.11+).
 
-中文页在根路径，英文页在 /en/ 下。页面数据与 README 同源：data/*.toml、data/meta.json、
-data/skill_index.json（scripts/index_skills.py 抓取的 SKILL.md 列表）。
+All pages share the same source of truth as README.md: data/*.toml, data/meta.json, and data/skill_index.json
+(SKILL.md entries indexed by scripts/index_skills.py).
 
-用法：
-  python3 scripts/build_site.py           # 生成 web/dist/
-  python3 scripts/build_site.py --serve   # 生成后在 http://localhost:8000 预览
-  python3 scripts/build_site.py --fonts   # 中文大标题改了字：重切标题字体（要 pip install fonttools brotli）
+Usage:
+  python3 scripts/build_site.py           # build web/dist/
+  python3 scripts/build_site.py --serve   # build and serve locally at http://localhost:8000
 """
 
 from __future__ import annotations
@@ -22,9 +21,10 @@ import re
 import shutil
 import tomllib
 import urllib.parse
+from pathlib import Path
 
 from build import NEW_DAYS, SPECIALIST_MAX, STALE_DAYS, by_stars, display_name, fmt_stars, install_cmd, new_entries, \
-    sort_key, tr
+    sort_key
 from lib import DATA, ROOT, load_meta, load_toml, load_valid, third_party_text
 import build_evals
 
@@ -33,62 +33,45 @@ DIST = WEB / "dist"
 SITE = tomllib.loads((WEB / "site.toml").read_text(encoding="utf-8"))
 BASE = SITE["base_url"].rstrip("/")
 REPO_URL = f"https://github.com/{SITE['repo']}"
-SITEMAP_MAX = 300  # 每个 sitemap 文件最多几条（头条站长平台的限制）
-# 搜索引擎站长平台的所有权验证标签，写进每页 <head>（site.toml 的 [verify]）
+SITEMAP_MAX = 300  # Max URLs per sitemap chunk
+# Search engine ownership verification meta tags written into every <head> (from site.toml [verify])
 VERIFY_META = "".join(f'<meta name="{k}" content="{html.escape(v)}">\n' for k, v in SITE.get("verify", {}).items())
-LANGS = {
-    "zh": {"prefix": "", "hreflang": "zh-CN", "locale": "zh_CN"},
-    "en": {"prefix": "/en", "hreflang": "en", "locale": "en_US"},
-}
-KIND = {  # 项目页开头摘要里的说法
-    "skill": ("agent skill", "agent skill"),
-    "prompts": ("提示词", "prompt-file"),
-    "app": ("开源应用", "open-source app"),
+
+KIND = {  # Used in the opening summary sentence on project pages
+    "skill": "agent skill",
+    "prompts": "prompt-file",
+    "app": "open-source app",
 }
 FORMAT = {
-    "skill": ("标准 skill", "Agent skill"),
-    "prompts": ("提示词文件（非标准 skill）", "Prompt files (not a standard skill)"),
-    "app": ("完整应用", "Full application"),
+    "skill": "Agent skill",
+    "prompts": "Prompt files (not a standard skill)",
+    "app": "Full application",
 }
-LANG_NAME = {"zh": ("中文", "Chinese"), "en": ("英文", "English"), "multi": ("多语言", "Multilingual")}
+LANG_NAME = {"zh": "Chinese", "en": "English", "multi": "Multilingual"}
 NAV = [
-    ("/", "首页", "Home"),
-    ("/stage/", "按阶段", "By stage"),
-    ("/model/", "按视频模型", "By video model"),
-    ("/type/", "按类型", "By type"),
-    ("/packs/", "推荐组合", "Stacks"),
-    ("/guides/", "指南", "Guides"),
-    ("/evals/", "实测", "Tests"),
-    ("/about/", "关于", "About"),
+    ("/", "Home"),
+    ("/stage/", "By stage"),
+    ("/model/", "By video model"),
+    ("/type/", "By type"),
+    ("/packs/", "Stacks"),
+    ("/guides/", "Guides"),
+    ("/evals/", "Tests"),
+    ("/about/", "About"),
 ]
 GUIDES = ["what-is-a-short-drama-skill", "install", "how-to-choose", "write-script-with-ai"]
 
-# 写剧本的网站 write.shortdramaskills.com（dramawriter，本站维护者做的）。站内去那里的入口都带 from=，
-# 记下是从哪一处点过去的；英文页再带 lang=en。那边认 #idea= 里的话，填进输入框，不自动开写。
+# Script-writing companion site write.shortdramaskills.com (dramawriter). All outbound links carry from=
+# and lang=en; #idea= pre-fills the prompt box on the client side without auto-starting generation.
 WRITE_URL = "https://write.shortdramaskills.com/"
-WRITERS = {"zenstory-ai/drama-skills", "Shanyin-ai/shanyin-screenwriting-master", "jtydhr88/screenwriting-skills"}  # 它用的三个 skill
-WRITE_STAGES = ("character", "structure", "drafting")  # 人物、集纲、剧本：这几个阶段的列表页底部放一条入口
-WRITE_GROUPS = {"writing", "craft"}  # 编剧、编剧基本功：这两类里做上面几个阶段的 skill 页，底部放一条入口
-WRITE_MAX = 2000  # 那边输入框的字数上限
+WRITERS = {"zenstory-ai/drama-skills", "Shanyin-ai/shanyin-screenwriting-master", "jtydhr88/screenwriting-skills"}
+WRITE_STAGES = ("character", "structure", "drafting")  # Stage pages that show a bottom writing CTA bar
+WRITE_GROUPS = {"writing", "craft"}  # Groups whose skill pages show a bottom writing CTA bar
+WRITE_MAX = 2000  # Max character length accepted by the prompt input
 
-# 英文样稿：web/samples/en/<slug>.md，dramawriter 写的剧，只放开头几集剧本，原样不改。文件开头 <!-- --> 里是
-# title、genre、idea（那一句话）、skill（owner/repo）、model（写它的模型，可不写）、episodes（"3 of 60"）、written、order；
-# 下面是剧本原文。
-# 换稿就是换文件，网址 /en/samples/<slug>/ 跟着文件名走，不跟剧名。只出英文页。
-SAMPLES = WEB / "samples" / "en"
-
-# 中文大标题的字体：抖音美好体 Bold（SIL OFL 1.1）只留标题用到的字，改名 sds-zh-display（许可证保留了原名）。
-# 标题里出现子集外的字，生成时会提示；用 --fonts 重切。
-FONTS = WEB / "static" / "fonts"
-ZH_DISPLAY_CHARS = FONTS / "zh-display.txt"
-DOUYIN = {
-    "url": "https://raw.githubusercontent.com/bytedance/fonts/5bb3d89fda16c90b8d8f315faa4b55639171c309/DouyinSans/DouyinSansBold.ttf",
-    "sha256": "fbecfacdfac33982774e301073a8d357a09c698cd3134bb6ddec0f5bfc268fa1",
-}
-
-
-def L(lang: str, zh: str, en: str) -> str:
-    return zh if lang == "zh" else en
+# Sample scripts: web/samples/<slug>.md, unedited opening episodes written with dramawriter.
+# Leading HTML comment holds metadata: title, genre, idea, skill (owner/repo), optional model, episodes ("3 of 60"),
+# written, order; raw script text follows. URL /samples/<slug>/ follows the filename.
+SAMPLES = WEB / "samples"
 
 
 def ordinal(n: int) -> str:
@@ -96,16 +79,18 @@ def ordinal(n: int) -> str:
 
 
 e = functools.partial(html.escape, quote=True)
-CJK = re.compile(r"[\u3400-\u9fff]")
 
 
-# ───────────────────────── 数据 ─────────────────────────
+# ───────────────────────── Data ─────────────────────────
 
-ROUNDS = {"001-open-brief": ("第一轮", "round one", "round-1"), "002-topic": ("第二轮", "round two", "round-2"),
-          "003-skeleton": ("第三轮", "round three", "round-3")}
+ROUNDS = {
+    "001-open-brief": ("Round one", "round one", "round-1"),
+    "002-topic": ("Round two", "round two", "round-2"),
+    "003-skeleton": ("Round three", "round three", "round-3"),
+}
 
 
-def read_sample(p) -> dict:
+def read_sample(p: Path) -> dict:
     raw = p.read_text(encoding="utf-8")
     m = re.match(r"<!--\s*\n(.*?)\n-->\s*\n", raw, re.S)
     fields = {k.strip(): v.strip() for k, v in (line.split(":", 1) for line in m.group(1).splitlines() if ":" in line)}
@@ -114,22 +99,21 @@ def read_sample(p) -> dict:
 
 
 def inline_md(text: str) -> str:
-    """剧本里用到的两种行内标记：**粗体**、*斜体*。先转义再换。"""
+    """Minimal inline Markdown for sample scripts: **bold** and *italic*, escaped first."""
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e(text))
     return re.sub(r"(?<![\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])", r"<em>\1</em>", text)
 
 
-# 单占一行的说话人：大写的名字，后面可以跟括号（V.O.、CONT'D）。INT./EXT. 是场景，不算。
+# Standalone speaker line: uppercase name with optional parenthetical (V.O., CONT'D); excludes INT./EXT. sluglines.
 SPEAKER = re.compile(r"(?!(?:INT|EXT)\b)[A-Z][A-Z0-9 .'\-]{0,40}(?: \([^)]{1,30}\))?")
-# 一段以"名字: "开头的台词："CLARA: Clear."，或者名字只大写首字母、后面带括号："Julian (murmuring): Five years…"。
+# Inline dialogue line: "CLARA: Clear." or "Julian (murmuring): Five years..."
 SAYS = re.compile(r"(?!(?:INT|EXT)\b)[A-Z][A-Za-z.'\-]*(?: [A-Z][A-Za-z.'\-]*){0,3}(?: \([^)]{1,60}\))?:\s+\S")
 
 
 def script_html(md: str) -> str:
-    """样稿的剧本：# 是一集（页上的 h2，id 是 ep-N），## 是一场（h3），--- 是分隔线，其余按空行分段，段内换行照留。
-    一到三级标题写的是 "EP1" 或 "Episode 1" 的也是一集（有的编剧拿 ## 写集）；"EP001-SC001" 这种是一场。
-    第一行是说话人（整行粗体，或者单占一行的大写名字）、下面还有行的段落是一段台词，排得往里缩一点；
-    以"名字: "开头的段落（"CLARA: Clear."、"Julian (murmuring): …"）也是一段台词。"""
+    """Render a sample script: # is an episode (h2#ep-N), ## is a scene (h3), --- is hr, blank lines split paragraphs.
+    Headings matching 'EP1' or 'Episode 1' up to level 3 also render as episode headings; 'EP001-SC001' is a scene.
+    Paragraphs starting with a speaker cue or inline 'Name: dialogue' render indented as dialogue."""
     out: list[str] = []
     para: list[str] = []
 
@@ -142,7 +126,7 @@ def script_html(md: str) -> str:
     for raw in md.split("\n"):
         s = raw.strip()
         head = re.match(r"(#{1,6})\s+(.+)", s)
-        # "EP001-SC001 ……" 是一场，不是一集：集号后面紧跟 "-" 的不算。
+        # "EP001-SC001 ..." is a scene, not an episode: ignore when immediately followed by "-"
         episode = head and len(head.group(1)) <= 3 and re.match(r"(?:EP|Episode )0*(\d+)\b(?!-)", head.group(2))
         if head and (len(head.group(1)) == 1 or episode):
             flush()
@@ -163,15 +147,15 @@ def script_html(md: str) -> str:
 
 
 def duel_record(run_dir: Path, name: str = "duels.jsonl") -> dict[tuple[str, str], dict[str, list[int]]]:
-    """每个参赛者和对照组盲比的「赢、平、输」次数。两种先后顺序都判它赢才算赢，都判对照组赢才算输。
-    name 是判决文件：duels.jsonl 是主评审，duels-gpt.jsonl 是复核。"""
+    """Win/tie/loss record vs. the no-skill control. Counts as win/loss only when both presentation orders agree.
+    duels.jsonl is the primary judge; duels-gpt.jsonl is the second-model audit."""
     votes: dict[tuple[str, str, str, str], list[str]] = {}
     for line in (run_dir / name).open(encoding="utf-8"):
         d = json.loads(line)
-        mine, side = (d["a_run"], "甲") if not d["a_run"].startswith("baseline.") else (d["b_run"], "乙")
+        mine, side = (d["a_run"], "A") if not d["a_run"].startswith("baseline.") else (d["b_run"], "B")
         slug, run = mine.rsplit(".", 1)
         votes.setdefault((run_dir.name, slug, d["track"], run), []).append(
-            "W" if d["winner"] == side else "T" if d["winner"] == "平" else "L")
+            "W" if d["winner"] == side else "T" if d["winner"] == "tie" else "L")
     out: dict[tuple[str, str], dict[str, list[int]]] = {}
     for (rnd, slug, track, _), v in votes.items():
         r = out.setdefault((rnd, slug), {}).setdefault(track, [0, 0, 0])
@@ -180,7 +164,7 @@ def duel_record(run_dir: Path, name: str = "duels.jsonl") -> dict[tuple[str, str
 
 
 def standings(premise: str) -> dict[tuple[str, str], dict]:
-    """两两全比的轮次：每个参赛者的积分名次（Opus 和 GPT 各一份），和它对对照组三次比较的「赢、平、输」。"""
+    """Round-robin rounds: compute point standings for Opus and GPT plus head-to-head W/T/L against the control."""
     r = build_evals.Round(premise)
     track = next(iter(r.sp.tracks))
     out: dict[tuple[str, str], dict] = {}
@@ -211,40 +195,30 @@ class Data:
         self.groups = self.taxonomy["groups"]
         self.indexed = [s for s in self.skills if self.groups[s["group"]].get("indexed", True)]
         self.new = new_entries(self.skills, self.meta, self.ref)
-        # 编者说明和第三方中文文字的英文译文，只有网站用
+        # Editor notes used on website project pages
         self.overviews = load_toml("overviews.toml") if (DATA / "overviews.toml").exists() else {}
-        tr_path = DATA / "translations.json"
-        self.translations = json.loads(tr_path.read_text(encoding="utf-8")) if tr_path.exists() else {}
-        self.untranslated: set[str] = set()
         self.samples = sorted((read_sample(p) for p in SAMPLES.glob("*.md")), key=lambda x: int(x["order"]))
-        # 参加过实测的项目：evals/runs/<轮次>/contestants.toml；有 duels.jsonl 的轮次再算出和对照组盲比的胜负
+        # Benchmark participation (when evals/runs/ is present)
         self.evaluated: dict[str, list[str]] = {}
         self.duels: dict[tuple[str, str], dict[str, list[int]]] = {}
         self.duels_gpt: dict[tuple[str, str], dict[str, list[int]]] = {}
-        # 两两全比的轮次（第二轮起）不算和对照组的胜负，算积分名次
         self.standings: dict[tuple[str, str], dict] = {}
-        for roster in sorted((ROOT / "evals" / "runs").glob("*/contestants.toml")):
-            for c in tomllib.loads(roster.read_text(encoding="utf-8"))["contestants"]:
-                self.evaluated.setdefault(c["repo"].lower(), []).append(roster.parent.name)
-            if (roster.parent / "duels.jsonl").exists() and build_evals.judge.spec(roster.parent.name).pairing == "all":
-                self.standings.update(standings(roster.parent.name))
-                continue
-            if (roster.parent / "duels.jsonl").exists():
-                self.duels.update(duel_record(roster.parent))
-            if (roster.parent / "duels-gpt.jsonl").exists():
-                self.duels_gpt.update(duel_record(roster.parent, "duels-gpt.jsonl"))
+        runs_root = ROOT / "evals" / "runs"
+        if runs_root.exists():
+            for roster in sorted(runs_root.glob("*/contestants.toml")):
+                for c in tomllib.loads(roster.read_text(encoding="utf-8"))["contestants"]:
+                    self.evaluated.setdefault(c["repo"].lower(), []).append(roster.parent.name)
+                if (roster.parent / "duels.jsonl").exists() and build_evals.judge.spec(roster.parent.name).pairing == "all":
+                    self.standings.update(standings(roster.parent.name))
+                    continue
+                if (roster.parent / "duels.jsonl").exists():
+                    self.duels.update(duel_record(roster.parent))
+                if (roster.parent / "duels-gpt.jsonl").exists():
+                    self.duels_gpt.update(duel_record(roster.parent, "duels-gpt.jsonl"))
 
-    def quote(self, text: str, lang: str) -> tuple[str, bool]:
-        """第三方文字的展示版本和它是不是译文。英文页遇到中文换成译文，没有译文就先不显示。"""
-        text = (text or "").strip()
-        if not third_party_text(text):
-            return "", False
-        if lang == "zh" or not CJK.search(text):
-            return third_party_text(text), False
-        if text in self.translations:
-            return third_party_text(self.translations[text]), True
-        self.untranslated.add(text)
-        return "", False
+    def quote(self, text: str) -> str:
+        """Sanitize third-party repo or SKILL.md text for display."""
+        return third_party_text((text or "").strip())
 
     def m(self, s: dict) -> dict:
         return self.meta.get(s["repo"], {})
@@ -266,12 +240,8 @@ def repo_path(s: dict) -> str:
     return f"/skills/{s['repo'].lower()}/"
 
 
-def url(lang: str, path: str) -> str:
-    return LANGS[lang]["prefix"] + path
-
-
-def abs_url(lang: str, path: str) -> str:
-    return BASE + url(lang, path)
+def abs_url(path: str) -> str:
+    return BASE + path
 
 
 def asset(name: str) -> str:
@@ -285,118 +255,98 @@ def ld(obj: dict) -> str:
 
 
 def publisher() -> dict:
-    name = SITE["wechat"]["name"] or "Awesome Short Drama Skills"
+    name = SITE.get("community", {}).get("name") or "Awesome Short Drama Skills"
     return {"@type": "Organization", "name": name, "url": BASE + "/"}
 
 
-def join(lang: str, items) -> str:
+def join_list(items) -> str:
     items = list(items)
-    if lang == "zh":
-        return "、".join(items)
     if len(items) <= 2:
         return " and ".join(items)
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def clip(text: str, n: int) -> str:
-    return text if len(text) <= n else text[: n - 1].rstrip("，,、 ") + "…"
+    return text if len(text) <= n else text[: n - 1].rstrip(", ") + "…"
 
 
-# ───────────────────────── 页面骨架 ─────────────────────────
+# ───────────────────────── Page shell ─────────────────────────
 
 class Site:
     def __init__(self, data: Data) -> None:
         self.d = data
-        self.pages: list[tuple[str, str]] = []  # (path, lastmod)，两种语言都有
-        self.zh_pages: list[tuple[str, str]] = []  # 只有中文的页（实测记录）
-        self.en_pages: list[tuple[str, str]] = []  # 只有英文的页（样稿）
+        self.pages: list[tuple[str, str]] = []  # (path, lastmod)
         self.css = asset("style.css")
         self.js = asset("write.js")
-        self.display_chars: set[str] = set()  # 中文大标题用到的字
 
-    def h1(self, lang: str, text: str, *, ours: bool = True) -> str:
-        """页面大标题。ours：标题是本站自己写的（不是项目名），中文用标题字体。"""
-        if ours and lang == "zh":
-            self.display_chars.update(ch for ch in text if CJK.match(ch) or ord(ch) > 0x2000)
+    def h1(self, text: str, *, ours: bool = True) -> str:
         return f'<h1 class="display{" ours" if ours else ""}">{e(text)}</h1>'
 
-    # ───────────────────────── 去写剧本的入口 ─────────────────────────
+    # ───────────────────────── Script-writing CTA components ─────────────────────────
 
-    def write_href(self, lang: str, src: str) -> str:
-        return f"{WRITE_URL}?from={src}" + ("&lang=en" if lang == "en" else "")
+    def write_href(self, src: str) -> str:
+        return f"{WRITE_URL}?from={src}&lang=en"
 
-    def write_box(self, lang: str, src: str, title: str, note: str) -> str:
-        """深色框：一句话的输入框和黄按钮，带着这句话去写（write.js）。不开脚本也能点「直接去写」。"""
-        lang_field = '<input type="hidden" name="lang" value="en">' if lang == "en" else ""
+    def write_box(self, src: str, title: str, note: str) -> str:
+        """Dark prompt card with yellow CTA button; forwards the sentence to dramawriter via write.js."""
         return (f'<form class="write-box" data-write data-write-entry="{src}" action="{WRITE_URL}" method="get">'
                 f'<p class="write-title">{title}</p><p class="write-note">{note}</p>'
-                f'<textarea rows="3" maxlength="{WRITE_MAX}" aria-label="{e(L(lang, "一句话的故事", "Your story in one sentence"))}" '
-                f'placeholder="{e(L(lang, "用一句话说你的故事：谁，想要什么，被什么拦着", "Your story in one sentence: who wants what, and what stands in the way"))}"></textarea>'
-                f'<input type="hidden" name="from" value="{src}">{lang_field}'
-                f'<div class="write-row"><button class="btn primary" type="submit">{L(lang, "让三位编剧接这句话", "Have three writers pitch this")}</button>'
-                f'<a class="write-go" href="{e(self.write_href(lang, src))}">{L(lang, "直接去写剧本网站 →", "Go to the writing site →")}</a></div>'
-                f'<p class="write-fine">{L(lang, "dramawriter 是本站维护者做的写剧本网站。它不影响收录和排名，我们也不写自己的创作 skill。", "dramawriter is a script-writing site made by the people behind this one. It has no effect on what gets listed or how it ranks, and we do not write creative skills of our own.")}</p>'
+                f'<textarea rows="3" maxlength="{WRITE_MAX}" aria-label="Your story in one sentence" '
+                f'placeholder="Your story in one sentence: who wants what, and what stands in the way"></textarea>'
+                f'<input type="hidden" name="from" value="{src}"><input type="hidden" name="lang" value="en">'
+                f'<div class="write-row"><button class="btn primary" type="submit">Have three writers pitch this</button>'
+                f'<a class="write-go" href="{e(self.write_href(src))}">Go to the writing site →</a></div>'
+                f'<p class="write-fine">dramawriter is a script-writing site made by the original list\'s maintainer. '
+                f'It has no effect on what gets listed or how it ranks, and we do not write creative skills of our own.</p>'
                 f'</form>')
 
-    def write_bar(self, lang: str, src: str) -> str:
-        """页面底部一条深色条：一句话加按钮。"""
+    def write_bar(self, src: str) -> str:
+        """Bottom dark banner CTA for stage and screenwriting skill pages."""
         return (f'<aside class="write-bar" data-write-entry="{src}">'
-                f'<p>{L(lang, "不想装 skill？在 dramawriter 写一句话，三位编剧各写一份方案，你盲选。", "Rather not install a skill? Write one sentence on dramawriter; three writers each pitch it and you pick one blind.")}'
-                f'<span>{L(lang, "本站维护者做的网站，不影响收录和排名。", "Made by the people behind this site; it has no effect on listing or ranking.")}</span></p>'
-                f'<a class="btn primary" href="{e(self.write_href(lang, src))}">{L(lang, "去写一句话", "Write a sentence")}</a></aside>')
+                f'<p>Rather not install a skill? Write one sentence on dramawriter; three writers each pitch it and you pick one blind.'
+                f'<span>Made by the original list\'s maintainer; it has no effect on listing or ranking.</span></p>'
+                f'<a class="btn primary" href="{e(self.write_href(src))}">Write a sentence</a></aside>')
 
-    def write(self, lang: str, path: str, page: str) -> None:
-        out = DIST / url(lang, path).lstrip("/") / "index.html" if path.endswith("/") else DIST / url(lang, path).lstrip("/")
+    def write(self, path: str, page: str) -> None:
+        out = DIST / path.lstrip("/") / "index.html" if path.endswith("/") else DIST / path.lstrip("/")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page, encoding="utf-8")
 
-    def page(self, lang: str, path: str, *, title: str, description: str, body: str, crumbs: list[tuple[str, str]],
+    def page(self, path: str, *, title: str, description: str, body: str, crumbs: list[tuple[str, str]],
              jsonld: list[dict] = (), lastmod: str | None = None, og_type: str = "website",
-             zh_only: bool = False, en_only: bool = False, wide: bool = False) -> None:
-        if lang == "zh":
-            (self.zh_pages if zh_only else self.pages).append((path, lastmod or self.d.updated))
-        if en_only:
-            self.en_pages.append((path, lastmod or self.d.updated))
-        other = "en" if lang == "zh" else "zh"
-        # 只有中文的页：不写英文对应页，语言切换去英文的实测页；只有英文的页（样稿）：语言切换去中文首页
-        alternates = (f'<link rel="alternate" hreflang="zh-CN" href="{abs_url("zh", path)}">' if zh_only else
-                      f'<link rel="alternate" hreflang="en" href="{abs_url("en", path)}">' if en_only else
-                      f'<link rel="alternate" hreflang="zh-CN" href="{abs_url("zh", path)}">\n'
-                      f'<link rel="alternate" hreflang="en" href="{abs_url("en", path)}">\n'
-                      f'<link rel="alternate" hreflang="x-default" href="{abs_url("zh", path)}">')
-        switch = url(other, "/evals/" if zh_only else "/" if en_only else path)
-        trail = [(L(lang, "首页", "Home"), "/"), *crumbs]
+             wide: bool = False) -> None:
+        self.pages.append((path, lastmod or self.d.updated))
+        trail = [("Home", "/"), *crumbs]
         crumb_ld = {
             "@context": "https://schema.org", "@type": "BreadcrumbList",
-            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": name, "item": abs_url(lang, p)}
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": name, "item": abs_url(p)}
                                 for i, (name, p) in enumerate(trail)],
         }
         crumb_html = ""
         if crumbs:
-            parts = [f'<a href="{url(lang, p)}">{e(name)}</a>' for name, p in trail[:-1]]
+            parts = [f'<a href="{p}">{e(name)}</a>' for name, p in trail[:-1]]
             parts.append(f'<span aria-current="page">{e(trail[-1][0])}</span>')
             crumb_html = f'<nav class="crumbs" aria-label="breadcrumb">{"<span aria-hidden=\"true\">›</span>".join(parts)}</nav>'
         nav = "".join(
-            f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == path or (p != "/" and path.startswith(p)) else ""}>'
-            f'{e(L(lang, zh, en))}</a>' for p, zh, en in NAV)
+            f'<a href="{p}"{" aria-current=\"page\"" if p == path or (p != "/" and path.startswith(p)) else ""}>'
+            f'{e(label)}</a>' for p, label in NAV)
         head_ld = "".join(ld(x) for x in [*jsonld, crumb_ld] if x)
         og_image = BASE + SITE["og_image"]
         doc = f"""<!doctype html>
-<html lang="{LANGS[lang]['hreflang']}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
-<link rel="canonical" href="{abs_url(lang, path)}">
-{alternates}
+<link rel="canonical" href="{abs_url(path)}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Awesome Short Drama Skills">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
-<meta property="og:url" content="{abs_url(lang, path)}">
+<meta property="og:url" content="{abs_url(path)}">
 <meta property="og:image" content="{og_image}">
-<meta property="og:locale" content="{LANGS[lang]['locale']}">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1f3f4">
 {VERIFY_META}<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -407,9 +357,8 @@ class Site:
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-<a class="brand" href="{url(lang, '/')}"><b>Awesome Short Drama Skills</b><span>{e(L(lang, 'AI 短剧 · 漫剧 Skill 精选', 'Curated agent skills for AI short drama'))}</span></a>
-<nav class="site-nav" aria-label="{L(lang, '主导航', 'Main')}">{nav}</nav>
-<a class="lang-switch" href="{switch}" hreflang="{LANGS[other]['hreflang']}" lang="{LANGS[other]['hreflang']}">{L(lang, 'English', '中文')}</a>
+<a class="brand" href="/"><b>Awesome Short Drama Skills</b><span>Curated agent skills for AI short drama</span></a>
+<nav class="site-nav" aria-label="Main">{nav}</nav>
 </div></header>
 <div class="wrap{' wide' if wide else ''}{' home-wrap' if path == '/' else ''}">
 {crumb_html}
@@ -417,85 +366,84 @@ class Site:
 {body}
 </main>
 </div>
-{self.footer(lang)}
+{self.footer()}
 </body>
 </html>
 """
-        self.write(lang, path, doc)
+        self.write(path, doc)
 
-    def footer(self, lang: str) -> str:
-        wx = SITE["wechat"]
+    def footer(self) -> str:
+        comm = SITE.get("community", {})
         follow = ""
-        if wx["name"]:
-            img = f'<img src="/static/{e(wx["qr"])}" alt="{e(wx["name"])}" loading="lazy">' if wx["qr"] else ""
-            follow = (f'<div class="follow">{img}<p>{L(lang, "关注公众号", "Follow us on WeChat:")}'
-                      f'「{e(wx["name"])}」{L(lang, "，每周一推送新收录的短剧 skill。", " for new short-drama skills every Monday.")}</p></div>')
+        if comm.get("name"):
+            img = f'<img src="/static/{e(comm["qr"])}" alt="{e(comm["name"])}" loading="lazy">' if comm.get("qr") else ""
+            follow = f'<div class="follow">{img}<p>Follow {e(comm["name"])} for new short-drama skills every Monday.</p></div>'
         return f"""<footer class="site-footer"><div class="wrap">
 {follow}
-<p>{L(lang, '数据更新于', 'Data updated')} {self.d.updated} · {L(lang, '每周一自动刷新星数和更新时间', 'Stars and update dates refresh every Monday')} · <a href="{REPO_URL}">GitHub</a> · <a href="{REPO_URL}/issues/new?template=submit-skill.yml">{L(lang, '推荐项目', 'Suggest a skill')}</a> · <a href="/llms.txt">llms.txt</a> · <a href="/data.json">data.json</a></p>
-<p>{L(lang, '我们写的简介、点评和分类以 CC0 发布，可自由引用；「仓库自述」和 SKILL.md 说明摘自原仓库，版权归原作者，作者希望撤下可以提 issue。「人工核对」指核对过仓库说明和分类，不代表实测过效果。', 'Our summaries, notes and categories are released under CC0. Repo descriptions and SKILL.md text are quoted from each repo and belong to their authors; authors can ask for removal via an issue. "Checked" means the README and category were reviewed by hand, not that the skill was tested.')}</p>
+<p>Data updated {self.d.updated} · Stars and update dates refresh every Monday · <a href="{REPO_URL}">GitHub</a> · <a href="{REPO_URL}/issues/new?template=submit-skill.yml">Suggest a skill</a> · <a href="/llms.txt">llms.txt</a> · <a href="/data.json">data.json</a></p>
+<p>Our summaries, notes and categories are released under CC0. Repo descriptions and SKILL.md text are quoted from each repo (translated into English where needed) and belong to their authors; authors can ask for removal via an issue. "Checked" means the README and category were reviewed by hand, not that the skill was tested.</p>
 </div></footer>"""
 
-    # ───────────────────────── 组件 ─────────────────────────
+    # ───────────────────────── Components ─────────────────────────
 
-    def status(self, s: dict, lang: str) -> str:
+    def status(self, s: dict) -> str:
         m = self.d.m(s)
         if m.get("status") == "missing":
-            return f'<span class="badge warn">{L(lang, "仓库失效", "Repo missing")}</span>'
+            return '<span class="badge warn">Repo missing</span>'
         if m.get("archived"):
-            return f'<span class="badge warn">{L(lang, "已归档", "Archived")}</span>'
+            return '<span class="badge warn">Archived</span>'
         if m.get("pushed_at") and (self.d.ref - dt.date.fromisoformat(m["pushed_at"])).days > STALE_DAYS:
-            return f'<span class="badge">{L(lang, "超过 180 天未更新", "No updates in 180+ days")}</span>'
+            return '<span class="badge">No updates in 180+ days</span>'
         return ""
 
-    def stage_names(self, s: dict, lang: str, key: str = "short") -> list[str]:
-        return [tr(st, key, lang) for k, st in self.d.taxonomy["stages"].items() if k in s["stages"]]
+    def stage_names(self, s: dict, key: str = "short") -> list[str]:
+        return [st[key] for k, st in self.d.taxonomy["stages"].items() if k in s["stages"]]
 
-    def model_names(self, s: dict, lang: str) -> list[str]:
-        models = tr(self.d.taxonomy, "models", lang)
+    def model_names(self, s: dict) -> list[str]:
+        models = self.d.taxonomy["models"]
         return [models[k] for k in s.get("models", [])]
 
-    def entry(self, s: dict, lang: str) -> str:
+    def entry(self, s: dict) -> str:
         m = self.d.m(s)
         badges = []
         if s.get("tier") == "featured":
-            badges.append(f'<span class="badge feat">{L(lang, "精选", "Featured")}</span>')
+            badges.append('<span class="badge feat">Featured</span>')
         if s["format"] != "skill":
-            badges.append(f'<span class="badge">{e(L(lang, *FORMAT[s["format"]]).split("（")[0].split(" (")[0])}</span>')
-        badges.append(self.status(s, lang))
-        bits = [" · ".join(self.stage_names(s, lang))]
+            badges.append(f'<span class="badge">{e(FORMAT[s["format"]].split(" (")[0])}</span>')
+        badges.append(self.status(s))
+        bits = [" · ".join(self.stage_names(s))]
         if s.get("models"):
-            bits.append(" / ".join(self.model_names(s, lang)))
-        bits.append(L(lang, "更新于 ", "updated ") + (m.get("pushed_at") or "—"))
+            bits.append(" / ".join(self.model_names(s)))
+        bits.append("updated " + (m.get("pushed_at") or "—"))
         if m.get("skill_count", 0) > 1:
-            bits.append(L(lang, f"{m['skill_count']} 个 skill", f"{m['skill_count']} skills"))
-        return (f'<li class="entry"><div class="entry-head"><a class="entry-name" href="{url(lang, repo_path(s))}">'
+            bits.append(f"{m['skill_count']} skills")
+        return (f'<li class="entry"><div class="entry-head"><a class="entry-name" href="{repo_path(s)}">'
                 f'{e(display_name(s))}</a><span class="stars">★ {fmt_stars(m.get("stars"))}</span>{"".join(badges)}</div>'
-                f'<p class="entry-desc">{e(tr(s, "desc", lang))}</p>'
+                f'<p class="entry-desc">{e(s["desc"])}</p>'
                 f'<p class="entry-meta">{e(" · ".join(b for b in bits if b))}</p></li>')
 
-    def entries(self, items, lang: str) -> str:
-        return f'<ul class="entries">{"".join(self.entry(s, lang) for s in items)}</ul>'
+    def entries(self, items) -> str:
+        return f'<ul class="entries">{"".join(self.entry(s) for s in items)}</ul>'
 
-    def item_list(self, lang: str, name: str, items: list[dict]) -> dict:
+    def item_list(self, name: str, items: list[dict]) -> dict:
         return {"@context": "https://schema.org", "@type": "ItemList", "name": name, "numberOfItems": len(items),
-                "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": abs_url(lang, repo_path(s)),
+                "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": abs_url(repo_path(s)),
                                      "name": display_name(s)} for i, s in enumerate(items)]}
 
-    def tiles(self, lang: str, rows: list[tuple[str, str, str]]) -> str:
+    def tiles(self, rows: list[tuple[str, str, str]]) -> str:
         return '<ul class="tiles">' + "".join(
-            f'<li><a href="{url(lang, p)}"><b>{e(t)}</b><span>{e(sub)}</span></a></li>' for p, t, sub in rows) + "</ul>"
+            f'<li><a href="{p}"><b>{e(t)}</b><span>{e(sub)}</span></a></li>' for p, t, sub in rows) + "</ul>"
 
     def names(self, items: list[dict], n: int = 3) -> list[str]:
         return [display_name(s) for s in items[:n]]
 
-    # ───────────────────────── 页面 ─────────────────────────
+    # ───────────────────────── Pages ─────────────────────────
 
-    def home(self, lang: str) -> None:
+    def home(self) -> None:
         d = self.d
         n, platforms = len(d.indexed), len(d.skills) - len(d.indexed)
-        models = tr(d.taxonomy, "models", lang)
-        model_rows = [(f"/model/{k}/", label, L(lang, f"{len(d.in_model(k))} 个", f"{len(d.in_model(k))} skills"))
+        models = d.taxonomy["models"]
+        model_rows = [(f"/model/{k}/", label, f"{len(d.in_model(k))} skills")
                       for k, label in models.items() if d.in_model(k)]
         featured = [s for s in d.skills if s.get("tier") == "featured"]
         groups = ""
@@ -503,82 +451,61 @@ class Site:
             items = d.in_group(k)
             if not items:
                 continue
-            groups += (f'<h3 id="type-{k}"><a href="{url(lang, f"/type/{k}/")}">{e(tr(g, "label", lang))}</a>'
-                       f'<span class="stars"> {len(items)}</span></h3><p class="sub">{e(tr(g, "intro", lang) or "")}</p>'
-                       + self.entries(items[:5], lang)
-                       + (f'<p class="section-more"><a href="{url(lang, f"/type/{k}/")}">'
-                          f'{L(lang, f"查看全部 {len(items)} 个 →", f"See all {len(items)} →")}</a></p>' if len(items) > 5 else ""))
-        new_html = (self.entries(d.new, lang) if d.new else
-                    f'<p class="sub">{L(lang, "本周暂无新增。", "Nothing new this week.")}</p>')
+            groups += (f'<h3 id="type-{k}"><a href="/type/{k}/">{e(g["label"])}</a>'
+                       f'<span class="stars"> {len(items)}</span></h3><p class="sub">{e(g.get("intro") or "")}</p>'
+                       + self.entries(items[:5])
+                       + (f'<p class="section-more"><a href="/type/{k}/">'
+                          f'See all {len(items)} →</a></p>' if len(items) > 5 else ""))
+        new_html = self.entries(d.new) if d.new else '<p class="sub">Nothing new this week.</p>'
         packs = "".join(
-            f'<li><a href="{url(lang, "/packs/")}#pack-{i + 1}"><b>{e(tr(p, "name", lang))}</b>'
-            f'<span>{e(tr(p, "goal", lang))}</span></a></li>' for i, p in enumerate(d.packs))
-        stage_tags = "".join(f'<a class="chip" href="{url(lang, f"/stage/{k}/")}" title="{e(tr(st, "label", lang))}">{e(tr(st, "short", lang))}</a>'
+            f'<li><a href="/packs/#pack-{i + 1}"><b>{e(p["name"])}</b>'
+            f'<span>{e(p["goal"])}</span></a></li>' for i, p in enumerate(d.packs))
+        stage_tags = "".join(f'<a class="chip" href="/stage/{k}/" title="{e(st["label"])}">{e(st["short"])}</a>'
                              for k, st in d.taxonomy["stages"].items() if d.in_stage(k))
         intro = f"""<div class="hero-intro">
-<p class="lead">{L(lang,
-    f'给千问、豆包、龙虾（OpenClaw）、WorkBuddy、Claude Code、Codex 等智能体用的短剧 skill（技能包）目录：从小说改编、分集剧本、钩子和付费卡点，到分镜、角色资产和 Seedance / 可灵 / MiniMax 视频提示词。收录 {n} 个 skill 项目和 {platforms} 个开源平台，按创作阶段和视频模型整理。',
-    f'A curated directory of agent skills for AI short drama (micro drama, vertical drama) and AI manju, for Claude Code, Codex, OpenClaw and Chinese agents such as Qwen, Doubao and WorkBuddy: novel adaptation, episode scripts, hooks and paywall points, storyboards, character assets and prompts for Seedance, Kling and MiniMax. {n} skill projects and {platforms} open-source platforms, organized by production stage and video model.')}</p>
-<p class="sub">{L(lang, f'每个项目都人工核对过仓库说明和分类；看过但没收的项目有 {len(d.ignored)} 个，都写了原因。数据更新于 {d.updated}。',
-    f'Every entry was checked by hand against its README; {len(d.ignored)} more projects were reviewed and declined, each with a reason. Data updated {d.updated}.')}</p>
+<p class="lead">A curated directory of agent skills for AI short drama (micro drama, vertical drama) and AI manju, for Claude Code, Codex, OpenClaw and agents such as Qwen, Doubao and WorkBuddy: novel adaptation, episode scripts, hooks and paywall points, storyboards, character assets and prompts for Seedance, Kling and MiniMax. {n} skill projects and {platforms} open-source platforms, organized by production stage and video model.</p>
+<p class="sub">Every entry was checked by hand against its README; {len(d.ignored)} more projects were reviewed and declined, each with a reason. Data updated {d.updated}.</p>
 </div>
-<nav class="hero-stages" id="by-stage" aria-label="{L(lang, '按创作阶段找', 'By production stage')}"><span class="label">{L(lang, '按阶段找', 'By stage')}</span>{stage_tags}</nav>"""
-        directory = f"""<div class="note"><p>{L(lang, '「人工核对」不等于实测过效果。安装前请先读一遍 skill 的 SKILL.md，带脚本的 skill 会在你的电脑上执行代码。', '"Checked" does not mean tested. Read a skill\'s SKILL.md before installing; skills that ship scripts run code on your machine.')} <a href="{url(lang, '/guides/install/')}">{L(lang, '怎么安装 →', 'How to install →')}</a></p></div>
+<nav class="hero-stages" id="by-stage" aria-label="By production stage"><span class="label">By stage</span>{stage_tags}</nav>"""
+        directory = f"""<div class="note"><p>"Checked" does not mean tested. Read a skill's SKILL.md before installing; skills that ship scripts run code on your machine. <a href="/guides/install/">How to install →</a></p></div>
 
-<h2 id="by-model">{L(lang, '按视频模型找', 'By video model')}</h2>
-{self.tiles(lang, model_rows)}
-<h2 id="packs">{L(lang, '推荐组合', 'Suggested stacks')}</h2>
-<p class="sub">{L(lang, '按目标搭配好的几个项目。初版依据仓库说明搭配，尚未实测。', 'Projects that work together toward one goal. A first pass based on each README; not yet tested.')}</p>
+<h2 id="by-model">By video model</h2>
+{self.tiles(model_rows)}
+<h2 id="packs">Suggested stacks</h2>
+<p class="sub">Projects that work together toward one goal. A first pass based on each README; not yet tested.</p>
 <ul class="tiles">{packs}</ul>
-<h2 id="featured">{L(lang, '精选', 'Featured')}</h2>
-{self.entries(featured, lang)}
-<h2 id="new">{L(lang, '本周新增', 'New this week')}</h2>
+<h2 id="featured">Featured</h2>
+{self.entries(featured)}
+<h2 id="new">New this week</h2>
 {new_html}
-<h2 id="by-type">{L(lang, '按类型', 'By type')}</h2>
+<h2 id="by-type">By type</h2>
 {groups}
 """
-        if lang == "zh":
-            box = self.write_box(
-                lang, "sds-home", "不想装？写一句话，三位编剧各写一份方案",
-                "第一轮实测胜出的 zenstory、山音、jtydhr88 三个 skill 各写一份，你盲选，选完才揭晓是谁写的。方案、全剧骨架、人物和分集大纲前 5 集免费，往后按积分付费。")
-            body = f"""
-<section class="hero">
-{self.h1(lang, 'AI 短剧 · 漫剧 Skill 精选')}
-{intro}
-{box}
-</section>
-{directory}"""
-        else:
-            # 英文首页上半截是 dramawriter 的落地页，原来的目录整段接在下面，一样不少（原来的大标题降成 h2）
-            body = f"""{self.landing()}
+        body = f"""{self.landing()}
 <section class="directory">
 <h2 class="dir-title" id="skills">AI Short Drama Skills</h2>
 {intro}
 </section>
 {directory}"""
-        title = L(lang, f"AI 短剧 Skill 精选：{n} 个短剧、漫剧技能包（千问、豆包、龙虾、Claude Code 可用）",
-                  f"AI Short Drama Skills: write a vertical short drama from one sentence, or browse {n} curated agent skills")
-        desc = L(lang, f"收录 {n} 个 AI 短剧 / 漫剧 skill：小说改编、分集剧本、分镜、角色资产、Seedance / 可灵 / MiniMax 视频提示词，按创作阶段和视频模型整理，千问、豆包、龙虾、Claude Code 等智能体都能装，每周更新。",
-                 f"Write one sentence and three AI writers built on skills from this list each pitch a vertical short drama; read unedited sample scripts. "
-                 f"Plus {n} curated agent skills for AI short drama and manju, organized by stage and video model, for Claude Code, Codex, OpenClaw, Qwen and Doubao, updated weekly.")
+        title = f"AI Short Drama Skills: write a vertical short drama from one sentence, or browse {n} curated agent skills"
+        desc = (f"Write one sentence and three AI writers built on skills from this list each pitch a vertical short drama; read unedited sample scripts. "
+                f"Plus {n} curated agent skills for AI short drama and manju, organized by stage and video model, for Claude Code, Codex, OpenClaw, Qwen and Doubao, updated weekly.")
         website = {"@context": "https://schema.org", "@type": "WebSite", "name": "Awesome Short Drama Skills",
-                   "alternateName": L(lang, "AI 短剧 Skill 精选", "AI Short Drama Skills"), "url": abs_url(lang, "/"),
-                   "inLanguage": LANGS[lang]["hreflang"], "description": desc, "publisher": publisher(),
+                   "alternateName": "AI Short Drama Skills", "url": abs_url("/"),
+                   "inLanguage": "en", "description": desc, "publisher": publisher(),
                    "sameAs": [REPO_URL]}
-        self.page(lang, "/", title=title, description=desc, body=body, crumbs=[],
-                  jsonld=[website, self.item_list(lang, L(lang, "精选", "Featured"), featured)])
+        self.page("/", title=title, description=desc, body=body, crumbs=[],
+                  jsonld=[website, self.item_list("Featured", featured)])
 
     def landing(self) -> str:
-        """英文首页的上半截：一句话的输入框、样稿、怎么收费、谁做的。
-        收费的话照抄 dramawriter 网站的英文文案（它的 app/copy/en.json：home.title、pricing.free.*、pricing.pack.*、
-        credits.packName、credits.packEnough；价格是它的 CREDIT_PACK），那边改了这里跟着改，不在这里另写许诺。"""
+        """Top landing section: one-sentence input box, unedited sample scripts, pricing, and attribution."""
         d = self.d
         writers = [d.by_repo[r.lower()] for r in ("zenstory-ai/drama-skills", "Shanyin-ai/shanyin-screenwriting-master",
                                                   "jtydhr88/screenwriting-skills") if r.lower() in d.by_repo]
-        writer_links = join("en", (f'<a href="{url("en", repo_path(s))}">{e(display_name(s))}</a>' for s in writers))
-        box = self.write_box("en", "sds-en-home", "Try it with one sentence", "No sign-in needed, 3 a day.")
+        writer_links = join_list(f'<a href="{repo_path(s)}">{e(display_name(s))}</a>' for s in writers)
+        box = self.write_box("sds-en-home", "Try it with one sentence", "No sign-in needed, 3 a day.")
         cards = "".join(
-            f'<li><a href="{url("en", "/samples/" + s["slug"] + "/")}">'
+            f'<li><a href="/samples/{s["slug"]}/">'
             f'<span class="sample-meta">{e(s["genre"])} · {e(s["skill"])}{" · " + e(s["model"]) if s.get("model") else ""}</span>'
             f'<b>{e(s["title"])}</b>'
             f'<span class="sample-idea">“{e(s["idea"])}”</span>'
@@ -588,10 +515,10 @@ class Site:
                    f'<ul class="samples">{cards}</ul></section>') if d.samples else ""
         return f"""
 <section class="hero landing">
-{self.h1("en", "One sentence becomes a vertical short drama")}
+{self.h1("One sentence becomes a vertical short drama")}
 <div class="hero-intro">
 <p class="lead">Write one sentence. Three writers each pitch it as a vertical short drama; you pick one blind, and the one you pick goes on to a full script, episode by episode.</p>
-<p class="sub">The writers are three skills from this list, winners of our <a href="{url("en", "/evals/")}">first test round</a>: {writer_links}. You choose first, then we tell you which skill wrote which.</p>
+<p class="sub">The writers are three skills from this list, winners of our <a href="/evals/">first test round</a>: {writer_links}. You choose first, then we tell you which skill wrote which.</p>
 </div>
 {box}
 </section>
@@ -606,12 +533,12 @@ class Site:
 </section>
 <section class="landing-part" aria-labelledby="who">
 <h2 id="who">Who makes it</h2>
-<p>The people behind this site also made the script-writing site, dramawriter: you write one sentence and a few screenwriting skills from this list each write a pitch. It has no effect on what gets listed or how it ranks, and we do not write creative skills of our own, so none of our own projects are in the tests or the rankings. <a href="{url("en", "/about/")}">About this list →</a></p>
+<p>The original list's maintainer also made the script-writing site, dramawriter: you write one sentence and a few screenwriting skills from this list each write a pitch. It has no effect on what gets listed or how it ranks, and we do not write creative skills of our own, so none of our own projects are in the tests or the rankings. <a href="/about/">About this list →</a></p>
 </section>
 """
 
     def sample(self, s: dict) -> None:
-        """一部样稿一页，只出英文：开头几集剧本原样放，页头写明是 AI 写的、哪个 skill、没改；页尾一个输入框。"""
+        """Render an unedited AI-written sample script page."""
         path = f"/samples/{s['slug']}/"
         listed = self.d.by_repo.get(s["skill"].lower())
         repo_link = f'<a href="https://github.com/{e(s["skill"])}">{e(s["skill"])}</a>'
@@ -621,12 +548,12 @@ class Site:
         if model:
             facts.insert(2, ("Model", e(model)))
         if listed:
-            facts.append(("The skill in this list", f'<a href="{url("en", repo_path(listed))}">{e(display_name(listed))}</a>'))
+            facts.append(("The skill in this list", f'<a href="{repo_path(listed)}">{e(display_name(listed))}</a>'))
         box = self.write_box(
-            "en", f"sds-en-sample-{s['slug']}", "Write your own from one sentence",
+            f"sds-en-sample-{s['slug']}", "Write your own from one sentence",
             f"{e(s['skill'])} and two other writers each pitch it; you pick blind, then see who wrote it. "
             "The pitches, the skeleton, the characters and outline episodes 1–5 are free.")
-        body = (f'<article class="sample">{self.h1("en", s["title"], ours=False)}'
+        body = (f'<article class="sample">{self.h1(s["title"], ours=False)}'
                 f'<p class="sample-stamp">First {s["shown"]} episodes. Written by AI with {repo_link}{" and " + e(model) if model else ""}, on dramawriter. Unedited.</p>'
                 f'<dl class="facts">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl>'
                 f'<div class="script">{script_html(s["script"])}</div>'
@@ -635,204 +562,184 @@ class Site:
         desc = (f"The first {s['shown']} episodes of a {s['genre'].lower()} vertical short drama script, written by AI with the "
                 f"{s['skill']} skill{' and ' + model if model else ''} from one sentence: “{s['idea']}” Unedited.")
         work = {"@context": "https://schema.org", "@type": "CreativeWork", "name": s["title"], "genre": s["genre"],
-                "inLanguage": "en", "dateCreated": s["written"], "description": desc, "url": abs_url("en", path),
+                "inLanguage": "en", "dateCreated": s["written"], "description": desc, "url": abs_url(path),
                 "publisher": publisher()}
-        self.page("en", path, title=f"{s['title']}: a {s['genre'].lower()} vertical short drama script by AI (episodes 1–{s['shown']})",
+        self.page(path, title=f"{s['title']}: a {s['genre'].lower()} vertical short drama script by AI (episodes 1–{s['shown']})",
                   description=desc, body=body, crumbs=[(s["title"], path)], jsonld=[work], lastmod=s["written"],
-                  og_type="article", en_only=True)
+                  og_type="article")
 
-    def stage_index(self, lang: str) -> None:
+    def stage_index(self) -> None:
         d = self.d
-        rows = [(f"/stage/{k}/", tr(st, "label", lang), L(lang, f"{len(d.in_stage(k))} 个", f"{len(d.in_stage(k))} skills"))
+        rows = [(f"/stage/{k}/", st["label"], f"{len(d.in_stage(k))} skills")
                 for k, st in d.taxonomy["stages"].items() if d.in_stage(k)]
-        body = (self.h1(lang, L(lang, "按创作阶段找短剧 skill", "Short drama skills by production stage"))
-                + f'<p class="lead">{L(lang, "短剧从选题到出片分九个阶段。卡在哪一步，就从哪一步进去找。", "Short drama production runs through nine stages, from topic to finished video. Start from the step you are stuck on.")}</p>'
-                + self.tiles(lang, rows))
-        self.page(lang, "/stage/", title=L(lang, "按创作阶段找 AI 短剧 Skill", "AI short drama skills by production stage"),
-                  description=L(lang, "从选题、改编、人物、集纲、剧本、审稿、分镜、提示词到出片，按阶段查找 AI 短剧 skill。",
-                                "Find AI short drama skills by stage: topic, adaptation, characters, episode outlines, script, review, storyboard, prompts and production."),
-                  body=body, crumbs=[(L(lang, "按阶段", "By stage"), "/stage/")])
+        body = (self.h1("Short drama skills by production stage")
+                + '<p class="lead">Short drama production runs through nine stages, from topic to finished video. Start from the step you are stuck on.</p>'
+                + self.tiles(rows))
+        self.page("/stage/", title="AI short drama skills by production stage",
+                  description="Find AI short drama skills by stage: topic, adaptation, characters, episode outlines, script, review, storyboard, prompts and production.",
+                  body=body, crumbs=[("By stage", "/stage/")])
 
-    def stage(self, lang: str, key: str, st: dict) -> None:
+    def stage(self, key: str, st: dict) -> None:
         d = self.d
         items = d.in_stage(key)
         if not items:
             return
         focused = [s for s in items if len(s["stages"]) <= SPECIALIST_MAX]
         broad = [s for s in items if len(s["stages"]) > SPECIALIST_MAX]
-        label, short = tr(st, "label", lang), tr(st, "short", lang)
-        top = join(lang, self.names(items))
-        lead = L(lang,
-                 f"目前收录 {len(items)} 个能帮你做「{label}」的 skill：专项 {len(focused)} 个（只覆盖 {SPECIALIST_MAX} 个以内的阶段），综合 {len(broad)} 个（全流程或多环节）。星数最高的是 {top}。数据更新于 {d.updated}。",
-                 f"{len(items)} skills help with {label}: {len(focused)} focused (covering at most {SPECIALIST_MAX} stages) and {len(broad)} broad (full pipelines or several steps). Most starred: {top}. Data updated {d.updated}.")
+        label, short = st["label"], st["short"]
+        top = join_list(self.names(items))
+        lead = (f"{len(items)} skills help with {label}: {len(focused)} focused (covering at most {SPECIALIST_MAX} stages) "
+                f"and {len(broad)} broad (full pipelines or several steps). Most starred: {top}. Data updated {d.updated}.")
         sections = ""
-        for name, group in ((L(lang, "专项", "Focused"), focused), (L(lang, "综合", "Broad"), broad)):
+        for name, group in (("Focused", focused), ("Broad", broad)):
             if group:
-                sections += f"<h2>{name}（{len(group)}）</h2>" if lang == "zh" else f"<h2>{name} ({len(group)})</h2>"
-                sections += self.entries(group, lang)
-        bar = self.write_bar(lang, f"sds-stage-{key}") if key in WRITE_STAGES else ""
-        body = (self.h1(lang, L(lang, f'短剧{short} Skill：{label}', f'Short drama {short.lower()} skills: {label}'))
+                sections += f"<h2>{name} ({len(group)})</h2>"
+                sections += self.entries(group)
+        bar = self.write_bar(f"sds-stage-{key}") if key in WRITE_STAGES else ""
+        body = (self.h1(f"Short drama {short.lower()} skills: {label}")
                 + f'<p class="lead">{e(lead)}</p>{sections}{bar}')
-        title = L(lang, f"短剧{short} Skill 推荐：{len(items)} 个能做{label}的 Claude Code / Codex skill",
-                  f"Short drama {short.lower()} skills: {len(items)} agent skills for {label}")
-        desc = L(lang, f"{len(items)} 个 AI 短剧 / 漫剧{label} skill，按专项和综合分组、按星数排序，包括 {top}。",
-                 f"{len(items)} AI short drama skills for {label}, grouped as focused or broad and sorted by stars, including {top}.")
-        self.page(lang, f"/stage/{key}/", title=title, description=desc, body=body,
-                  crumbs=[(L(lang, "按阶段", "By stage"), "/stage/"), (label, f"/stage/{key}/")],
+        title = f"Short drama {short.lower()} skills: {len(items)} agent skills for {label}"
+        desc = f"{len(items)} AI short drama skills for {label}, grouped as focused or broad and sorted by stars, including {top}."
+        self.page(f"/stage/{key}/", title=title, description=desc, body=body,
+                  crumbs=[("By stage", "/stage/"), (label, f"/stage/{key}/")],
                   jsonld=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
-                           "url": abs_url(lang, f"/stage/{key}/"), "inLanguage": LANGS[lang]["hreflang"],
-                           "dateModified": d.updated}, self.item_list(lang, title, items)])
+                           "url": abs_url(f"/stage/{key}/"), "inLanguage": "en",
+                           "dateModified": d.updated}, self.item_list(title, items)])
 
-    def model_index(self, lang: str) -> None:
+    def model_index(self) -> None:
         d = self.d
-        models = tr(d.taxonomy, "models", lang)
-        rows = [(f"/model/{k}/", label, L(lang, f"{len(d.in_model(k))} 个", f"{len(d.in_model(k))} skills"))
+        models = d.taxonomy["models"]
+        rows = [(f"/model/{k}/", label, f"{len(d.in_model(k))} skills")
                 for k, label in models.items() if d.in_model(k)]
-        body = (self.h1(lang, L(lang, "按视频模型找短剧 skill", "Short drama skills by video model"))
-                + f'<p class="lead">{L(lang, "提示词的写法跟模型绑定：给 Seedance 写的提示词，换到可灵上未必好用。这里只收仓库说明里明确写了适配哪个模型的项目。", "Prompt syntax is tied to the model: a prompt written for Seedance may not work in Kling. Only projects whose README names a model are listed.")}</p>'
-                + self.tiles(lang, rows))
-        self.page(lang, "/model/", title=L(lang, "按视频模型找 AI 短剧 Skill：Seedance、可灵、MiniMax H3", "AI short drama skills by video model: Seedance, Kling, MiniMax H3"),
-                  description=L(lang, "按适配的图像 / 视频模型查找 AI 短剧 skill：Seedance / 即梦、MiniMax H3、可灵、通义万相、ComfyUI、Nano Banana、Veo、Sora。",
-                                "Find AI short drama skills by the image or video model they target: Seedance / Jimeng, MiniMax H3, Kling, Wan, ComfyUI, Nano Banana, Veo, Sora."),
-                  body=body, crumbs=[(L(lang, "按视频模型", "By video model"), "/model/")])
+        body = (self.h1("Short drama skills by video model")
+                + '<p class="lead">Prompt syntax is tied to the model: a prompt written for Seedance may not work in Kling. Only projects whose README names a model are listed.</p>'
+                + self.tiles(rows))
+        self.page("/model/", title="AI short drama skills by video model: Seedance, Kling, MiniMax H3",
+                  description="Find AI short drama skills by the image or video model they target: Seedance / Jimeng, MiniMax H3, Kling, Wan, ComfyUI, Nano Banana, Veo, Sora.",
+                  body=body, crumbs=[("By video model", "/model/")])
 
-    def model(self, lang: str, key: str, label: str) -> None:
+    def model(self, key: str, label: str) -> None:
         d = self.d
         items = d.in_model(key)
         if not items:
             return
-        top = join(lang, self.names(items))
-        lead = L(lang,
-                 f"目前收录 {len(items)} 个在仓库说明里写明适配 {label} 的短剧 skill，覆盖分镜、视频提示词和出片。星数最高的是 {top}。数据更新于 {d.updated}。",
-                 f"{len(items)} short drama skills say in their README that they target {label}, covering storyboards, video prompts and production. Most starred: {top}. Data updated {d.updated}.")
-        body = self.h1(lang, L(lang, f'{label} 短剧 Skill', f'{label} skills for AI short drama')) + f'<p class="lead">{e(lead)}</p>{self.entries(items, lang)}'
-        title = L(lang, f"{label} 短剧 Skill：{len(items)} 个适配 {label} 的分镜和提示词 skill",
-                  f"{label} skills for AI short drama: {len(items)} storyboard and prompt skills")
-        desc = L(lang, f"{len(items)} 个适配 {label} 的 AI 短剧 / 漫剧 skill，包括 {top}，按星数排序。",
-                 f"{len(items)} AI short drama and manju skills that target {label}, including {top}, sorted by stars.")
-        self.page(lang, f"/model/{key}/", title=title, description=desc, body=body,
-                  crumbs=[(L(lang, "按视频模型", "By video model"), "/model/"), (label, f"/model/{key}/")],
+        top = join_list(self.names(items))
+        lead = (f"{len(items)} short drama skills say in their README that they target {label}, covering storyboards, "
+                f"video prompts and production. Most starred: {top}. Data updated {d.updated}.")
+        body = self.h1(f"{label} skills for AI short drama") + f'<p class="lead">{e(lead)}</p>{self.entries(items)}'
+        title = f"{label} skills for AI short drama: {len(items)} storyboard and prompt skills"
+        desc = f"{len(items)} AI short drama and manju skills that target {label}, including {top}, sorted by stars."
+        self.page(f"/model/{key}/", title=title, description=desc, body=body,
+                  crumbs=[("By video model", "/model/"), (label, f"/model/{key}/")],
                   jsonld=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
-                           "url": abs_url(lang, f"/model/{key}/"), "inLanguage": LANGS[lang]["hreflang"],
-                           "dateModified": d.updated}, self.item_list(lang, title, items)])
+                           "url": abs_url(f"/model/{key}/"), "inLanguage": "en",
+                           "dateModified": d.updated}, self.item_list(title, items)])
 
-    def type_index(self, lang: str) -> None:
+    def type_index(self) -> None:
         d = self.d
-        rows = [(f"/type/{k}/", tr(g, "label", lang), L(lang, f"{len(d.in_group(k))} 个", f"{len(d.in_group(k))} projects"))
+        rows = [(f"/type/{k}/", g["label"], f"{len(d.in_group(k))} projects")
                 for k, g in d.groups.items() if d.in_group(k)]
-        body = (self.h1(lang, L(lang, "按类型找短剧 skill", "Short drama skills by type"))
-                + f'<p class="lead">{L(lang, "每个项目只归入一个类型：全流程、编剧、分镜和视觉、上游拆解、编剧基本功、去 AI 味，另附可自行部署的开源平台。", "Each project belongs to exactly one type: full pipelines, screenwriting, storyboards and visuals, upstream breakdown, fundamentals, de-AI, plus self-hostable open-source platforms.")}</p>'
-                + self.tiles(lang, rows))
-        self.page(lang, "/type/", title=L(lang, "按类型找 AI 短剧 Skill", "AI short drama skills by type"),
-                  description=L(lang, "全流程、编剧、分镜与视频提示词、IP 评估、编剧基本功、去 AI 味和开源平台，按类型浏览全部 AI 短剧 skill。",
-                                "Browse every AI short drama skill by type: full pipelines, screenwriting, storyboards and prompts, IP evaluation, fundamentals, de-AI and open-source platforms."),
-                  body=body, crumbs=[(L(lang, "按类型", "By type"), "/type/")])
+        body = (self.h1("Short drama skills by type")
+                + '<p class="lead">Each project belongs to exactly one type: full pipelines, screenwriting, storyboards and visuals, upstream breakdown, fundamentals, de-AI, plus self-hostable open-source platforms.</p>'
+                + self.tiles(rows))
+        self.page("/type/", title="AI short drama skills by type",
+                  description="Browse every AI short drama skill by type: full pipelines, screenwriting, storyboards and prompts, IP evaluation, fundamentals, de-AI and open-source platforms.",
+                  body=body, crumbs=[("By type", "/type/")])
 
-    def type_page(self, lang: str, key: str, g: dict) -> None:
+    def type_page(self, key: str, g: dict) -> None:
         d = self.d
         items = d.in_group(key)
         if not items:
             return
-        label = tr(g, "label", lang)
+        label = g["label"]
         cmds = [(display_name(s), install_cmd(s)) for s in items if install_cmd(s)]
         install = ""
         if cmds:
-            lines = [L(lang, "# 默认命令基于 skills CLI，未逐个验证，以各仓库 README 为准",
-                       "# Default commands use the skills CLI and were not verified one by one; follow each repo's README")]
+            lines = ["# Default commands use the skills CLI and were not verified one by one; follow each repo's README"]
             for name, cmd in cmds:
                 lines += [f"# {name}", cmd]
-            install = f'<h2>{L(lang, "安装命令", "Install commands")}</h2><pre><code>{e(chr(10).join(lines))}</code></pre>'
-        top = join(lang, self.names(by_stars(items, d.meta)))
-        body = (self.h1(lang, label) + f'<p class="lead">{e(tr(g, "intro", lang) or "")}</p>'
-                f'<p class="sub">{e(L(lang, f"共 {len(items)} 个，精选在前、其余按星数排序。星数最高的是 {top}。", f"{len(items)} projects, featured first, then by stars. Most starred: {top}."))}</p>'
-                + self.entries(items, lang) + install)
-        title = L(lang, f"{label}｜AI 短剧 Skill（{len(items)} 个）", f"{label} | AI short drama skills ({len(items)})")
-        desc = L(lang, f"{tr(g, 'intro', lang) or label} 共 {len(items)} 个，包括 {top}。",
-                 f"{tr(g, 'intro', lang) or label} {len(items)} projects, including {top}.")
-        self.page(lang, f"/type/{key}/", title=title, description=desc, body=body,
-                  crumbs=[(L(lang, "按类型", "By type"), "/type/"), (label, f"/type/{key}/")],
+            install = f'<h2>Install commands</h2><pre><code>{e(chr(10).join(lines))}</code></pre>'
+        top = join_list(self.names(by_stars(items, d.meta)))
+        body = (self.h1(label) + f'<p class="lead">{e(g.get("intro") or "")}</p>'
+                f'<p class="sub">{e(f"{len(items)} projects, featured first, then by stars. Most starred: {top}.")}</p>'
+                + self.entries(items) + install)
+        title = f"{label} | AI short drama skills ({len(items)})"
+        desc = f"{g.get('intro') or label} {len(items)} projects, including {top}."
+        self.page(f"/type/{key}/", title=title, description=desc, body=body,
+                  crumbs=[("By type", "/type/"), (label, f"/type/{key}/")],
                   jsonld=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc,
-                           "url": abs_url(lang, f"/type/{key}/"), "inLanguage": LANGS[lang]["hreflang"],
-                           "dateModified": d.updated}, self.item_list(lang, title, items)])
+                           "url": abs_url(f"/type/{key}/"), "inLanguage": "en",
+                           "dateModified": d.updated}, self.item_list(title, items)])
 
-    def packs(self, lang: str) -> None:
+    def packs(self) -> None:
         d = self.d
         out = ""
         for i, p in enumerate(d.packs):
             members = [d.by_repo[r.lower()] for r in p["repos"]]
-            chain = " → ".join(f'<a href="{url(lang, repo_path(s))}">{e(display_name(s))}</a>' for s in members)
-            out += (f'<section class="pack" id="pack-{i + 1}"><h3>{e(tr(p, "name", lang))}</h3>'
-                    f'<p class="sub">{e(tr(p, "goal", lang))}</p><p class="chain">{chain}</p>'
-                    f'<p>{e(tr(p, "why", lang))}</p></section>')
-        body = (self.h1(lang, L(lang, "短剧 skill 推荐组合", "Suggested short drama skill stacks"))
-                + f'<p class="lead">{L(lang, "一个 skill 很少能包办全部。这里按目标给出几个可以搭配使用的项目，前一个的产出交给后一个。", "One skill rarely covers everything. Each stack chains a few projects toward one goal, passing one output to the next.")}</p>'
-                f'<div class="note"><p>{L(lang, "初版组合依据仓库说明搭配，尚未实测；实测完成后会更新，见", "These stacks are a first pass based on each README and have not been tested yet. They will be updated after testing; see")} <a href="{url(lang, "/evals/")}">{L(lang, "实测", "Tests")}</a>{L(lang, "。", ".")}</p></div>{out}')
-        self.page(lang, "/packs/", title=L(lang, "AI 短剧 Skill 推荐组合：小说改编、爆款剧本、Seedance 出片、漫剧连载", "Suggested AI short drama skill stacks: adaptation, hit scripts, Seedance, manju serials"),
-                  description=L(lang, "按目标搭配好的 AI 短剧 skill 组合：小说改编短剧、原创红果 / 抖音剧本、用 Seedance 出片、漫剧长线连载。",
-                                "AI short drama skill stacks by goal: adapting a novel, original Hongguo / Douyin scripts, rendering with Seedance, long-running manju serials."),
-                  body=body, crumbs=[(L(lang, "推荐组合", "Stacks"), "/packs/")])
+            chain = " → ".join(f'<a href="{repo_path(s)}">{e(display_name(s))}</a>' for s in members)
+            out += (f'<section class="pack" id="pack-{i + 1}"><h3>{e(p["name"])}</h3>'
+                    f'<p class="sub">{e(p["goal"])}</p><p class="chain">{chain}</p>'
+                    f'<p>{e(p["why"])}</p></section>')
+        body = (self.h1("Suggested short drama skill stacks")
+                + '<p class="lead">One skill rarely covers everything. Each stack chains a few projects toward one goal, passing one output to the next.</p>'
+                + '<div class="note"><p>These stacks are a first pass based on each README and have not been tested yet. They will be updated after testing; see <a href="/evals/">Tests</a>.</p></div>'
+                + out)
+        self.page("/packs/", title="Suggested AI short drama skill stacks: adaptation, hit scripts, Seedance, manju serials",
+                  description="AI short drama skill stacks by goal: adapting a novel, original Hongguo / Douyin scripts, rendering with Seedance, long-running manju serials.",
+                  body=body, crumbs=[("Stacks", "/packs/")])
 
-    def repo(self, lang: str, s: dict) -> None:
+    def repo(self, s: dict) -> None:
         d = self.d
         m = d.m(s)
         name = display_name(s)
         owner = s["repo"].split("/")[0]
-        desc = tr(s, "desc", lang)
+        desc = s["desc"]
         group = d.groups[s["group"]]
-        stages = self.stage_names(s, lang, "label")
-        models = self.model_names(s, lang)
+        stages = self.stage_names(s, "label")
+        models = self.model_names(s)
         agents = [d.taxonomy["agents"].get(a, a) for a in s.get("agents", [])]
-        fmt = L(lang, *FORMAT[s["format"]])
+        fmt = FORMAT[s["format"]]
         stars = fmt_stars(m.get("stars"))
 
-        # 开头一段直接回答「这是什么」，方便搜索和 AI 摘要引用
-        short = self.stage_names(s, lang)
-        kind = L(lang, *KIND[s["format"]])
-        if lang == "zh":
-            summary = f"{name} 是 GitHub 上 {owner} 的 {kind} 项目：{desc}。覆盖{join(lang, short)}阶段"
-            summary += f"，提示词适配 {join(lang, models)}" if models else ""
-            summary += f"，仓库写明支持 {join(lang, agents)}" if agents else ""
-            summary += f"。目前 {stars} 星，最近更新于 {m.get('pushed_at') or '—'}"
-            summary += f"，许可证 {m['license']}。" if m.get("license") else "，仓库未声明许可证。"
-        else:
-            article = "an" if kind[0] in "aeio" else "a"
-            summary = f"{name} is {article} {kind} project by {owner} on GitHub: {desc.rstrip('.')}. It covers {join(lang, [x.lower() for x in short])}"
-            summary += f", with prompts for {join(lang, models)}" if models else ""
-            summary += f", and its README says it works with {join(lang, agents)}" if agents else ""
-            summary += f". {stars} stars, last updated {m.get('pushed_at') or '—'}"
-            summary += f", {m['license']} license." if m.get("license") else ", no license declared."
+        # Lead paragraph directly states what the project is for search snippets and AI citations
+        short = self.stage_names(s)
+        kind = KIND[s["format"]]
+        article = "an" if kind[0] in "aeio" else "a"
+        summary = f"{name} is {article} {kind} project by {owner} on GitHub: {desc.rstrip('.')}. It covers {join_list([x.lower() for x in short])}"
+        summary += f", with prompts for {join_list(models)}" if models else ""
+        summary += f", and its README says it works with {join_list(agents)}" if agents else ""
+        summary += f". {stars} stars, last updated {m.get('pushed_at') or '—'}"
+        summary += f", {m['license']} license." if m.get("license") else ", no license declared."
 
         facts = [
-            (L(lang, "类型", "Type"), f'<a href="{url(lang, f"/type/{s["group"]}/")}">{e(tr(group, "label", lang))}</a>'),
-            (L(lang, "创作阶段", "Stages"), " · ".join(
-                f'<a href="{url(lang, f"/stage/{k}/")}">{e(tr(st, "short", lang))}</a>'
+            ("Type", f'<a href="/type/{s["group"]}/">{e(group["label"])}</a>'),
+            ("Stages", " · ".join(
+                f'<a href="/stage/{k}/">{e(st["short"])}</a>'
                 for k, st in d.taxonomy["stages"].items() if k in s["stages"])),
         ]
         if models:
-            facts.append((L(lang, "视频模型", "Video models"), " · ".join(
-                f'<a href="{url(lang, f"/model/{k}/")}">{e(tr(d.taxonomy, "models", lang)[k])}</a>' for k in s["models"])))
+            facts.append(("Video models", " · ".join(
+                f'<a href="/model/{k}/">{e(d.taxonomy["models"][k])}</a>' for k in s["models"])))
         if agents:
-            facts.append((L(lang, "支持的 agent", "Agents"), e(" · ".join(agents))))
+            facts.append(("Agents", e(" · ".join(agents))))
         facts += [
-            (L(lang, "形式", "Format"), e(fmt)),
-            (L(lang, "正文语言", "Language"), e(L(lang, *LANG_NAME[s["lang"]]))),
-            (L(lang, "GitHub 星数", "GitHub stars"), f"★ {stars}"),
-            (L(lang, "最近更新", "Last updated"), e(m.get("pushed_at") or "—") + " " + self.status(s, lang)),
-            (L(lang, "许可证", "License"), e(m.get("license") or L(lang, "未声明", "None declared"))),
+            ("Format", e(fmt)),
+            ("Language", e(LANG_NAME[s["lang"]])),
+            ("GitHub stars", f"★ {stars}"),
+            ("Last updated", e(m.get("pushed_at") or "—") + " " + self.status(s)),
+            ("License", e(m.get("license") or "None declared")),
         ]
-        if total := d.index.get(s["repo"], {}).get("total"):  # 应用里和短剧无关的 SKILL.md 不算
-            facts.append((L(lang, "SKILL.md 数量", "SKILL.md files"), str(total)))
+        if total := d.index.get(s["repo"], {}).get("total"):  # Exclude unrelated SKILL.md files inside full apps
+            facts.append(("SKILL.md files", str(total)))
         if s.get("checked"):
-            facts.append((L(lang, "人工核对", "Checked by hand"), e(str(s["checked"]))))
+            facts.append(("Checked by hand", e(str(s["checked"]))))
         facts_html = '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) + "</dl>"
 
-        note = f'<div class="note"><p>{e(tr(s, "note", lang))}</p></div>' if s.get("note") else ""
+        note = f'<div class="note"><p>{e(s["note"])}</p></div>' if s.get("note") else ""
         ov = d.overviews.get(s["repo"], {})
-        overview = f'<h2>{L(lang, "编者说明", "Editor\'s notes")}</h2><p>{e(ov[lang])}</p>' if ov.get(lang) else ""
-        gh_desc, translated = d.quote(m.get("description", ""), lang)
-        about = (f'<h2>{L(lang, "仓库自述", "In the author\'s words")}</h2><blockquote><p>{e(gh_desc)}</p></blockquote>'
-                 + ('<p class="sub">Translated from the Chinese original.</p>' if translated else "")
-                 if gh_desc else "")
+        overview = f'<h2>Editor\'s notes</h2><p>{e(ov["text"])}</p>' if ov.get("text") else ""
+        gh_desc = d.quote(m.get("description", ""))
+        about = f'<h2>In the author\'s words</h2><blockquote><p>{e(gh_desc)}</p></blockquote>' if gh_desc else ""
 
         idx = d.index.get(s["repo"], {})
         skill_html = ""
@@ -840,12 +747,12 @@ class Site:
             branch = idx.get("branch", "main")
             lis = "".join(
                 f'<li><b><a href="https://github.com/{e(s["repo"])}/blob/{e(branch)}/{e(k["path"])}">{e(k["name"])}</a></b>'
-                + (f'<p>{e(desc)}</p>' if (desc := d.quote(k["description"], lang)[0]) else "") + "</li>"
+                + (f'<p>{e(sk_desc)}</p>' if (sk_desc := d.quote(k["description"])) else "") + "</li>"
                 for k in idx["skills"])
             more = idx["total"] - len(idx["skills"])
-            more_html = f'<p class="sub">{L(lang, f"另有 {more} 个未列出。", f"{more} more not listed.")}</p>' if more > 0 else ""
-            skill_html = (f'<h2>{L(lang, f"仓库里的 skill（{idx['total']} 个）", f"Skills in this repo ({idx['total']})")}</h2>'
-                          f'<p class="sub">{L(lang, "名字和说明取自各 SKILL.md 的 frontmatter。", "Names and descriptions come from each SKILL.md frontmatter; Chinese descriptions are shown in our English translation.")}</p>'
+            more_html = f'<p class="sub">{more} more not listed.</p>' if more > 0 else ""
+            skill_html = (f'<h2>Skills in this repo ({idx["total"]})</h2>'
+                          f'<p class="sub">Names and descriptions come from each SKILL.md frontmatter (translated to English where the upstream file is in Chinese).</p>'
                           f'<ul class="skill-list">{lis}</ul>{more_html}')
 
         cmd = install_cmd(s)
@@ -854,55 +761,51 @@ class Site:
             lines = [cmd]
             if idx.get("total", 0) > 1 and not s.get("install"):
                 first = idx["skills"][0]["name"]
-                lines += ["", L(lang, "# 只装其中一个 skill", "# install a single skill"), f"{cmd} --skill {first}"]
+                lines += ["", "# install a single skill", f"{cmd} --skill {first}"]
             if not s.get("install"):
-                lines += ["", L(lang, "# 指定 agent（claude-code / codex / cursor / opencode / gemini-cli / openclaw）",
-                                "# pick agents (claude-code / codex / cursor / opencode / gemini-cli / openclaw)"),
+                lines += ["", "# pick agents (claude-code / codex / cursor / opencode / gemini-cli / openclaw)",
                           f"{cmd} -a claude-code -a codex"]
-            install = (f'<h2>{L(lang, "安装", "Install")}</h2><pre><code>{e(chr(10).join(lines))}</code></pre>'
-                       f'<p class="sub">{L(lang, "默认命令基于", "Default commands use the")} <a href="https://github.com/vercel-labs/skills">skills CLI</a>'
-                       f'{L(lang, "，未逐个验证，以仓库 README 为准。安装前先读一遍 SKILL.md。", " and were not verified one by one; follow the repo README. Read SKILL.md before installing.")}'
-                       f' <a href="{url(lang, "/guides/install/")}">{L(lang, "安装指南 →", "Install guide →")}</a></p>')
+            install = (f'<h2>Install</h2><pre><code>{e(chr(10).join(lines))}</code></pre>'
+                       f'<p class="sub">Default commands use the <a href="https://github.com/vercel-labs/skills">skills CLI</a>'
+                       f' and were not verified one by one; follow the repo README. Read SKILL.md before installing.'
+                       f' <a href="/guides/install/">Install guide →</a></p>')
         elif s["format"] == "prompts":
-            install = (f'<h2>{L(lang, "怎么用", "How to use")}</h2><p>{L(lang, "这是提示词文件，不是标准 skill，不能用 skills CLI 安装。按仓库 README 把提示词复制进对话或项目使用。", "These are prompt files, not a standard skill, so the skills CLI cannot install them. Copy the prompts into your chat or project as the README describes.")}</p>')
+            install = ('<h2>How to use</h2><p>These are prompt files, not a standard skill, so the skills CLI cannot install them. '
+                       'Copy the prompts into your chat or project as the README describes.</p>')
 
         in_packs = [(i, p) for i, p in enumerate(d.packs) if s["repo"].lower() in {r.lower() for r in p["repos"]}]
         packs_html = ""
         if in_packs:
-            packs_html = (f'<h2>{L(lang, "出现在这些推荐组合里", "Part of these stacks")}</h2><ul>'
-                          + "".join(f'<li><a href="{url(lang, "/packs/")}#pack-{i + 1}">{e(tr(p, "name", lang))}</a>：{e(tr(p, "goal", lang))}</li>'
-                                    if lang == "zh" else
-                                    f'<li><a href="{url(lang, "/packs/")}#pack-{i + 1}">{e(tr(p, "name", lang))}</a>: {e(tr(p, "goal", lang))}</li>'
+            packs_html = ('<h2>Part of these stacks</h2><ul>'
+                          + "".join(f'<li><a href="/packs/#pack-{i + 1}">{e(p["name"])}</a>: {e(p["goal"])}</li>'
                                     for i, p in in_packs) + "</ul>")
 
         tested = ""
         rounds = d.evaluated.get(s["repo"].lower(), [])
         if rounds:
-            tested = (f'<h2>{L(lang, "实测", "Tested")}</h2>'
-                      + "".join(self.tested_round(d, s, run, lang) for run in rounds))
+            tested = '<h2>Tested</h2>' + "".join(self.tested_round(d, s, run) for run in rounds)
         mine = set(s["stages"])
 
         peers = [x for x in d.skills if x is not s and x["group"] == s["group"]]
         peers.sort(key=lambda x: (-len(mine & set(x["stages"])) / len(mine | set(x["stages"])), -d.stars(x)))
-        alt = (f'<h2>{L(lang, "同类项目", "Similar projects")}</h2>{self.entries(peers[:5], lang)}' if peers else "")
+        alt = f'<h2>Similar projects</h2>{self.entries(peers[:5])}' if peers else ""
 
-        issue = f"{REPO_URL}/issues/new?title=" + urllib.parse.quote(f"[更正] {s['repo']}")
+        issue = f"{REPO_URL}/issues/new?title=" + urllib.parse.quote(f"[Correction] {s['repo']}")
         entry = ""
         if s["repo"] in WRITERS:
             entry = self.write_box(
-                lang, f"sds-writer-{s['repo'].split('/')[0].lower()}",
-                L(lang, "不装也能用：让这位编剧写你的点子", "No install needed: have this writer pitch your idea"),
-                L(lang, f"在 dramawriter 写一句话，{name} 和另外两位编剧各写一份方案；你盲选，选完才揭晓是谁写的。",
-                  f"Write one sentence on dramawriter; {name} and two other writers each write a pitch. You pick blind, then see who wrote it."))
+                f"sds-writer-{s['repo'].split('/')[0].lower()}",
+                "No install needed: have this writer pitch your idea",
+                f"Write one sentence on dramawriter; {name} and two other writers each write a pitch. You pick blind, then see who wrote it.")
         elif s["group"] in WRITE_GROUPS and set(s["stages"]) & set(WRITE_STAGES):
-            entry = self.write_bar(lang, "sds-skill")
-        body = f"""{self.h1(lang, name, ours=False)}
+            entry = self.write_bar("sds-skill")
+        body = f"""{self.h1(name, ours=False)}
 <p class="sub">{e(s['repo'])}</p>
 <p class="lead">{e(summary)}</p>
 {note}
 {overview}
 {facts_html}
-<div class="actions"><a class="btn primary" href="https://github.com/{e(s['repo'])}">{L(lang, '在 GitHub 查看', 'View on GitHub')}</a><a class="btn" href="{issue}">{L(lang, '信息有误？提交更正', 'Report an error')}</a></div>
+<div class="actions"><a class="btn primary" href="https://github.com/{e(s['repo'])}">View on GitHub</a><a class="btn" href="{issue}">Report an error</a></div>
 {about}
 {tested}
 {entry if s["repo"] in WRITERS else ""}
@@ -912,13 +815,13 @@ class Site:
 {alt}
 {"" if s["repo"] in WRITERS else entry}
 """
-        title = L(lang, f"{name}：{clip(desc, 40)}｜AI 短剧 Skill", f"{name}: {clip(desc, 70)} | AI Short Drama Skills")
-        meta_desc = clip(summary, 150 if lang == "zh" else 300)
+        title = f"{name}: {clip(desc, 70)} | AI Short Drama Skills"
+        meta_desc = clip(summary, 300)
         code_ld = {
             "@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": name, "description": desc,
-            "codeRepository": f"https://github.com/{s['repo']}", "url": abs_url(lang, repo_path(s)),
-            "keywords": [*stages, *models, L(lang, "AI 短剧", "AI short drama"), "agent skill"],
-            "inLanguage": LANGS[lang]["hreflang"],
+            "codeRepository": f"https://github.com/{s['repo']}", "url": abs_url(repo_path(s)),
+            "keywords": [*stages, *models, "AI short drama", "agent skill"],
+            "inLanguage": "en",
         }
         if m.get("license"):
             code_ld["license"] = f"https://spdx.org/licenses/{m['license']}"
@@ -926,97 +829,90 @@ class Site:
             code_ld["dateModified"] = m["pushed_at"]
         if agents:
             code_ld["runtimePlatform"] = agents
-        self.page(lang, repo_path(s), title=title, description=meta_desc, body=body,
-                  crumbs=[(tr(group, "label", lang), f"/type/{s['group']}/"), (name, repo_path(s))],
+        self.page(repo_path(s), title=title, description=meta_desc, body=body,
+                  crumbs=[(group["label"], f"/type/{s['group']}/"), (name, repo_path(s))],
                   jsonld=[code_ld], lastmod=max(d.updated, str(s.get("checked") or "")))
 
-    def tested_round(self, d: Data, s: dict, run: str, lang: str) -> str:
-        """项目页「实测」一节里，这个项目参加过的一轮实测的成绩。"""
-        zh_n, en_n, anchor = ROUNDS[run]
+    def tested_round(self, d: Data, s: dict, run: str) -> str:
+        """Render a project's results from a single evaluation round on its detail page."""
+        _, en_n, anchor = ROUNDS[run]
         slug = s["repo"].replace("/", "__")
         out = f"{REPO_URL}/tree/main/evals/runs/{run}/{slug}"
-        links = (f'<a href="{url(lang, "/evals/")}#{anchor}">{L(lang, "看点评", "Read the results")}</a> · '
-                 + f'<a href="/evals/{anchor}/">{L(lang, "看每次运行的完整过程", "See every step of each run (Chinese)")}</a> · '
-                 + f'<a href="{out}">{L(lang, "看它的原始产出", "See its raw output")}</a></p>')
+        links = (f'<a href="/evals/#{anchor}">Read the results</a> · '
+                 f'<a href="/evals/{anchor}/">See every step of each run</a> · '
+                 f'<a href="{out}">See its raw output</a></p>')
         if build_evals.judge.spec(run).pairing == "all":
             st, score = d.standings.get((run, slug), {}), ""
             if "opus" in st:
                 place, n, _, _ = st["opus"]
                 w, ti, lo = st["vs_base"]
-                score = L(lang, f"和另外 {n - 1} 个参赛者（含不装 skill 的对照组）两两盲比，积分第 {place} 名（共 {n} 名）；"
-                                f"对对照组三次 {w} 赢 {ti} 平 {lo} 输。",
-                          f"Compared blind with the other {n - 1} entrants, including a no-skill control, it placed "
-                          f"{ordinal(place)} of {n} on points; against the control over three runs it won {w}, tied {ti}, lost {lo}. ")
+                score = (f"Compared blind with the other {n - 1} entrants, including a no-skill control, it placed "
+                         f"{ordinal(place)} of {n} on points; against the control over three runs it won {w}, tied {ti}, lost {lo}. ")
             if "gpt" in st:
-                score += L(lang, f"换 GPT 复核：积分第 {st['gpt'][0]} 名。", f"Re-judged by GPT: placed {ordinal(st['gpt'][0])}. ")
-            kind = (("骨架", "on 60-episode series outlines") if getattr(build_evals.judge.spec(run), "bare", False)
-                    else ("选题", "on story premises"))
-            return "<p>" + L(lang, f"参加了{zh_n}{kind[0]}实测。", f"Took part in {en_n} of our tests, {kind[1]}. ") + score + links
+                score += f"Re-judged by GPT: placed {ordinal(st['gpt'][0])}. "
+            kind = "on 60-episode series outlines" if getattr(build_evals.judge.spec(run), "bare", False) else "on story premises"
+            return f"<p>Took part in {en_n} of our tests, {kind}. {score}{links}"
         rec = d.duels.get((run, slug), {})
         score = ""
         if rec:
             sc, ol = rec.get("script", [0, 0, 0]), rec.get("outline", [0, 0, 0])
-            score = L(lang, f"和不装 skill 的对照组盲比三次：剧本 {sc[0]} 赢 {sc[1]} 平 {sc[2]} 输，人物大纲 {ol[0]} 赢 {ol[1]} 平 {ol[2]} 输。",
-                      f"Blind comparisons with a no-skill control over three runs: scripts {sc[0]} won, {sc[1]} tied, "
-                      f"{sc[2]} lost; characters and outline {ol[0]} won, {ol[1]} tied, {ol[2]} lost. ")
+            score = (f"Blind comparisons with a no-skill control over three runs: scripts {sc[0]} won, {sc[1]} tied, "
+                     f"{sc[2]} lost; characters and outline {ol[0]} won, {ol[1]} tied, {ol[2]} lost. ")
         gpt = d.duels_gpt.get((run, slug), {})
         if gpt:
             gs, go = gpt.get("script", [0, 0, 0]), gpt.get("outline", [0, 0, 0])
-            score += L(lang, f"换 GPT 复核：剧本 {gs[0]} 赢 {gs[1]} 平 {gs[2]} 输，人物大纲 {go[0]} 赢 {go[1]} 平 {go[2]} 输。",
-                       f"Re-judged by GPT: scripts {gs[0]} won, {gs[1]} tied, {gs[2]} lost; characters and outline "
-                       f"{go[0]} won, {go[1]} tied, {go[2]} lost. ")
-        return "<p>" + L(lang, f"参加了{zh_n}剧本实测。", f"Took part in {en_n} of our script tests. ") + score + links
+            score += (f"Re-judged by GPT: scripts {gs[0]} won, {gs[1]} tied, {gs[2]} lost; characters and outline "
+                      f"{go[0]} won, {go[1]} tied, {go[2]} lost. ")
+        return f"<p>Took part in {en_n} of our script tests. {score}{links}"
 
-    def content(self, lang: str, slug: str, crumbs: list[tuple[str, str]]) -> None:
-        raw = (WEB / "content" / lang / f"{slug.replace('/', '__')}.html").read_text(encoding="utf-8")
+    def content(self, slug: str, crumbs: list[tuple[str, str]]) -> None:
+        raw = (WEB / "content" / f"{slug.replace('/', '__')}.html").read_text(encoding="utf-8")
         m = re.match(r"<!--\s*\n(.*?)\n-->\s*\n", raw, re.S)
         fields = dict(line.split(":", 1) for line in m.group(1).splitlines() if ":" in line)
         fields = {k.strip(): v.strip() for k, v in fields.items()}
-        body = self.fill(raw[m.end():], lang)
+        body = self.fill(raw[m.end():])
         if slug == "evals":
-            body = self.evals_entry(body, lang)
+            body = self.evals_entry(body)
         if slug == "guides/install":
             body = (f'<p class="write-line" data-write-entry="sds-guide-install">'
-                    + L(lang, f'不想装？<a href="{e(self.write_href(lang, "sds-guide-install"))}">在 dramawriter 写一句话</a>，三位编剧各写一份方案（本站维护者做的网站）。',
-                        f'Rather not install? <a href="{e(self.write_href(lang, "sds-guide-install"))}">Write one sentence on dramawriter</a> and three writers each pitch it (a site by the people behind this one).')
-                    + "</p>" + body)
+                    f'Rather not install? <a href="{e(self.write_href("sds-guide-install"))}">Write one sentence on dramawriter</a> '
+                    f'and three writers each pitch it (a site by the original list\'s maintainer).</p>' + body)
         updated = fields.get("updated", self.d.updated)
         path = f"/{slug}/"
         jsonld = [{"@context": "https://schema.org", "@type": "Article", "headline": fields["title"],
-                   "description": fields["description"], "inLanguage": LANGS[lang]["hreflang"],
+                   "description": fields["description"], "inLanguage": "en",
                    "dateModified": updated, "author": publisher(), "publisher": publisher(),
-                   "mainEntityOfPage": abs_url(lang, path)}]
+                   "mainEntityOfPage": abs_url(path)}]
         if slug == "glossary":
             terms = re.findall(r'<dt id="([^"]+)">(.*?)</dt>\s*<dd>(.*?)</dd>', body, re.S)
             jsonld.append({"@context": "https://schema.org", "@type": "DefinedTermSet",
-                           "name": fields["title"], "url": abs_url(lang, path),
+                           "name": fields["title"], "url": abs_url(path),
                            "hasDefinedTerm": [{"@type": "DefinedTerm", "name": re.sub("<[^>]+>", "", t),
                                                "description": re.sub(r"\s+", " ", re.sub("<[^>]+>", "", dd)).strip(),
-                                               "url": abs_url(lang, path) + "#" + i} for i, t, dd in terms]})
-        page = (f'<article class="prose">{self.h1(lang, fields["title"])}{body}'
-                f'<p class="updated">{L(lang, "更新于", "Updated")} {updated}</p></article>')
-        self.page(lang, path, title=fields.get("seo_title", fields["title"]), description=fields["description"],
+                                               "url": abs_url(path) + "#" + i} for i, t, dd in terms]})
+        page = (f'<article class="prose">{self.h1(fields["title"])}{body}'
+                f'<p class="updated">Updated {updated}</p></article>')
+        self.page(path, title=fields.get("seo_title", fields["title"]), description=fields["description"],
                   body=page, crumbs=crumbs + [(fields.get("crumb", fields["title"]), path)], jsonld=jsonld,
                   lastmod=updated, og_type="article")
 
-    def evals_entry(self, body: str, lang: str) -> str:
-        """实测页：第一轮剧本实测的「主要发现」下面放深色框。它的三个编剧就是这一轮两位评审都判三次全赢对照组的其中三个。"""
+    def evals_entry(self, body: str) -> str:
+        """Insert the dramawriter prompt box directly under Round 1's key findings on the Tests page."""
         start = body.find('<h2 id="round-1">')
         end = body.find("</ol>", start) if start >= 0 else -1
         if end < 0:
-            print("提示：实测页没找到第一轮的「主要发现」，这次没放去写剧本的入口。")
+            print("Note: Round 1 findings list not found on evals page; skipping write box.")
             return body
         end += len("</ol>")
         box = self.write_box(
-            lang, "sds-evals-r1",
-            L(lang, "这一轮胜出的写法，现在能直接替你写", "This round's winning approach can now write for you"),
-            L(lang, "上面剧本三次全赢对照组的 drama-skills、山音编剧大师、screenwriting-skills，就是 dramawriter 的三位编剧。写一句话，它们各写一份方案，你盲选。",
-              "Three of the skills above that beat the control on scripts in all three runs, drama-skills, Shanyin and screenwriting-skills, are dramawriter's three writers. Write one sentence; each writes a pitch and you pick blind."))
+            "sds-evals-r1",
+            "This round's winning approach can now write for you",
+            "Three of the skills above that beat the control on scripts in all three runs, drama-skills, Shanyin and screenwriting-skills, are dramawriter's three writers. Write one sentence; each writes a pitch and you pick blind.")
         return body[:end] + box + body[end:]
 
-    def fill(self, text: str, lang: str) -> str:
+    def fill(self, text: str) -> str:
         d = self.d
-        wx = SITE["wechat"]["name"]
+        comm_name = SITE.get("community", {}).get("name", "")
         langs = [s["lang"] for s in d.skills]
         repl = {
             "count": str(len(d.indexed)), "platforms": str(len(d.skills) - len(d.indexed)),
@@ -1024,38 +920,37 @@ class Site:
             "skill_files": str(sum(len(v.get("skills", [])) for v in d.index.values())),
             "lang_zh": str(langs.count("zh")), "lang_en": str(langs.count("en")), "lang_multi": str(langs.count("multi")),
             "no_license": str(sum(1 for s in d.skills if not d.m(s).get("license"))),
-            "maintainer_line": (L(lang, f"由公众号「{wx}」维护。", f"Maintained by the WeChat account 「{wx}」.") if wx else
-                                L(lang, "由 GitHub 用户 UnderleveledBuilder 维护。", "Maintained by UnderleveledBuilder on GitHub.")),
+            "maintainer_line": (f"Maintained by {comm_name}." if comm_name else
+                                f"Pure-English edition maintained at {SITE['repo']} on GitHub."),
         }
         return re.sub(r"\{\{(\w+)\}\}", lambda m: repl[m.group(1)], text)
 
-    def guides_index(self, lang: str) -> None:
+    def guides_index(self) -> None:
         items = ""
         for slug in GUIDES:
-            raw = (WEB / "content" / lang / f"guides__{slug}.html").read_text(encoding="utf-8")
+            raw = (WEB / "content" / f"guides__{slug}.html").read_text(encoding="utf-8")
             title = re.search(r"title:\s*(.+)", raw).group(1).strip()
             desc = re.search(r"description:\s*(.+)", raw).group(1).strip()
-            items += f'<li class="entry"><a class="entry-name" href="{url(lang, f"/guides/{slug}/")}">{e(title)}</a><p class="entry-desc">{e(desc)}</p></li>'
-        items += (f'<li class="entry"><a class="entry-name" href="{url(lang, "/glossary/")}">{L(lang, "短剧术语表", "Short drama glossary")}</a>'
-                  f'<p class="entry-desc">{L(lang, "漫剧、集纲、钩子、付费卡点、分镜、角色一致性等常用词的解释。", "Plain definitions of manju, episode outlines, hooks, paywall points, storyboards, character consistency and more.")}</p></li>')
-        body = (self.h1(lang, L(lang, "指南", "Guides")) + f'<p class="lead">{L(lang, "第一次用 agent 做短剧，从这几篇看起。", "New to making short dramas with an agent? Start here.")}</p>'
+            items += f'<li class="entry"><a class="entry-name" href="/guides/{slug}/">{e(title)}</a><p class="entry-desc">{e(desc)}</p></li>'
+        items += ('<li class="entry"><a class="entry-name" href="/glossary/">Short drama glossary</a>'
+                  '<p class="entry-desc">Plain definitions of manju, episode outlines, hooks, paywall points, storyboards, character consistency and more.</p></li>')
+        body = (self.h1("Guides") + '<p class="lead">New to making short dramas with an agent? Start here.</p>'
                 f'<ul class="entries">{items}</ul>')
-        self.page(lang, "/guides/", title=L(lang, "AI 短剧 Skill 指南：是什么、怎么装、怎么选", "AI short drama skill guides: what they are, how to install, how to choose"),
-                  description=L(lang, "AI 短剧 skill 入门：什么是短剧 skill、在千问、豆包、龙虾、Claude Code 等智能体里怎么安装、怎么挑选，以及常用术语。",
-                                "Getting started with AI short drama skills: what they are, how to install them in Claude Code, Codex, OpenClaw, Qwen or Doubao, how to choose, and key terms."),
-                  body=body, crumbs=[(L(lang, "指南", "Guides"), "/guides/")])
+        self.page("/guides/", title="AI short drama skill guides: what they are, how to install, how to choose",
+                  description="Getting started with AI short drama skills: what they are, how to install them in Claude Code, Codex, OpenClaw, Qwen or Doubao, how to choose, and key terms.",
+                  body=body, crumbs=[("Guides", "/guides/")])
 
     def not_found(self) -> None:
-        body = """<h1 class="display">页面不存在 · Page not found</h1>
-<p class="lead">这个地址没有内容，可能项目改名或被移除了。<br>This page does not exist; the project may have been renamed or removed.</p>
-<p><a class="btn primary" href="/">返回首页</a> <a class="btn" href="/en/">Back to home</a></p>"""
-        doc = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>页面不存在 · Page not found | Awesome Short Drama Skills</title><meta name="robots" content="noindex">
+        body = """<h1 class="display">Page not found</h1>
+<p class="lead">This page does not exist; the project may have been renamed or removed.</p>
+<p><a class="btn primary" href="/">Back to home</a></p>"""
+        doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Awesome Short Drama Skills</title><meta name="robots" content="noindex">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{self.css}"></head>
 <body><div class="wrap"><main>{body}</main></div></body></html>"""
         (DIST / "404.html").write_text(doc, encoding="utf-8")
 
-    # ───────────────────────── 机器可读文件 ─────────────────────────
+    # ───────────────────────── Machine-readable outputs ─────────────────────────
 
     def data_json(self) -> None:
         d = self.d
@@ -1063,12 +958,13 @@ class Site:
         for s in d.skills:
             m = d.m(s)
             idx = d.index.get(s["repo"], {})
+            ov = d.overviews.get(s["repo"], {})
             items.append({
                 "repo": s["repo"], "name": display_name(s), "github": f"https://github.com/{s['repo']}",
-                "page": {"zh": abs_url("zh", repo_path(s)), "en": abs_url("en", repo_path(s))},
-                "desc": {"zh": s["desc"], "en": s.get("desc_en") or s["desc"]},
-                "note": {"zh": s.get("note"), "en": s.get("note_en") or s.get("note")} if s.get("note") else None,
-                "overview": d.overviews.get(s["repo"]) and {k: d.overviews[s["repo"]].get(k) for k in ("zh", "en")},
+                "page": abs_url(repo_path(s)),
+                "desc": s["desc"],
+                "note": s.get("note"),
+                "overview": ov.get("text"),
                 "type": s["group"], "stages": s["stages"], "models": s.get("models", []), "agents": s.get("agents", []),
                 "format": s["format"], "language": s["lang"], "featured": s.get("tier") == "featured",
                 "install": install_cmd(s), "checked": str(s["checked"]) if s.get("checked") else None,
@@ -1082,9 +978,9 @@ class Site:
             "license_note": "CC0 covers our summaries, notes and categories. Linked repos keep their own licenses.",
             "updated": d.updated, "count": len(items),
             "taxonomy": {
-                "types": {k: {"zh": g["label"], "en": g.get("label_en")} for k, g in t["groups"].items()},
-                "stages": {k: {"zh": st["label"], "en": st.get("label_en")} for k, st in t["stages"].items()},
-                "models": {k: {"zh": v, "en": t["models_en"].get(k, v)} for k, v in t["models"].items()},
+                "types": {k: g["label"] for k, g in t["groups"].items()},
+                "stages": {k: st["label"] for k, st in t["stages"].items()},
+                "models": dict(t["models"]),
             },
             "items": items,
         }
@@ -1096,44 +992,42 @@ class Site:
         lines = [
             "# Awesome Short Drama Skills",
             "",
-            f"> A curated, bilingual (Chinese / English) directory of {n} agent skills for AI short drama "
-            "(micro drama, vertical drama) and AI manju (AI 漫剧), for Claude Code, Codex, OpenClaw (龙虾) and Chinese agents "
-            "such as QwenWork (千问办公), Doubao (豆包) and WorkBuddy: novel "
-            "adaptation, episode scripts, hooks and paywall points, script review, storyboards, character assets and "
-            f"prompts for Seedance, Kling and MiniMax H3. Plus {len(d.skills) - n} open-source platforms. "
-            f"Every entry is checked by hand against its README; data updated {d.updated} and refreshed weekly.",
+            f"> A curated English directory of {n} agent skills for AI short drama "
+            "(micro drama, vertical drama) and AI manju (AI comic drama), for Claude Code, Codex, OpenClaw and agents "
+            "such as QwenWork, Doubao and WorkBuddy: novel adaptation, episode scripts, hooks and paywall points, "
+            f"script review, storyboards, character assets and prompts for Seedance, Kling and MiniMax H3. "
+            f"Plus {len(d.skills) - n} open-source platforms. Every entry is checked by hand against its README; "
+            f"data updated {d.updated} and refreshed weekly.",
             "",
-            "Chinese pages live at the site root, English pages under /en/. The same data is on GitHub "
-            f"({REPO_URL}) and as JSON at {BASE}/data.json (CC0). \"Checked\" means the README and category were "
-            "reviewed, not that the skill was tested.",
+            f"The same data is on GitHub ({REPO_URL}) and as JSON at {BASE}/data.json (CC0). "
+            '"Checked" means the README and category were reviewed, not that the skill was tested.',
             "",
             "## Start here",
-            f"- [What is an AI short drama skill]({abs_url('en', '/guides/what-is-a-short-drama-skill/')}): definition, how it differs from prompts and apps",
-            f"- [How to install]({abs_url('en', '/guides/install/')}): Claude Code, Codex, OpenClaw, QwenWork, Doubao, WorkBuddy, Kimi Code, Trae and other agents",
-            f"- [How to choose]({abs_url('en', '/guides/how-to-choose/')}): what to check before installing",
-            f"- [How to write a vertical short drama script with AI]({abs_url('en', '/guides/write-script-with-ai/')}): seven steps drawn from the round one test",
-            f"- [Glossary]({abs_url('en', '/glossary/')}): manju, episode outlines, hooks, paywall points, storyboards",
-            f"- [Suggested stacks]({abs_url('en', '/packs/')}): projects that work together toward one goal",
-            f"- [中文首页]({abs_url('zh', '/')}): AI 短剧 · 漫剧 Skill 精选",
+            f"- [What is an AI short drama skill]({abs_url('/guides/what-is-a-short-drama-skill/')}): definition, how it differs from prompts and apps",
+            f"- [How to install]({abs_url('/guides/install/')}): Claude Code, Codex, OpenClaw, QwenWork, Doubao, WorkBuddy, Kimi Code, Trae and other agents",
+            f"- [How to choose]({abs_url('/guides/how-to-choose/')}): what to check before installing",
+            f"- [How to write a vertical short drama script with AI]({abs_url('/guides/write-script-with-ai/')}): seven steps drawn from the round one test",
+            f"- [Glossary]({abs_url('/glossary/')}): manju, episode outlines, hooks, paywall points, storyboards",
+            f"- [Suggested stacks]({abs_url('/packs/')}): projects that work together toward one goal",
             "",
             "## By production stage",
         ]
         for k, st in d.taxonomy["stages"].items():
             items = d.in_stage(k)
             if items:
-                lines.append(f"- [{st.get('label_en')}]({abs_url('en', f'/stage/{k}/')}): {len(items)} skills, e.g. {', '.join(self.names(items))}")
+                lines.append(f"- [{st['label']}]({abs_url(f'/stage/{k}/')}): {len(items)} skills, e.g. {', '.join(self.names(items))}")
         lines += ["", "## By video model"]
-        for k, label in d.taxonomy["models_en"].items():
+        for k, label in d.taxonomy["models"].items():
             items = d.in_model(k)
             if items:
-                lines.append(f"- [{label}]({abs_url('en', f'/model/{k}/')}): {len(items)} skills, e.g. {', '.join(self.names(items))}")
+                lines.append(f"- [{label}]({abs_url(f'/model/{k}/')}): {len(items)} skills, e.g. {', '.join(self.names(items))}")
         lines += ["", "## All projects"]
         for s in d.skills:
             m = d.m(s)
-            lines.append(f"- [{display_name(s)}]({abs_url('en', repo_path(s))}) (★{fmt_stars(m.get('stars'))}, "
-                         f"{d.groups[s['group']].get('label_en')}): {s.get('desc_en') or s['desc']}")
+            lines.append(f"- [{display_name(s)}]({abs_url(repo_path(s))}) (★{fmt_stars(m.get('stars'))}, "
+                         f"{d.groups[s['group']]['label']}): {s['desc']}")
         lines += ["", "## Tests",
-                  f"- [Round three: whole-series outlines for one shared premise]({abs_url('en', '/evals/')}#round-3): all 20 "
+                  f"- [Round three: whole-series outlines for one shared premise]({abs_url('/evals/')}#round-3): all 20 "
                   "skills from rounds one and two and a no-skill control each wrote the whole-series outline (how all 60 "
                   "episodes unfold, no episode outlines or script) for the same premise card, a vertical short drama made "
                   "entirely by AI, within 3,000 characters; three runs each with the same model (Claude Code, claude-opus-5-5). "
@@ -1142,20 +1036,14 @@ class Site:
                   "their top five and above the control: zhu5859243-free/hongguo-shortdrama-screenwriting, "
                   "adoria111/emma-screenwriting-skills, Tomsawyerhu/Chinese-WebNovel-Skill and "
                   "lixiaoxiao9888-create/short-drama-factory. The two reviewers agreed less than in round two.",
-                  f"- [Round three full record]({abs_url('zh', '/evals/round-3/')}) (Chinese): every run, every outline, "
-                  "the prompt and verdict of every blind comparison (judged by Opus, re-judged by GPT), reviewer health checks "
-                  "and the process log.",
-                  f"- [Round two: premise skills for web novels and short dramas]({abs_url('en', '/evals/')}#round-2): 11 web "
+                  f"- [Round two: premise skills for web novels and short dramas]({abs_url('/evals/')}#round-2): 11 web "
                   "novel and short drama premise skills and a no-skill control each chose a premise for a new revenge-fantasy "
                   "story that could become a web novel or a vertical short drama (no genre, length or platform given), three "
                   "runs each with the same model (Claude Code, claude-opus-5-5). Every entry was compared blind with every "
                   "other; reviewers judge as if AI will make the whole drama, so effects and big casts cost no points. Both "
                   "reviewers (Opus and GPT) put the same three skills on top: Tomsawyerhu/Chinese-WebNovel-Skill, "
                   "lingfengQAQ/webnovel-writer and Hao0321/ai-short-drama; the no-skill control placed 9th of 12 with both.",
-                  f"- [Round two full record]({abs_url('zh', '/evals/round-2/')}) (Chinese): every run, the anonymous premises, "
-                  "the prompt and verdict of every blind comparison (judged by Opus, re-judged by GPT), reviewer health checks "
-                  "and the process log.",
-                  f"- [Round one: script-writing skills on an open brief]({abs_url('en', '/evals/')}#round-1): a one-line brief "
+                  f"- [Round one: script-writing skills on an open brief]({abs_url('/evals/')}#round-1): a one-line brief "
                   "(a vertical short drama, 60 episodes of 1-2 minutes, no genre or plot) given to 10 script-writing skills and a "
                   "no-skill control, three runs each with the same model (Claude Code, claude-opus-5-5), compared blind with the "
                   "control, judged as if AI will make the whole drama. Both reviewers found four skills beating the control in all "
@@ -1163,37 +1051,22 @@ class Site:
                   "jtydhr88/screenwriting-skills and adoria111/emma-screenwriting-skills. Skills changed which kind of story got "
                   "written, but the model's default names "
                   "(a character called Xiaoman in 15 of 33 drafts) appeared regardless of skill.",
-                  f"- [Round one full record]({abs_url('zh', '/evals/round-1/')}) (Chinese): every input, every step of every run, "
-                  "the anonymous drafts, the prompt and verdict of every blind comparison (judged by Opus, re-judged by GPT), "
-                  "reviewer health checks and the process log; numbers are recomputed from the raw data at build time.",
-                  f"- Raw outputs, logs, story cards and every blind comparison: {REPO_URL}/tree/main/evals/runs"]
+                  f"- Evaluation runner, judging scripts, and premises: {REPO_URL}/tree/main/evals"]
         lines += ["", "## Optional", f"- [Full data as JSON]({BASE}/data.json)", f"- [GitHub source]({REPO_URL})", ""]
         (DIST / "llms.txt").write_text("\n".join(lines), encoding="utf-8")
 
     def sitemap(self) -> None:
-        # sitemap.xml 是索引，按语言分文件：GSC 能分开看中英文收录；
-        # 头条站长平台写着"不超过 300 条"（说的是条数还是文件数没写清），所以每个文件再按 300 条切
-        rows: dict = {lang: [] for lang in LANGS}
-        for path, lastmod in self.pages:
-            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{LANGS[x]["hreflang"]}" href="{abs_url(x, path)}"/>'
-                           for x in LANGS)
-            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{abs_url("zh", path)}"/>'
-            for lang in LANGS:
-                rows[lang].append((lastmod, f"<url><loc>{abs_url(lang, path)}</loc><lastmod>{lastmod}</lastmod>{alts}</url>"))
-        for path, lastmod in self.zh_pages:
-            rows["zh"].append((lastmod, f"<url><loc>{abs_url('zh', path)}</loc><lastmod>{lastmod}</lastmod></url>"))
-        for path, lastmod in self.en_pages:
-            rows["en"].append((lastmod, f"<url><loc>{abs_url('en', path)}</loc><lastmod>{lastmod}</lastmod></url>"))
+        rows = [(lastmod, f"<url><loc>{abs_url(path)}</loc><lastmod>{lastmod}</lastmod></url>")
+                for path, lastmod in self.pages]
         index = []
-        for lang, items in rows.items():
-            for i in range(0, len(items), SITEMAP_MAX):
-                chunk = items[i:i + SITEMAP_MAX]
-                name = f"sitemap-{lang}-{i // SITEMAP_MAX + 1}.xml"
-                (DIST / name).write_text(
-                    '<?xml version="1.0" encoding="UTF-8"?>\n'
-                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-                    + "\n".join(r for _, r in chunk) + "\n</urlset>\n", encoding="utf-8")
-                index.append(f"<sitemap><loc>{BASE}/{name}</loc><lastmod>{max(m for m, _ in chunk)}</lastmod></sitemap>")
+        for i in range(0, len(rows), SITEMAP_MAX):
+            chunk = rows[i:i + SITEMAP_MAX]
+            name = f"sitemap-{i // SITEMAP_MAX + 1}.xml"
+            (DIST / name).write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + "\n".join(r for _, r in chunk) + "\n</urlset>\n", encoding="utf-8")
+            index.append(f"<sitemap><loc>{BASE}/{name}</loc><lastmod>{max(m for m, _ in chunk)}</lastmod></sitemap>")
         (DIST / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1207,28 +1080,27 @@ class Site:
             shutil.rmtree(DIST)
         shutil.copytree(WEB / "static", DIST / "static")
         shutil.copy(WEB / "_headers", DIST / "_headers")
-        shutil.copy(WEB / "_routes.json", DIST / "_routes.json")  # Functions（访问日志）只跑在页面上
+        shutil.copy(WEB / "_routes.json", DIST / "_routes.json")  # Functions middleware runs on HTML pages only
         d = self.d
-        for lang in LANGS:
-            self.home(lang)
-            self.stage_index(lang)
-            for k, st in d.taxonomy["stages"].items():
-                self.stage(lang, k, st)
-            self.model_index(lang)
-            for k, label in tr(d.taxonomy, "models", lang).items():
-                self.model(lang, k, label)
-            self.type_index(lang)
-            for k, g in d.groups.items():
-                self.type_page(lang, k, g)
-            self.packs(lang)
-            for s in d.skills:
-                self.repo(lang, s)
-            self.guides_index(lang)
-            for slug in GUIDES:
-                self.content(lang, f"guides/{slug}", [(L(lang, "指南", "Guides"), "/guides/")])
-            self.content(lang, "glossary", [])
-            self.content(lang, "evals", [])
-            self.content(lang, "about", [])
+        self.home()
+        self.stage_index()
+        for k, st in d.taxonomy["stages"].items():
+            self.stage(k, st)
+        self.model_index()
+        for k, label in d.taxonomy["models"].items():
+            self.model(k, label)
+        self.type_index()
+        for k, g in d.groups.items():
+            self.type_page(k, g)
+        self.packs()
+        for s in d.skills:
+            self.repo(s)
+        self.guides_index()
+        for slug in GUIDES:
+            self.content(f"guides/{slug}", [("Guides", "/guides/")])
+        self.content("glossary", [])
+        self.content("evals", [])
+        self.content("about", [])
         for s in d.samples:
             self.sample(s)
         build_evals.build(self, ROUNDS, REPO_URL, repo_path, display_name)
@@ -1238,68 +1110,17 @@ class Site:
         self.sitemap()
 
 
-def cut_fonts(chars: set[str]) -> None:
-    """把抖音美好体 Bold 切成只含中文大标题用字的 woff2，改名 sds-zh-display。源文件从固定的提交下载，核对 SHA-256。
-    zh-display.txt 第一行是切进去的字，第二行是这款字体本来就没有的字（用系统字体，不再提示）。"""
-    import tempfile
-    import urllib.request
-    from pathlib import Path
-    from fontTools import subset  # pip install fonttools brotli
-    from fontTools.ttLib import TTFont
-    with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "DouyinSansBold.ttf"
-        with urllib.request.urlopen(DOUYIN["url"], timeout=60) as r:
-            src.write_bytes(r.read())
-        if hashlib.sha256(src.read_bytes()).hexdigest() != DOUYIN["sha256"]:
-            raise SystemExit(f"{DOUYIN['url']}：SHA-256 对不上")
-        font = TTFont(src)
-        cmap = font.getBestCmap()
-        have = "".join(sorted(c for c in chars if ord(c) in cmap))
-        absent = "".join(sorted(c for c in chars if ord(c) not in cmap))
-        o = subset.Options()
-        o.flavor = "woff2"
-        o.layout_features = ["*"]
-        o.name_IDs = ["*"]
-        o.recalc_timestamp = False
-        o.drop_tables = subset.Options().drop_tables + ["GSUB"]  # 源文件的 GSUB 有一段 fontTools 读不了；标题用不到替换
-        sub = subset.Subsetter(o)
-        sub.populate(text=have)
-        sub.subset(font)
-        for rec in font["name"].names:  # OFL 保留了原名：改过的版本要换名字
-            if rec.nameID in (1, 3, 4, 6, 16, 17, 18, 21, 22):
-                rec.string = ("sds-zh-display" if rec.nameID in (1, 4, 6, 16, 18, 21)
-                              else "Bold" if rec.nameID in (17, 22) else "sds-zh-display-subset")
-        font.flavor = "woff2"
-        font.save(FONTS / "zh-display.woff2")
-    ZH_DISPLAY_CHARS.write_text(f"{have}\n{absent}\n", encoding="utf-8")
-    print(f"已切 web/static/fonts/zh-display.woff2：{len(have)} 个字，{(FONTS / 'zh-display.woff2').stat().st_size // 1024} KB"
-          + (f"；字体里没有：{absent}" if absent else "") + "。")
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--serve", action="store_true", help="生成后启动本地预览 http://localhost:8000")
-    ap.add_argument("--fonts", action="store_true", help="按这次生成的中文大标题重切标题字体，再生成一遍")
+    ap.add_argument("--serve", action="store_true", help="Start a local preview server at http://localhost:8000 after building")
     args = ap.parse_args()
     site = Site(Data())
     site.build()
-    if args.fonts:
-        cut_fonts(site.display_chars)
-        site = Site(Data())
-        site.build()
-    have = set(ZH_DISPLAY_CHARS.read_text(encoding="utf-8").replace("\n", "")) if ZH_DISPLAY_CHARS.exists() else set()
-    if missing := site.display_chars - have:
-        print(f"提示：中文大标题里有 {len(missing)} 个字不在标题字体里（{''.join(sorted(missing))}），这些字会用系统字体显示；"
-              "运行 python3 scripts/build_site.py --fonts 重切。")
     n = sum(1 for _ in DIST.rglob("index.html"))
-    print(f"已生成 {DIST.relative_to(ROOT)}：{n} 个页面（中英各 {len(site.pages)}，另有只出中文的实测记录 {len(site.zh_pages)} 页、"
-          f"只出英文的样稿 {len(site.en_pages)} 页）。")
-    if site.d.untranslated:
-        print(f"提示：英文版有 {len(site.d.untranslated)} 段第三方中文说明没有译文，暂不显示；"
-              "把「原文: 译文」补进 data/translations.json 即可。")
+    print(f"Built {DIST.relative_to(ROOT)}: {n} pages.")
     if args.serve:
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=DIST)
-        print("预览：http://localhost:8000")
+        print("Preview: http://localhost:8000")
         http.server.ThreadingHTTPServer(("127.0.0.1", 8000), handler).serve_forever()
 
 

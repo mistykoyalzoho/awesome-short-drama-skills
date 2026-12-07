@@ -3,7 +3,7 @@
   "repos": {
     "0xsline/short-drama": {
       "archived": false,
-      "description": "专业的短剧剧本创作skill,从选题立项到分集撰写、质量自检、合规审核、海外出海，覆盖短剧剧本生产全流程。",
+      "description": "A professional short-drama scriptwriting skill covering the whole script production process, from topic setup to episode writing, quality self-checks, compliance review and overseas releases.",
       "first_seen": "2026-10-18",
       "forks": 279,
       "full_name": "0xsline/short-drama",
@@ -16,7 +16,7 @@
     },
     "10291124jcjc-dotcom/ai-anime-series": {
       "archived": false,
-      "description": "AI 动画单元剧：固定原创角色，一句话出一集。角色设定图 + 宫格故事板 + 即梦 Seedance 一次生成。Claude Skill.",
+      "description": "AI episodic animated comedy: lock a cast of original characters and generate a full episode from one sentence. Character sheets + grid storyboards + Jimeng Seedance one-pass generation. Claude Skill.",
       "first_seen": "2026-11-16",
       "forks": 90,
       "full_name": "10291124jcjc-dotcom/ai-anime-series",
@@ -29,7 +29,7 @@
     },
     "304939905/minimaxH3-ai-video-agent": {
       "archived": false,
-      "description": "MiniMax H3 AI 视频全流程 Agent：从剧本、分镜、提示词到生成与审片的可追溯工作流；整合导演、H3、Grok 与漫剧五件套 Skill。",
+      "description": "MiniMax H3 end-to-end AI video agent: a traceable workflow from script, storyboard, and prompts to generation and review, integrating a five-skill suite for directing, H3, Grok, and manju.",
       "first_seen": "2026-11-16",
       "forks": 0,
       "full_name": "304939905/minimaxH3-ai-video-agent",
@@ -54,7 +54,7 @@
     },
     "A-cat-with-carrots/OnlyShot": {
       "archived": false,
-      "description": "OnlyShot · 神仙鱼 AI 短剧工业流水线 Claude Skill — 一句话 → 剧本/分镜/分镜图/视频/剪辑 五步 → 可发红果抖音的完整短剧。集成即梦/Seedance，17 失败模式沉淀。",
+      "description": "OnlyShot · Shenxianyu AI short-drama industrial pipeline Claude Skill: one sentence → script / storyboard / storyboard frames / video / editing in five steps → a complete short drama ready for Hongguo and Douyin. Integrates Seedance, with 17 documented failure modes.",
       "forks": 47,
       "full_name": "A-cat-with-carrots/OnlyShot",
       "license": "MIT",
@@ -66,7 +66,7 @@
     },
     "ADC1920/AI-Short-Drama-Studio": {
       "archived": false,
-      "description": "AI 短剧/短视频工作室技能（Agent Skill）：十段弹性路由，每段可单独进入，上游改动只标下游过期；短剧与 60 秒短视频双形态，产物驱动进度。33 个带自检的机检脚本覆盖剧本、分镜（含场景覆盖对账）、引用、接缝、成本与改稿影响面，28 篇工艺文档，即梦 Seedance 出片。为 agent 调用而设计：退出码 0-4 语义固定、门禁统一 --json 输出 findings。AI short-drama studio skill: ten-stage elastic routing, 33 self-tested scripts, 28 references, Seedance, agent-first CLI contract.",
+      "description": "AI short-drama and short-video studio skill (Agent Skill): ten-stage elastic routing where every stage can be entered independently and upstream edits only mark downstream outputs stale; supports both short dramas and 60-second short videos with artifact-driven progress. Includes 33 self-tested machine-check scripts covering scripts, storyboards (with scene-coverage reconciliation), references, seams, cost, and revision blast radius, 28 craft reference docs, and Jimeng Seedance output. Designed agent-first with fixed exit codes 0-4 and unified --json findings output.",
       "first_seen": "2026-11-16",
       "forks": 0,
       "full_name": "ADC1920/AI-Short-Drama-Studio",
@@ -79,7 +79,7 @@
     },
     "AharaOoO/acheng-director-skill": {
       "archived": false,
-      "description": "Acheng Director — 电影级导演综合引擎 · 影视工业级 AI 导演中枢 (MiniMax H3 / Seedance / 132运镜白模)",
+      "description": "Acheng Director: cinematic-grade integrated directing engine · industrial-grade AI directing hub for film and TV (MiniMax H3 / Seedance / 132 camera-move whitebox clips)",
       "first_seen": "2026-10-13",
       "forks": 9,
       "full_name": "AharaOoO/acheng-director-skill",
@@ -105,7 +105,7 @@
     },
     "ArcReel/ArcReel": {
       "archived": false,
-      "description": "AI Agent 驱动的开源可自部署视频工作台：将小说与剧本转为角色、场景、道具资产、分镜、视频和剪映草稿，支持跨镜头一致性、多供应商与费用追踪 | Self-hosted AI video workspace for stories, storyboards and short-form video production",
+      "description": "Open-source, self-hostable video workspace driven by AI agents for stories, storyboards and short-form video: turns novels and scripts into character, scene and prop assets, storyboards, videos and Jianying drafts, with cross-shot consistency, multiple providers and cost tracking.",
       "forks": 1368,
       "full_name": "ArcReel/ArcReel",
       "license": "AGPL-3.0",
@@ -130,7 +130,7 @@
     },
     "ChinaYouShen/ai-short-drama": {
       "archived": false,
-      "description": "AI 生成短剧技能包：选题/大纲/人物/剧本/分镜/图片提示词 + MiniMax H3 文戏武戏提示词，适配 Codex / Cursor / DeepSeek Harness / 豆包 / 文心一言",
+      "description": "AI short-drama production skill pack: topic selection, outline, characters, script, storyboard, and image prompts plus MiniMax H3 dialogue and action-scene prompts, compatible with Codex, Cursor, DeepSeek Harness, Doubao, and ERNIE Bot.",
       "first_seen": "2026-11-16",
       "forks": 4,
       "full_name": "ChinaYouShen/ai-short-drama",
@@ -156,7 +156,7 @@
     },
     "Dogwind221/DWcinematic-whitebox": {
       "archived": false,
-      "description": "DSH skill (DWcinematic-whitebox): script-to-Blender whitebox previz — derives shots, blocking and camera moves, then guides Blender renders in a cinematic style. 剧本转白模预演 · 分镜推导 + 运镜设计",
+      "description": "DSH skill (DWcinematic-whitebox): script-to-Blender whitebox previz -- derives shots, blocking, and camera moves, then guides Blender renders in a cinematic style.",
       "first_seen": "2026-11-16",
       "forks": 0,
       "full_name": "Dogwind221/DWcinematic-whitebox",
@@ -169,7 +169,7 @@
     },
     "EVZheng-Lab/ad-asset-bible": {
       "archived": false,
-      "description": "剧本 → 资产盘点：场景 / 角色·服装 / 关键道具三张表，Lira 的上游输入（Claude Code skill）",
+      "description": "Script-to-asset inventory: three tables covering locations, characters & costumes, and key props; upstream input for Lira (Claude Code skill).",
       "first_seen": "2026-11-16",
       "forks": 1,
       "full_name": "EVZheng-Lab/ad-asset-bible",
@@ -182,7 +182,7 @@
     },
     "Forget-C/Jellyfish": {
       "archived": false,
-      "description": "开源 AI短剧生成与短剧制作工作台，支持剧本拆解、短剧分镜、角色一致性管理和视频生成。Open-source AI short drama studio for storyboarding and video generation.",
+      "description": "Open-source AI short-drama creation and production workbench supporting script breakdown, storyboarding, character consistency management, and video generation.",
       "forks": 1281,
       "full_name": "Forget-C/Jellyfish",
       "license": "Apache-2.0",
@@ -194,7 +194,7 @@
     },
     "HBAI-Ltd/Toonflow-app": {
       "archived": false,
-      "description": "短剧、漫剧制作工具 Toonflow：开源 AI 视频创作平台，集成剧本创作、智能分镜、角色与场景资产管理、图像生成和视频生成。融合无限画布、AI Agent 与可视化工作流，支持本地部署、自选模型、跨平台客户端、MCP 与插件扩展。Open-source AI short drama and motion comic creation tool with an infinite canvas, AI agents, storyboarding, image and video generation. Self-hosted and extensible, with a canvas-based approach similar to LibTV and TapNow.",
+      "description": "Toonflow, a short drama and manju production tool: an open-source AI video creation platform that brings together scriptwriting, smart storyboarding, character and scene asset management, image generation and video generation. It combines an infinite canvas, AI agents and visual workflows, and supports local deployment, your choice of models, cross-platform clients, MCP and plugin extensions. Self-hosted and extensible, with a canvas-based approach similar to LibTV and TapNow.",
       "forks": 4245,
       "full_name": "HBAI-Ltd/Toonflow-app",
       "license": "MIT",
@@ -206,7 +206,7 @@
     },
     "HITsz-TMG/VideoClaw": {
       "archived": false,
-      "description": "🚀 AI 全自动化视频生成员工 | Your First AIGC Coworker. Chat an Idea. Get a Film. 🦞",
+      "description": "🚀 A fully automated AI video-generation employee | Your First AIGC Coworker. Chat an Idea. Get a Film. 🦞",
       "forks": 284,
       "full_name": "HITsz-TMG/VideoClaw",
       "license": "MIT",
@@ -255,7 +255,7 @@
     },
     "JuneYaooo/rea-toon": {
       "archived": false,
-      "description": "AI 拆解学习短剧：为什么火、剧本怎么写、每一镜怎么拍 | Break down any short drama with AI: why it works, the script, every shot",
+      "description": "Break down any short drama with AI: why it works, how the script is written, and how every shot is filmed.",
       "first_seen": "2026-11-16",
       "forks": 59,
       "full_name": "JuneYaooo/rea-toon",
@@ -268,7 +268,7 @@
     },
     "KKKKhazix/human-writing": {
       "archived": false,
-      "description": "让 AI 写的中文读起来像一个具体的人在说话。通用创作与改稿 Skill，开箱即用。",
+      "description": "Makes AI-written Chinese read like a specific person talking. A general-purpose writing and revision skill that works out of the box.",
       "forks": 371,
       "full_name": "KKKKhazix/human-writing",
       "license": "MIT",
@@ -280,7 +280,7 @@
     },
     "LearnPrompt/awesome-seedance": {
       "archived": false,
-      "description": "🎬 Evidence-led Seedance 2.5 / 2.0 prompt library: 1000+ cases traced to original posts, 490+ cross-model retest runs, 27 copy-ready templates, 80+ installable AI-video Skills. Synced daily from goodcase.ai. EN / 中文 / 日本語.",
+      "description": "🎬 Evidence-led Seedance 2.5 / 2.0 prompt library: 1000+ cases traced to original posts, 490+ cross-model retest runs, 27 copy-ready templates, and 80+ installable AI-video Skills. Synced daily from goodcase.ai. EN / ZH / JA.",
       "forks": 405,
       "full_name": "LearnPrompt/awesome-seedance",
       "license": "MIT",
@@ -292,7 +292,7 @@
     },
     "LingGuoAI/LingGuo-Drama": {
       "archived": false,
-      "description": "🎬 灵果短剧AI - 基于AI的一站式短剧/漫剧生成平台 《一句话生成完整短剧/漫剧，从剧本到成片短剧/漫剧全自动化》Lingguo-Drama AI-An AI-powered one-stop generation platform for mini-dramas and motion comics",
+      "description": "🎬 Lingguo Drama AI - an AI-based one-stop short drama / manju generation platform: \"Generate a complete short drama or manju from one sentence, fully automated from script to final video\"",
       "first_seen": "2026-10-18",
       "forks": 281,
       "full_name": "LingGuoAI/LingGuo-Drama",
@@ -305,7 +305,7 @@
     },
     "LuoJiangYong/muse-video-skill": {
       "archived": false,
-      "description": "视频创作虚拟剧组引擎 — 创意 → 剧本/分镜/美术/提示词 → 模型调用指令；38 案例技法库 × 六角色协作（导演/编剧/摄影/美术/特效/声音）× 全流程质量门，产出直连下游视频模型，适配任何 AI Agent｜Virtual film-crew engine for video creation — idea → script, storyboard, art direction, prompts → model-ready calls. 38-case library × 6-role crew (director/writer/DP/art dir./VFX/sound) × review gates; downstream-ready output for any agent.",
+      "description": "Virtual film-crew engine for video creation: idea → script/storyboard/art/prompts → model call instructions; a 38-case technique library × six-role collaboration (director/writer/cinematographer/art/VFX/sound) × quality gates across the whole pipeline, with output that feeds downstream video models directly and works with any AI agent.",
       "forks": 49,
       "full_name": "LuoJiangYong/muse-video-skill",
       "license": "MIT",
@@ -317,7 +317,7 @@
     },
     "MIKA6941/Comfy-H3-Director": {
       "archived": false,
-      "description": "专为 MiniMax H3 本地（ComfyUI）打造的 AI 漫剧与影视总导演。支持资产决策、网文改分镜、文武双轨时长与动作连续性，一次性输出全集提示词包。/ Master AI comic drama & multi-shot continuity director skill for MiniMax H3 local workflows.",
+      "description": "An AI manju and film master director built for running MiniMax H3 locally (ComfyUI): asset decisions, web novel to storyboard, separate duration tracks for dialogue and fight scenes, action continuity, and a whole episode's prompt pack output in one pass. / Master AI comic drama & multi-shot continuity director skill for MiniMax H3 local workflows.",
       "first_seen": "2026-10-13",
       "forks": 1,
       "full_name": "MIKA6941/Comfy-H3-Director",
@@ -330,7 +330,7 @@
     },
     "Mcz070321/katil-skill": {
       "archived": false,
-      "description": "KATIL — 通用 AI 影视创作与导演系统 · FX Director 2.0 / A general AI film direction system: 15 effect classes, evidence-graded directing decisions, 240 ability cards, 60 style recipes, bilingual shots.",
+      "description": "KATIL -- General AI Film Creation & Direction System (FX Director 2.0): 15 effect classes, evidence-graded directing decisions, 240 ability cards, 60 style recipes, and bilingual shots.",
       "first_seen": "2026-11-16",
       "forks": 0,
       "full_name": "Mcz070321/katil-skill",
@@ -381,7 +381,7 @@
     },
     "Shanyin-ai/shanyin-director-master": {
       "archived": false,
-      "description": "专业影视导演 Agent，基于剧本完成导演定调→节奏规划→剧本微调→分镜拆解，最终输出标准九列分镜表（xlsx）； 深度融合世界顶级导演视听理论，内置数十种影片类型导演风格模板库，支持类型交叉组合； 覆盖概念超短片/短片/长片全格式，将文字剧本转化为可落地的专业拍摄方案。",
+      "description": "A professional film director agent that takes a script through director's tone-setting → pacing plan → script tweaks → storyboard breakdown and finally outputs a standard nine-column storyboard sheet (xlsx); it deeply integrates the audiovisual theories of the world's top directors, has a built-in library of dozens of genre director-style templates, and supports cross-genre combinations; it covers every format from concept ultra-shorts to shorts and features, turning a written script into a practical professional shooting plan.",
       "first_seen": "2026-10-13",
       "forks": 85,
       "full_name": "Shanyin-ai/shanyin-director-master",
@@ -394,7 +394,7 @@
     },
     "Shanyin-ai/shanyin-screenwriting-master": {
       "archived": false,
-      "description": "山音超级编剧大师——由 @山音 设计的全格式影视编剧技能。 覆盖从1-3分钟概念超短片到90分钟电影长片、多集剧集的全格式剧本创作。 支持四种格式：概念超短片（how-to-tell/what-if）、5-10分钟叙事短片、90分钟长片（商业/文艺）、多集剧集。 覆盖从人物设计、结构大纲、场景拆解、到完整剧本写作的全流程。 ",
+      "description": "Shanyin Super Screenwriting Master: an all-format film and TV screenwriting skill designed by @Shanyin. Covers full-format script writing from 1-3 minute concept micro-shorts to 90-minute feature films and multi-episode series. Supports four formats: concept micro-shorts (how-to-tell/what-if), 5-10 minute narrative shorts, 90-minute features (commercial/arthouse) and multi-episode series. Covers the full process from character design, structural outline and scene breakdown to complete screenplay writing.",
       "first_seen": "2026-10-13",
       "forks": 207,
       "full_name": "Shanyin-ai/shanyin-screenwriting-master",
@@ -420,7 +420,7 @@
     },
     "SoloEnt-AI/5min-drama-contest": {
       "archived": false,
-      "description": "五分钟短剧大赛 Codex skill",
+      "description": "Codex skill for the Five-Minute Short Drama Contest",
       "first_seen": "2026-10-13",
       "forks": 4,
       "full_name": "SoloEnt-AI/5min-drama-contest",
@@ -433,7 +433,7 @@
     },
     "Stonewuu/ai-fusion-video": {
       "archived": false,
-      "description": "【融光】 - 基于 Agent 的全流程AI短剧/漫剧/视频创作平台 - Java & agentscope2.0 | Agent-based end-to-end AI creation platform for short dramas, motion comics, and videos – built on Java & & agentscope 2.0.",
+      "description": "Rongguang: an agent-based end-to-end AI creation platform for short drama, manju and video, built on Java & AgentScope 2.0.",
       "forks": 389,
       "full_name": "Stonewuu/ai-fusion-video",
       "license": "MIT",
@@ -445,7 +445,7 @@
     },
     "SwotAtmk/infinite-creation": {
       "archived": false,
-      "description": "infinite-creation 是一个通过提交小说/剧本，本地ComfyUI-MiniMaxH3+Agent+Skill技能全自动无限生产视频，不限时长。",
+      "description": "infinite-creation takes a submitted novel or screenplay and uses local ComfyUI-MiniMax H3 + Agent + Skill to produce video fully automatically and endlessly, with no length limit.",
       "forks": 103,
       "full_name": "SwotAtmk/infinite-creation",
       "license": null,
@@ -469,7 +469,7 @@
     },
     "Tencent/workrally": {
       "archived": false,
-      "description": "面向 AI Agent 的 AIGC 漫剧视频创作全流程工具集。",
+      "description": "An end-to-end toolkit for AI agents to create AIGC manju videos.",
       "forks": 28,
       "full_name": "Tencent/workrally",
       "license": null,
@@ -481,7 +481,7 @@
     },
     "UncleWang2088/short-drama-director": {
       "archived": false,
-      "description": "短剧导演 AI 专家包：剧本创作、平台标准审稿、镜头级分镜与表演指导，输出 Seedance 提示词，一条龙交付。",
+      "description": "Short drama director AI expert pack: scriptwriting, platform-standard script review, shot-level storyboards and performance direction, outputting Seedance prompts, delivered end to end.",
       "forks": 9,
       "full_name": "UncleWang2088/short-drama-director",
       "license": null,
@@ -493,7 +493,7 @@
     },
     "VanGong1999/openwriting-skills": {
       "archived": false,
-      "description": "蒸馏全网写作网课150+ 可安装写作 Skill：商业化写作/短剧 / 漫剧 / 网文 / 公文，适配 Claude Code、Codex、OpenCode，给 AI Agent 用的写作技能包合集——从短剧剧本到飞书周报，开箱即用别再手写 Prompt。开源写作 Skill 库：短剧、网文、公文、去 AI 味，一键挂到 Claude Code150+ installable writing skills for Claude Code / Codex — short drama, web novels, business docs & Feishu automation",
+      "description": "150+ installable writing skills distilled from online writing courses for Claude Code, Codex, and OpenCode: commercial writing, short dramas, manju, web novels, business docs, anti-AI-tone polishing, and Feishu weekly reports -- ready to use out of the box without hand-crafting prompts.",
       "first_seen": "2026-11-23",
       "forks": 3,
       "full_name": "VanGong1999/openwriting-skills",
@@ -506,7 +506,7 @@
     },
     "VanGong1999/screen-creative-skills": {
       "archived": false,
-      "description": "Skills for Film and Television Creation Agents|31 个影视创作评估策划Agent Skills｜AI影视自动化工作流｜竖屏短剧长剧IP改编｜情节题材提炼｜剧本小说IP创作策划评估｜人物小传｜拉片人物剧集故事五元素分析｜大纲生成｜",
+      "description": "Skills for Film and Television Creation Agents | 31 agent skills for film/TV creation, evaluation and development | AI film/TV automation workflows | IP adaptation for vertical short drama and long series | plot and genre extraction | development and evaluation of scripts, novels and IP | character bios | breakdown and five-element analysis of characters, series and stories | outline generation |",
       "forks": 85,
       "full_name": "VanGong1999/screen-creative-skills",
       "license": "MIT",
@@ -518,7 +518,7 @@
     },
     "Vi7QY/screenwriter-skill": {
       "archived": false,
-      "description": "🎬 AI-powered screenplay review skill with 37 battle-tested rules | 短剧/漫剧编剧审稿 Skill",
+      "description": "🎬 AI-powered screenplay review skill with 37 battle-tested rules | Short drama / manju script review skill",
       "forks": 14,
       "full_name": "Vi7QY/screenwriter-skill",
       "license": "MIT",
@@ -530,7 +530,7 @@
     },
     "Weeexiao/skills": {
       "archived": false,
-      "description": "AI 短剧制作 Agent Skills 合集：剧本、分镜、提示词、资产、成片，按分类存放",
+      "description": "Categorized collection of AI short-drama production Agent Skills covering scripts, storyboards, prompts, assets, and final cuts.",
       "first_seen": "2026-11-16",
       "forks": 1,
       "full_name": "Weeexiao/skills",
@@ -543,7 +543,7 @@
     },
     "Work-Fisher/fisher-storylens": {
       "archived": false,
-      "description": "面向 Z-Image、Qwen-Image 2.1 与 MiniMax H3 的短剧制作 Skill：角色与场景提示词、图片确认、15秒分镜及按需 A/B 机位。",
+      "description": "Short-drama production skill for Z-Image, Qwen-Image 2.1, and MiniMax H3: character and scene prompts, image approval, 15-second storyboards, and on-demand A/B camera setups.",
       "first_seen": "2026-11-16",
       "forks": 7,
       "full_name": "Work-Fisher/fisher-storylens",
@@ -556,7 +556,7 @@
     },
     "YvonneMovingon/short-drama-skills": {
       "archived": false,
-      "description": "经LuxReal平台工业化生产验证的 AI 短剧 Skill 合集 | AI Short Drama Skills, battle-tested in production by LuxReal",
+      "description": "A collection of AI short drama skills validated through industrial-scale production on the LuxReal platform | AI Short Drama Skills, battle-tested in production by LuxReal",
       "forks": 7,
       "full_name": "YvonneMovingon/short-drama-skills",
       "license": "MIT",
@@ -568,7 +568,7 @@
     },
     "Zeno-Zhu/VIDU-CLI-SKILL": {
       "archived": false,
-      "description": "用一句话做视频 · Vidu Q4 CLI skill（漫剧 / 商业视频）",
+      "description": "Make a video from one sentence: Vidu Q4 CLI skill for manju and commercial videos.",
       "first_seen": "2026-11-16",
       "forks": 2,
       "full_name": "Zeno-Zhu/VIDU-CLI-SKILL",
@@ -581,7 +581,7 @@
     },
     "ZzzAloong/fight-scene-director": {
       "archived": false,
-      "description": "多画风 AI 视频打戏设计与轨迹图调度 Skill，输出适用于 Seedance 2.0、Seedance 2.5、MiniMax H3 等模型的结构化中文提示词。",
+      "description": "A skill for multi-style AI video fight-scene design and trajectory-map blocking, outputting structured Chinese prompts for models such as Seedance 2.0, Seedance 2.5 and MiniMax H3.",
       "first_seen": "2026-10-13",
       "forks": 7,
       "full_name": "ZzzAloong/fight-scene-director",
@@ -594,7 +594,7 @@
     },
     "adoria111/emma-screenwriting-skills": {
       "archived": false,
-      "description": "艾玛短剧 Beta 八技能：结构拆解、故事改编、选题迭代、期待设计、逐集钩子、集纲扩写、中文对白诊断、剧本删减。可安装，也可复制方法用于普通AI聊天。",
+      "description": "Emma Short Drama Beta, eight skills: structure teardown, story adaptation, topic iteration, expectation design, per-episode hooks, episode outline expansion, Chinese dialogue diagnosis and script trimming. Installable, or copy the methods into an ordinary AI chat.",
       "forks": 0,
       "full_name": "adoria111/emma-screenwriting-skills",
       "license": "MIT",
@@ -606,7 +606,7 @@
     },
     "aixlb/bcc": {
       "archived": false,
-      "description": "包拆拆 / BCC：视频转剧本、分镜和风格指南。桌面版、CLI、Agent skill，共用 bcc-core。",
+      "description": "BaoChaichai / BCC: convert videos into scripts, storyboards, and style guides. Desktop app, CLI, and Agent skill sharing bcc-core.",
       "first_seen": "2026-11-16",
       "forks": 1,
       "full_name": "aixlb/bcc",
@@ -619,7 +619,7 @@
     },
     "alchaincyf/seedance-skill": {
       "archived": false,
-      "description": "Seedance.skill — 白模驱动的 AI 视频工作台。白模参考视频与提示词出自同一份 scene.json，渲染前做几何体检，还能从一张照片反解出白模。Control AI video with clay renders — and a prompt that can't drift from them.",
+      "description": "Seedance.skill: a clay-render-driven AI video workbench. The clay reference video and the prompt come from the same scene.json, geometry is checked before rendering, and it can reconstruct a clay model from a single photo. Control AI video with clay renders, and a prompt that can't drift from them.",
       "first_seen": "2026-10-13",
       "forks": 8,
       "full_name": "alchaincyf/seedance-skill",
@@ -632,7 +632,7 @@
     },
     "alibaba/lumenx": {
       "archived": false,
-      "description": "LumenX Studio，AI 短漫剧一站式生产平台。它能够将小说文本转化为动态视频，打通了从剧本分析、角色定制、分镜绘制到视频合成的完整创作链路。",
+      "description": "LumenX Studio, an all-in-one AI short manju production platform. It turns novel text into motion video, connecting the full creative chain from script analysis and character customization to storyboard drawing and video compositing.",
       "forks": 350,
       "full_name": "alibaba/lumenx",
       "license": "MIT",
@@ -682,7 +682,7 @@
     },
     "catyiqian/qianqianwriting": {
       "archived": false,
-      "description": "AI短剧/漫剧编剧Skill - 融合救猫咪方法论与31部爆款短剧分析",
+      "description": "AI short drama/manju screenwriting skill: combines the Save the Cat methodology with an analysis of 31 hit short dramas",
       "forks": 7,
       "full_name": "catyiqian/qianqianwriting",
       "license": null,
@@ -694,7 +694,7 @@
     },
     "cclank/lanshu-awesome-ai-video-kit": {
       "archived": false,
-      "description": "做企业 AI 视频项目逼出来的工具包 · 411 prompt · 15 模型 · 7 Claude Skill · 14 篇方法论",
+      "description": "A toolkit forced into being by enterprise AI video projects · 411 prompts · 15 models · 7 Claude Skills · 14 methodology articles",
       "forks": 107,
       "full_name": "cclank/lanshu-awesome-ai-video-kit",
       "license": "MIT",
@@ -706,7 +706,7 @@
     },
     "chatfire-AI/huobao-drama": {
       "archived": false,
-      "description": "🎬 火宝短剧 - 基于AI的一站式短剧生成平台 《一句话生成完整短剧，从剧本到成片全自动化》  Huobao Drama - An AI-Powered End-to-End Short Drama Generator \"One Sentence to Complete Drama: Fully Automated from Script to Final Video\"",
+      "description": "🎬 Huobao Drama - an AI-based one-stop short drama generation platform: \"Generate a complete short drama from one sentence, fully automated from script to final video\"",
       "forks": 3376,
       "full_name": "chatfire-AI/huobao-drama",
       "license": null,
@@ -718,7 +718,7 @@
     },
     "ciel-oliver/analyze-hit-novel": {
       "archived": false,
-      "description": "爆款小说拆文skill把一本爆款小说/漫剧拆成可验证的叙事系统，为后续写作提供灵感。 大部分ai漫剧均有原始爆款小说，该skill可以分析漫剧爆款机制。 `analyze-hit-novel` 小说及漫剧，阅读全文后分析人物、关系、冲突、叙事顺序与节奏，并提炼作品真正有效的爆款机制，方便理解小说为什么爆，如何模仿爆款小说进行写作，如何将爆款元素迁移到自己的小说上。写小说、漫剧之前应该先知道作品为什么火，有什么可以学习迁移的情节、灵感等。支持codex安装。",
+      "description": "A hit-novel teardown skill that breaks a hit novel or manju into a verifiable narrative system to inspire later writing. Most AI manju are based on an original hit novel, so this skill can analyze what makes a manju a hit. `analyze-hit-novel` reads the full text of a novel or manju, analyzes characters, relationships, conflict, narrative order and pacing, and distills the hit mechanisms that actually work, making it easier to understand why a novel took off, how to write by emulating hit novels, and how to carry hit elements over into your own novel. Before writing a novel or manju you should first know why a work is popular and which plots and ideas can be learned and transferred. Supports installation in Codex.",
       "forks": 2,
       "full_name": "ciel-oliver/analyze-hit-novel",
       "license": null,
@@ -755,7 +755,7 @@
     },
     "djyy1031/ai-comic-drama-director-skills": {
       "archived": false,
-      "description": "AI 漫剧全流程导演 Skills：资产规划、Seedance 2.0/2.5 分镜、连续性审核与声音设计",
+      "description": "Full-pipeline director skills for AI manju: asset planning, Seedance 2.0/2.5 storyboards, continuity review and sound design",
       "first_seen": "2026-10-13",
       "forks": 1,
       "full_name": "djyy1031/ai-comic-drama-director-skills",
@@ -768,7 +768,7 @@
     },
     "doublesq97-ui/su-ai-short-drama": {
       "archived": false,
-      "description": "中文 AI 短剧编剧、导演、选角与分镜协作 Codex Skills（女频 / 男频双版本）",
+      "description": "Chinese AI short-drama screenwriting, directing, casting, and storyboarding collaboration Codex Skills (dual female-audience and male-audience editions).",
       "first_seen": "2026-11-16",
       "forks": 5,
       "full_name": "doublesq97-ui/su-ai-short-drama",
@@ -781,7 +781,7 @@
     },
     "dramaclaw/dramaclaw": {
       "archived": false,
-      "description": "A general-purpose AIGC video engine: script to finished film in one pipeline — dramas, ads, product videos, otome games, and more. | 通用 AIGC 视频引擎 —— 从剧本到成片一条流水线，漫剧、广告、电商、乙游皆可",
+      "description": "A general-purpose AIGC video engine: one pipeline from script to finished film, for manju, ads, e-commerce, otome games and more.",
       "forks": 1005,
       "full_name": "dramaclaw/dramaclaw",
       "license": null,
@@ -805,7 +805,7 @@
     },
     "egguy886/write-screenplay-skill": {
       "archived": false,
-      "description": "写剧本 skill：将小说或相关设定转译为专业商业剧本（国内短剧/出海微短剧双模式）。适配各大 Agent 平台与 AI 视频模型动作解耦。",
+      "description": "Write-screenplay skill: translates a novel or related setting into a professional commercial script (dual mode: domestic short drama / overseas micro-drama). Works across major agent platforms, with action decoupling for AI video models.",
       "forks": 1,
       "full_name": "egguy886/write-screenplay-skill",
       "license": "MIT",
@@ -817,7 +817,7 @@
     },
     "eternityspring/shuohao-skills": {
       "archived": false,
-      "description": "AI 短剧制作的 skill 集合：拆角色、排大纲、出场景与道具设定、写剧本、切分镜 | Agent skills for AI short-drama production — character bibles, adaptation outlines, art bibles, screenplays, storyboards. Runs in Claude Code & codex.",
+      "description": "Agent skills for AI short-drama production: character breakdowns, adaptation outlines, scene and prop art bibles, screenplays and storyboards. Runs in Claude Code & Codex.",
       "forks": 1044,
       "full_name": "eternityspring/shuohao-skills",
       "license": "Apache-2.0",
@@ -829,7 +829,7 @@
     },
     "geslie1/kunka-screenwriting-master": {
       "archived": false,
-      "description": "昆卡编剧大师 | Kunka Screenwriting Master — 13 Chinese-first screenwriting skills for Codex & Claude Code. 构思、改稿、连续性检查与剧集开发。",
+      "description": "Kunka Screenwriting Master — 13 Chinese-first screenwriting skills for Codex & Claude Code. Ideation, revision, continuity checks and series development.",
       "forks": 0,
       "full_name": "geslie1/kunka-screenwriting-master",
       "license": "MIT",
@@ -867,7 +867,7 @@
     },
     "irenerachel/fight-prompt-director": {
       "archived": false,
-      "description": "AI动作导演Skill | Fight-scene prompt choreography for Seedance, MiniMax-H3 and AI video models",
+      "description": "AI action director Skill | Fight-scene prompt choreography for Seedance, MiniMax-H3 and AI video models",
       "first_seen": "2026-10-13",
       "forks": 10,
       "full_name": "irenerachel/fight-prompt-director",
@@ -880,7 +880,7 @@
     },
     "jlam00-dev/hardcore-director": {
       "archived": false,
-      "description": "影视与 AI 视频创作总控 Codex Skill：编剧、分镜、提示词、导演美学、声音、剪辑与发布",
+      "description": "Master-control Codex skill for film and AI video creation: screenwriting, storyboards, prompts, directing aesthetics, sound, editing and publishing",
       "first_seen": "2026-10-13",
       "forks": 2,
       "full_name": "jlam00-dev/hardcore-director",
@@ -930,7 +930,7 @@
     },
     "jxshow/jingju-skills": {
       "archived": false,
-      "description": "漫剧skills",
+      "description": "Manju skills",
       "forks": 18,
       "full_name": "jxshow/jingju-skills",
       "license": null,
@@ -994,7 +994,7 @@
     },
     "lbh1761745734-ui/mr-li-seedance-25": {
       "archived": false,
-      "description": "李先生AI影视全流程Skill：把传统剧组的规矩交给 AI（CC BY-NC 4.0）",
+      "description": "Mr. Li's full-pipeline AI filmmaking skill: bringing traditional film-crew discipline to AI (CC BY-NC 4.0).",
       "first_seen": "2026-11-16",
       "forks": 2,
       "full_name": "lbh1761745734-ui/mr-li-seedance-25",
@@ -1019,7 +1019,7 @@
     },
     "liangdabiao/Seedance2-Storyboard-Generator": {
       "archived": false,
-      "description": "一句话：试错成本越来越高，提示词的重要性从来没有像今天这样大。Seedance 2.0 Storyboard Generator 开源剧情剧本Skill工具，帮佬友一键写好剧本 - 将小说/故事转化为多集视频。 为什么做这个？ 因为 seedance2 已经改变了一切，需要新的剧本剧情制作工具，更好的利用新AI的能力和更方便的制作短剧",
+      "description": "In a word: trial and error keeps getting more expensive, and prompts have never mattered as much as they do today. Seedance 2.0 Storyboard Generator is an open-source plot and script skill that helps fellow forum members write a script in one click - turning novels/stories into multi-episode videos. Why build this? Because seedance2 has changed everything, and we need new script and plot tools to make better use of the new AI's abilities and to make short dramas more easily",
       "forks": 404,
       "full_name": "liangdabiao/Seedance2-Storyboard-Generator",
       "license": null,
@@ -1031,7 +1031,7 @@
     },
     "liangdabiao/make-prompt-seedance2": {
       "archived": false,
-      "description": "一句话：试错成本越来越高，提示词的重要性从来没有像今天这样大。seedance2结构化提示语和通用SKILL，整合了 Seedance 2.0（字节跳动 AI 视频生成模型）的结构化提示词使用方法，帮助用户快速上手并创作出高质量的视频内容。包含 16+ 个模板和 8+ 个示例 | 带货广告| TVC广告| 真人实拍视频效果",
+      "description": "In a word: trial and error keeps getting more expensive, and prompts have never mattered as much as they do today. Structured prompts and a general-purpose SKILL for seedance2, compiling how to use structured prompts with Seedance 2.0 (ByteDance's AI video generation model) to help users get started quickly and create high-quality video content. Includes 16+ templates and 8+ examples | product-selling ads | TVC ads | live-action realistic video look",
       "forks": 103,
       "full_name": "liangdabiao/make-prompt-seedance2",
       "license": null,
@@ -1043,7 +1043,7 @@
     },
     "liangdabiao/seedance-storyboard-generator-realman": {
       "archived": false,
-      "description": "真人实拍质感AI短剧分镜生成器 - Seedance Realman Storyboard Skill 一个帮你把故事/剧本变成真人实拍质感 AI 视频的技能包。  简单说：你给它一个故事，它帮你走完从剧本到成片的全过程，而且生成的画面尽量像真人拍的电影，而不是卡通、动画或塑料感的游戏画面。",
+      "description": "Photorealistic live-action AI short-drama storyboard generator (Seedance Realman Storyboard Skill): turns your story or script into live-action-quality AI video from script to final cut, aiming for real cinematic live-action footage rather than cartoons, anime, or plastic game visuals.",
       "first_seen": "2026-11-16",
       "forks": 55,
       "full_name": "liangdabiao/seedance-storyboard-generator-realman",
@@ -1056,7 +1056,7 @@
     },
     "liangdabiao/smy-seedance-storyboard": {
       "archived": false,
-      "description": "你给一个故事，它还你一套能直接拿去出图、出视频的上美影短剧制作文档。**  \"上美影\"= 上海美术电影制片厂，就是《大闹天宫》《天书奇谭》《九色鹿》那种复古手绘动画的味道——概括的造型、手工感的线条、大片平涂的矿物颜料色。",
+      "description": "Give it a story, and it gives you back a set of Shangmeiying short-drama production docs you can take straight to image and video generation. \"Shangmeiying\" = Shanghai Animation Film Studio, the retro hand-drawn animation flavor of Havoc in Heaven, The Legend of Sealed Book and The Nine-Colored Deer — simplified shapes, handmade-feeling lines, broad flat fields of mineral-pigment color.",
       "forks": 51,
       "full_name": "liangdabiao/smy-seedance-storyboard",
       "license": null,
@@ -1068,7 +1068,7 @@
     },
     "liangie7420/Master-director": {
       "archived": false,
-      "description": "AI 漫剧/短剧导演技能：把原文或主题转化为可投喂视频模型（Seedance/可灵/海螺）逐镜头产出的完整生产管线。四大一致性机制：尾帧承接、视频延长串联、资产卡锁定、关键帧插入。以持久化 ReAct loop 驱动 agent，将你的故事转为剧本、资产卡、分镜、模型输入与评审记录。",
+      "description": "AI manju and short-drama directing skill: a full production pipeline converting source text or themes into shot-by-shot prompts for Seedance, Kling, and Hailuo. Features four consistency mechanisms (tail-frame chaining, video extension linking, asset card locking, and keyframe insertion) driven by a persistent ReAct loop producing scripts, asset cards, storyboards, model inputs, and review logs.",
       "first_seen": "2026-11-16",
       "forks": 1,
       "full_name": "liangie7420/Master-director",
@@ -1081,7 +1081,7 @@
     },
     "liuxiao20051106-prog/ai-manga-drama": {
       "archived": false,
-      "description": "AI漫剧工坊 - Claude Code Skill：从零创造AI动态漫画短剧的全流程制作助手，覆盖3条工具路线、30+AI工具、8阶段完整工作流",
+      "description": "AI Manju Workshop, a Claude Code skill: a full-pipeline production assistant for creating AI motion-comic short dramas from scratch, covering 3 tool routes, 30+ AI tools and a complete 8-stage workflow",
       "first_seen": "2026-10-13",
       "forks": 2,
       "full_name": "liuxiao20051106-prog/ai-manga-drama",
@@ -1094,7 +1094,7 @@
     },
     "lixiaoxiao9888-create/forest-laoli-h3": {
       "archived": false,
-      "description": "漫剧老李 · MiniMax H3（海螺 3.0）短剧全流程 Skill v2.1.1 · forest-laoli-h3 — 剧本→资产→H3分镜→三字段/六段式投喂稿→机检→交付包。通用型不绑定渲染端 · 六项锁 + 铁律 + H1~H36机检 + 29用例零放水 · 9:16推荐/16:9可用 | Platform-agnostic MiniMax H3 short-drama prompt pipeline with machine QC. 测试版，二次修改整合开源内容。",
+      "description": "Manju Laoli -- MiniMax H3 (Hailuo 3.0) full-pipeline short-drama skill v2.1.1 (forest-laoli-h3): script -> assets -> H3 storyboard -> 3-field/6-section model prompt -> machine QC -> delivery package. Platform-agnostic (not bound to a specific renderer), featuring 6 locks, hard rules, H1-H36 machine checks, and 29 strict test cases (9:16 recommended, 16:9 supported). Beta build integrating modified open-source materials.",
       "first_seen": "2026-11-16",
       "forks": 23,
       "full_name": "lixiaoxiao9888-create/forest-laoli-h3",
@@ -1107,7 +1107,7 @@
     },
     "lixiaoxiao9888-create/manju-laoli-skill": {
       "archived": false,
-      "description": "🎬 漫剧老李 · AIGC 短剧/漫剧全流程 Skill（V8.2.0-SLIM）｜1 总控 + 10 子技能 · 四层纵深：五道锁 + I 画风锁 → 剧本 → 资产 → 文武三轨分镜 → 七段式投喂 → C1~C41 质检。53 份规则库 · 场景五宫格 · 站位方案 C+/C++ · 三大打戏引擎 · Seedance 2.5/2.0 · 素材形态 M0/M1/M2（不持有图）。测试版，二次修改整合开源内容。",
+      "description": "🎬 Manju Laoli -- AIGC short-drama & manju full-pipeline skill (V8.2.0-SLIM): 1 controller + 10 sub-skills in a four-layer architecture (5 locks + style lock -> script -> assets -> 3-track dialogue/action storyboards -> 7-section delivery prompts -> C1-C41 QC). Includes 53 rule libraries, 5-panel scene grids, C+/C++ blocking schemes, 3 action-scene engines, Seedance 2.5/2.0 support, and M0/M1/M2 asset modes (no image storage). Beta build integrating modified open-source materials.",
       "forks": 427,
       "full_name": "lixiaoxiao9888-create/manju-laoli-skill",
       "license": "MIT",
@@ -1119,7 +1119,7 @@
     },
     "lixiaoxiao9888-create/short-drama-factory": {
       "archived": false,
-      "description": "🎬 Short-Drama Factory v4.9.1 · 抖音/红果爆款短剧工业化编剧超级系统 | 一句创意/一部网文 → 标准60-100集·长档30-50集·漫剧带付费墙剧本 | v4.9 强画面支撑+15秒换挡+大白话直给+剥壳仿写 | 40赛道全图+六母型钩子+五大断章+A~I反转轮换 | 情绪契约单元链·单矛盾≤30集闭环 | 动态按需挂载矩阵（8交互模式防Context爆炸）| 机检E1~E26+S1~S8 | 纯剧本层 · Industrial hit short-drama screenplay engine (60-100 eps, paywall built-in)",
+      "description": "🎬 Short-Drama Factory v4.9.1 -- Industrial hit short-drama screenwriting system for Douyin and Hongguo: turns a one-line idea or web novel into standard 60-100 ep, mid-length 30-50 ep, or manju scripts with built-in paywalls. Features strong visual grounding, 15-second pacing shifts, plainspoken dialogue, structural shell adaptation, a 40-genre map, 6 hook archetypes, 5 cliffhanger formulas, A-I twist rotation, emotional-contract unit chains (<=30-ep conflict loops), an 8-mode dynamic loading matrix, and E1-E26 + S1-S8 machine QC (script layer only).",
       "forks": 103,
       "full_name": "lixiaoxiao9888-create/short-drama-factory",
       "license": "MIT",
@@ -1143,7 +1143,7 @@
     },
     "liyue-aigc/seedance-2-5-video-director": {
       "archived": false,
-      "description": "Seedance 2.5 视频导演 Skill：提示词、脚本、诊断、人物锁定、续写、编辑、转场与首次使用指导",
+      "description": "Seedance 2.5 video director skill: prompts, scripts, diagnosis, character locking, continuation, editing, transitions and first-use guidance",
       "forks": 100,
       "full_name": "liyue-aigc/seedance-2-5-video-director",
       "license": "MIT",
@@ -1155,7 +1155,7 @@
     },
     "luanyi824-hash/xiaxia": {
       "archived": false,
-      "description": "夏夏：面向中文电影、动画、短剧与 AI 视频生产的导演分镜 Skill",
+      "description": "Xiaxia: a director's storyboard Skill for Chinese film, animation, short drama and AI video production",
       "first_seen": "2026-10-13",
       "forks": 2,
       "full_name": "luanyi824-hash/xiaxia",
@@ -1193,7 +1193,7 @@
     },
     "mengxiujie/ManjuForge": {
       "archived": false,
-      "description": "AI 漫剧/短剧连载创作引擎（Agent Skill）| 一句话到剧本+分镜+配音+AI提示词的工业化流水线 | 七个记忆文件+22项跨文件一致性检查，解决长线连载人设崩坏与伏笔丢失 | Agent-agnostic (Claude Code / Codex / Copilot / Hermes) · MIT-0",
+      "description": "Serial creation engine for AI manju / short drama (Agent Skill) | an industrial pipeline from one line to script + storyboard + voiceover + AI prompts | seven memory files + 22 cross-file consistency checks to stop characters from breaking and foreshadowing from getting lost in long-running series | Agent-agnostic (Claude Code / Codex / Copilot / Hermes) · MIT-0",
       "forks": 5,
       "full_name": "mengxiujie/ManjuForge",
       "license": "MIT-0",
@@ -1205,7 +1205,7 @@
     },
     "mini-yifan/open-source-video-gen-skill": {
       "archived": false,
-      "description": "Vibe Video：一句话想法 → 成片。开源 MiniMax H3 + AutoDL 弹性 GPU + Agent 自动开关机，10 秒 1080p ≈ ¥0.3。10 个技能组成的 AI 剧组（编剧/美术/导演/配乐/配音），短剧、宣传片、创意视频都能做。",
+      "description": "Vibe Video: one-sentence idea → finished film. Open-source MiniMax H3 + AutoDL elastic GPUs + agent-managed power on/off, about ¥0.3 for 10 seconds of 1080p. An AI film crew of 10 skills (screenwriter/art/director/score/voice-over) that can make short dramas, promo videos and creative videos.",
       "first_seen": "2026-10-13",
       "forks": 9,
       "full_name": "mini-yifan/open-source-video-gen-skill",
@@ -1218,7 +1218,7 @@
     },
     "momo5213/live-action-drama-16x9": {
       "archived": false,
-      "description": "16:9 真人精品短剧 Skill：剧本分析、分镜运镜、光影与细微表演、视频提示词及连续性审查。",
+      "description": "16:9 premium live-action short drama Skill: script analysis, storyboards and camera moves, lighting and subtle performance, video prompts and continuity review.",
       "forks": 0,
       "full_name": "momo5213/live-action-drama-16x9",
       "license": null,
@@ -1230,7 +1230,7 @@
     },
     "mudden2380078550-creator/write-chinese-long-screenplay": {
       "archived": false,
-      "description": "中文电影与剧集长剧本写作 skill",
+      "description": "Skill for writing long-form Chinese film and series screenplays",
       "forks": 3,
       "full_name": "mudden2380078550-creator/write-chinese-long-screenplay",
       "license": "GPL-3.0",
@@ -1242,7 +1242,7 @@
     },
     "muxia0396/novel-to-ai-short-drama-skill": {
       "archived": false,
-      "description": "将小说改编为含分镜、运镜、表演调度与时长的 AI 短剧导演视角skill",
+      "description": "A director's-perspective skill that adapts novels into AI short dramas with storyboards, camera moves, performance blocking and durations",
       "forks": 1,
       "full_name": "muxia0396/novel-to-ai-short-drama-skill",
       "license": "MIT",
@@ -1280,7 +1280,7 @@
     },
     "oiuv/ai-short-drama": {
       "archived": false,
-      "description": "基于AI的单机部署版短剧智能创作系统，从一个想法或故事大纲生成专业剧本、形象、场景、道具和分镜脚本 ，只需6步创作短剧视频。",
+      "description": "An AI-based, single-machine deployment of an intelligent short-drama creation system that generates professional scripts, character looks, scenes, props and storyboard scripts from an idea or story outline; create a short-drama video in just 6 steps.",
       "first_seen": "2026-10-13",
       "forks": 10,
       "full_name": "oiuv/ai-short-drama",
@@ -1293,7 +1293,7 @@
     },
     "ouxxyy/storyboard-scavenger": {
       "archived": false,
-      "description": "AI 视频分镜与提示词 Skill（AI video storyboard / video prompts）：把创意、参考图或音乐想法拆为七要素分镜，提供可灵 Kling、即梦 Seedance、Veo、Sora 工作流。",
+      "description": "AI video storyboard and prompt skill: breaks ideas, reference images, or music concepts into 7-element storyboards with workflows for Kling, Jimeng Seedance, Veo, and Sora.",
       "first_seen": "2026-11-16",
       "forks": 1,
       "full_name": "ouxxyy/storyboard-scavenger",
@@ -1318,7 +1318,7 @@
     },
     "pipivv/gushi-skill": {
       "archived": false,
-      "description": "基于罗伯特·麦基《故事》蒸馏的AI短剧编剧Skill",
+      "description": "AI short drama screenwriting skill distilled from Robert McKee's Story",
       "forks": 1,
       "full_name": "pipivv/gushi-skill",
       "license": null,
@@ -1343,7 +1343,7 @@
     },
     "qualsenWeb/fight-video-create-skill": {
       "archived": false,
-      "description": "AI fight-video creation/design skill | 从打斗构思到剧情、动作、分镜；支持资料检索、招式校验与参考库吸收。",
+      "description": "AI fight-video creation/design skill: from fight concept to plot, action and storyboard; supports reference search, move checks and absorbing material into the reference library.",
       "forks": 18,
       "full_name": "qualsenWeb/fight-video-create-skill",
       "license": null,
@@ -1355,7 +1355,7 @@
     },
     "reelbenchai/reelscript": {
       "archived": false,
-      "description": "短剧剧本相关的工具集，目前公开 ReelDown 视频资料 skill",
+      "description": "Short-drama screenwriting toolkit, currently publishing the ReelDown video reference material skill.",
       "first_seen": "2026-11-16",
       "forks": 3,
       "full_name": "reelbenchai/reelscript",
@@ -1368,7 +1368,7 @@
     },
     "sanxsnr/ai-short-drama-from-zero": {
       "archived": false,
-      "description": "AI短剧从0到1｜零基础完成你的第一部剧面向零基础新人的AI短剧制作Skill：从灵感、小说改编、剧本与分镜，到角色场景提示词、Seedance 2.0视频生成、问题诊断与成片交付。",
+      "description": "AI short drama from 0 to 1: a beginner-friendly production skill guiding first-time creators from concept, novel adaptation, script, and storyboard to character/scene prompts, Seedance 2.0 video generation, troubleshooting, and final delivery.",
       "first_seen": "2026-11-16",
       "forks": 3,
       "full_name": "sanxsnr/ai-short-drama-from-zero",
@@ -1381,7 +1381,7 @@
     },
     "senmanx/novel-to-manju": {
       "archived": false,
-      "description": "小说转漫剧短视频全流程提示词 Skill：爆款改文 → 剧本 → 人物/场景/三视图 → 分镜 → MiniMax H3 视频提示词",
+      "description": "End-to-end prompt skill for turning novels into manju short videos: hit-style rewrite → script → characters/scenes/turnaround sheets → storyboard → MiniMax H3 video prompts",
       "forks": 10,
       "full_name": "senmanx/novel-to-manju",
       "license": null,
@@ -1393,7 +1393,7 @@
     },
     "shijue-aid/aid-studio": {
       "archived": false,
-      "description": " 开源AI漫剧、AI短剧、AI电影与AI漫画创作平台，支持剧本、角色场景、智能分镜、图片与视频生成、配音、一键成片、多模型接入、无限画布、导演台、预演台",
+      "description": "Open-source creation platform for AI manju, AI short dramas, AI films, and AI comics, supporting scripts, characters & scenes, smart storyboarding, image & video generation, voiceover, one-click assembly, multi-model routing, infinite canvas, director console, and previz stage.",
       "first_seen": "2026-10-18",
       "forks": 404,
       "full_name": "shijue-aid/aid-studio",
@@ -1406,7 +1406,7 @@
     },
     "shuyu-labs/BigBanana-AI-Director": {
       "archived": false,
-      "description": "BigBanana AI Director是一个工业级一站式  AI 短剧，AI 漫剧,AI 导演平台，面向创作者，实现从灵感到成片的高效生产。  它摇弃了传统的“抽卡式”生成，采用 \"Script-to-Asset-to-Keyframe\" 的工业化工作流。实现 “一句话生成完整短剧，从剧本到成片全自动化”，同时精准控制角色一致性、场景连续性与镜头运动。",
+      "description": "BigBanana AI Director is an industrial-grade, all-in-one AI short drama, AI manju and AI director platform for creators, taking production efficiently from idea to finished video. It abandons traditional \"gacha-style\" generation in favor of an industrial \"Script-to-Asset-to-Keyframe\" workflow, delivering \"a complete short drama from one sentence, fully automated from script to final cut\" while precisely controlling character consistency, scene continuity and camera movement.",
       "forks": 353,
       "full_name": "shuyu-labs/BigBanana-AI-Director",
       "license": null,
@@ -1430,7 +1430,7 @@
     },
     "suihe1/short-drama-production": {
       "archived": false,
-      "description": "AI 短剧生产总控 / 短剧skill：专业导演与分镜、MiniMax H3、CompShare、声音资产、粗剪与 QC，默认 16:9。",
+      "description": "AI short-drama production controller / short-drama skill: professional directing and storyboarding, MiniMax H3, CompShare, sound assets, rough cut and QC, 16:9 by default.",
       "forks": 29,
       "full_name": "suihe1/short-drama-production",
       "license": "Apache-2.0",
@@ -1455,7 +1455,7 @@
     },
     "waooAI/waoowaoo": {
       "archived": false,
-      "description": "首家工业级全流程 AI 影视生产平台。Industry-first professional AI Agent platform for controllable film & video production. From shorts to live-action with Hollywood-standard workflows.",
+      "description": "Industry-first industrial-grade, end-to-end AI film and video production platform: a professional AI agent platform for controllable film & video production, from shorts to live-action with Hollywood-standard workflows.",
       "forks": 3241,
       "full_name": "waooAI/waoowaoo",
       "license": null,
@@ -1467,7 +1467,7 @@
     },
     "wddxh/ShortVideoDirector": {
       "archived": false,
-      "description": "一个 Claude Code Skill 插件，通过 4 个 AI 子代理协作，将故事创意转化为 AI 视频分镜提示词和资产图像提示词。",
+      "description": "A Claude Code Skill plugin that uses 4 AI sub-agents working together to turn story ideas into AI video storyboard prompts and asset image prompts.",
       "forks": 3,
       "full_name": "wddxh/ShortVideoDirector",
       "license": "MIT",
@@ -1479,7 +1479,7 @@
     },
     "weibo-job/guagua-animation-skills": {
       "archived": false,
-      "description": "9 Codex / Agent Skills for AI animation: character design, visual storytelling, storyboards, image-to-video, sound and editing. 无对白动画创作工作流：角色、编剧、分镜、生成、音效与剪辑。",
+      "description": "9 Codex / Agent Skills for silent AI animation workflows: character design, visual storytelling, storyboards, image-to-video, sound, and editing.",
       "first_seen": "2026-11-16",
       "forks": 7,
       "full_name": "weibo-job/guagua-animation-skills",
@@ -1516,7 +1516,7 @@
     },
     "wwaa34682-lab/novel-to-short-drama-skill": {
       "archived": false,
-      "description": "小说→AI短剧 7步流水线通用技能（改编/验收/压节奏/分镜/资产/分镜图/图生视频） | Novel-to-AI-short-drama 7-step pipeline skill",
+      "description": "Novel-to-AI-short-drama 7-step pipeline skill (adaptation, QA, pacing compression, storyboarding, assets, key stills, and image-to-video).",
       "first_seen": "2026-11-16",
       "forks": 0,
       "full_name": "wwaa34682-lab/novel-to-short-drama-skill",
@@ -1529,7 +1529,7 @@
     },
     "wyuzhi/qisi-video-remix": {
       "archived": false,
-      "description": "视频创意改编 Agent Skill：参考视频 → 剧本 → 分镜 → 分段生成提示词。By qisi.",
+      "description": "Video creative-adaptation Agent Skill: reference video → script → storyboard → per-segment generation prompts. By qisi.",
       "forks": 23,
       "full_name": "wyuzhi/qisi-video-remix",
       "license": "MIT",
@@ -1541,7 +1541,7 @@
     },
     "xhongc/ai_story": {
       "archived": false,
-      "description": "AI视频, AI动漫,AI 短剧,AI漫剧自动化生成工具",
+      "description": "Automated generation tool for AI video, AI anime, AI short drama and AI manju",
       "forks": 396,
       "full_name": "xhongc/ai_story",
       "license": null,
@@ -1553,7 +1553,7 @@
     },
     "xixihhhh/ai-short-drama-skill": {
       "archived": false,
-      "description": "Dramake：面向 Codex、Claude Code、WorkBuddy 的文字转 AI 短剧 Skill；串起剧本、分镜、Wan 3/Seedance/MiniMax H3、配音、剪辑与质检，适配抖音、红果短剧和横竖屏。",
+      "description": "Dramake: a text-to-AI-short-drama skill for Codex, Claude Code and WorkBuddy; chains script, storyboard, Wan 3/Seedance/MiniMax H3, voiceover, editing and QC, for Douyin, Hongguo short dramas and landscape or vertical formats.",
       "forks": 16,
       "full_name": "xixihhhh/ai-short-drama-skill",
       "license": "MIT",
@@ -1565,7 +1565,7 @@
     },
     "xuanyustudio/LocalMiniDrama": {
       "archived": false,
-      "description": "🎬 seedance2接入  开源本地 AI 短剧 & 漫剧生成工具 —— 从故事到成片一站式完成，数据不出本机，短剧工作流管理平台，高灵活度，AI真人剧，AI漫剧本地搞定。 Open-source local AI short drama maker: story → storyboard → video, fully offline, your data stays yours. 纳米流水线",
+      "description": "🎬 Seedance 2 integrated. Open-source local AI short drama & manju generator: story to final video in one stop, data never leaves your machine; a short drama workflow management platform, highly flexible, with live-action AI dramas and AI manju done locally. Open-source local AI short drama maker: story → storyboard → video, fully offline, your data stays yours. Nano pipeline",
       "forks": 602,
       "full_name": "xuanyustudio/LocalMiniDrama",
       "license": "MIT",
@@ -1589,7 +1589,7 @@
     },
     "z2x7d54/ai-drama-director-skill": {
       "archived": false,
-      "description": "AI短剧导演 Skill | AI Short Drama Director Skill 8.0：剧本转分镜、人物空间、镜头衔接、情感表演、群戏调度；含图文教学、分镜自检与跨设备PDF/HTML阅读版。",
+      "description": "AI Short Drama Director Skill 8.0: script-to-storyboard conversion, character spatial blocking, shot continuity, emotional acting, and ensemble staging, complete with illustrated guides, storyboard self-checks, and cross-device PDF/HTML editions.",
       "first_seen": "2026-11-16",
       "forks": 0,
       "full_name": "z2x7d54/ai-drama-director-skill",
@@ -1602,7 +1602,7 @@
     },
     "zenstory-ai/drama-skills": {
       "archived": false,
-      "description": "AI 短剧与漫剧制作 Agent 技能包：小说改剧本、视觉设定、分镜、生图/生视频提示词与剪辑成片，适配 Claude Code / Codex 等 ｜ Agent skills for AI short dramas & motion comics",
+      "description": "Agent skills for AI short dramas and motion comics (manju): novel adaptation, visual bibles, storyboards, image/video prompts, and final editing, compatible with Claude Code, Codex, and more.",
       "forks": 867,
       "full_name": "zenstory-ai/drama-skills",
       "license": "MIT",
@@ -1614,7 +1614,7 @@
     },
     "zhaihao118/Micro-Drama-Skills": {
       "archived": false,
-      "description": "AI 驱动的短剧全流程自动化制作系统。通过 Claude Skills 实现从剧本编写、角色设计、分镜生成到视频提交的完整工作流。",
+      "description": "An AI-driven system that automates the full short drama production process. Uses Claude Skills to run the complete workflow from scriptwriting, character design and storyboard generation to video submission.",
       "forks": 88,
       "full_name": "zhaihao118/Micro-Drama-Skills",
       "license": null,
@@ -1626,7 +1626,7 @@
     },
     "zhanghao123vip/ai-manju-skills": {
       "archived": false,
-      "description": "21 个题材的 AI 漫剧全流程 Skill：一句点子生成企划案、资产图提示词、分集剧本、分镜与视频提示词。可用于 Claude Code、WorkBuddy、DeepSeek",
+      "description": "Full-pipeline AI manju skills across 21 genres: generate pitch decks, asset image prompts, episode scripts, storyboards, and video prompts from a single idea. Works with Claude Code, WorkBuddy, and DeepSeek.",
       "first_seen": "2026-11-16",
       "forks": 179,
       "full_name": "zhanghao123vip/ai-manju-skills",
@@ -1639,7 +1639,7 @@
     },
     "zhlmi/narrative-to-screen-reader": {
       "archived": false,
-      "description": "分析你手上的故事，并翻译成影视开发语言的叙事转译 Skill",
+      "description": "A narrative-translation skill that analyzes the story you have and translates it into the language of film and TV development",
       "forks": 15,
       "full_name": "zhlmi/narrative-to-screen-reader",
       "license": null,
@@ -1651,7 +1651,7 @@
     },
     "zhlmi/screenplay-review-checklist": {
       "archived": false,
-      "description": "一个给 AI Agent 用的「对抗式剧本 / 故事踩雷诊断」Skill。让模型拿一份 37 条判据的清单，对你的故事只找茬、不夸奖、逐条给证据，并在最后邀请作者反驳——把雷翻成承重墙。",
+      "description": "An \"adversarial screenplay/story landmine diagnosis\" skill for AI agents. It has the model work through a 37-criterion checklist and only find faults in your story, with no praise and evidence for every item, then invites the author to push back at the end, turning landmines into load-bearing walls.",
       "forks": 1,
       "full_name": "zhlmi/screenplay-review-checklist",
       "license": null,
@@ -1663,7 +1663,7 @@
     },
     "zhouwei713/chinese-epic-scene-director": {
       "archived": false,
-      "description": "将简单设定扩写成中国式宏大场景故事、连续分镜与成对图片视频提示词的 Codex Skill",
+      "description": "A Codex skill that expands a simple premise into a Chinese-style epic-scene story, a continuous storyboard and paired image and video prompts",
       "first_seen": "2026-10-13",
       "forks": 6,
       "full_name": "zhouwei713/chinese-epic-scene-director",
@@ -1676,7 +1676,7 @@
     },
     "zhu5859243-free/hongguo-shortdrama-screenwriting": {
       "archived": false,
-      "description": "红果/抖音爆款短剧工业化编剧 Skill：短剧工厂引擎 + 红果官方《短剧编剧第一课》01-10 期方法论",
+      "description": "Industrial hit short-drama screenwriting skill for Hongguo/Douyin: the short-drama-factory engine + the methodology of the official Hongguo \"Short Drama Writing Lesson 1\" issues 01-10",
       "forks": 0,
       "full_name": "zhu5859243-free/hongguo-shortdrama-screenwriting",
       "license": "MIT",
@@ -1700,7 +1700,7 @@
     },
     "zlbigger/story-video-director": {
       "archived": false,
-      "description": "把任意故事自动变成完整图片素材、分镜、中文视听提示词与 API 清单的 Codex Skill",
+      "description": "A Codex skill that automatically turns any story into a full set of image assets, a storyboard, Chinese audiovisual prompts and an API job list",
       "forks": 9,
       "full_name": "zlbigger/story-video-director",
       "license": "MIT",

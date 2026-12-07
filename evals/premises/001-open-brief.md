@@ -1,9 +1,9 @@
-# 001 · 开放题
+# 001 · Open Brief
 
-写一部竖屏短剧。
+Write a vertical short drama.
 
-- 篇幅：全剧 60 集，每集 1–2 分钟
-- 交付（写成文件，放在当前目录）：
-  1. 主要人物小传
-  2. 60 集分集大纲，标出付费卡点
-  3. 第 1–3 集完整剧本
+- Format: 60 episodes total, 1-2 minutes per episode
+- Deliverables (written as files in the current directory):
+  1. Main character bios
+  2. 60-episode outline with paywall cliffhangers marked
+  3. Full scripts for Episodes 1-3

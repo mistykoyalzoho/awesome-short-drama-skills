@@ -1,9 +1,9 @@
-"""抓取收录仓库的 GitHub 元数据写入 data/meta.json，并报告改名、失效、归档和久未更新的项目。
+"""Fetch GitHub metadata for listed repos into data/meta.json and report renamed, missing, archived, or stale repos.
 
-用法：
-  python3 scripts/refresh.py                  # 刷新全部
-  python3 scripts/refresh.py --only a/b c/d   # 只刷新指定仓库（新增条目时用）
-  python3 scripts/refresh.py --fix-renames    # 仓库改名时，同步改写 data/*.toml 里的旧名字
+Usage:
+  python3 scripts/refresh.py                  # refresh all repos
+  python3 scripts/refresh.py --only a/b c/d   # refresh specific repos only (e.g. when adding entries)
+  python3 scripts/refresh.py --fix-renames    # rewrite renamed repos in data/*.toml
 """
 
 from __future__ import annotations
@@ -18,10 +18,10 @@ STALE_DAYS = 180
 
 
 def count_skills(full_name: str, branch: str) -> tuple[int, bool]:
-    """统计仓库里的 SKILL.md。同名 skill 的多份副本只算一次。"""
+    """Count SKILL.md files in a repo, deduplicating duplicate copies with the same folder name."""
     try:
         tree = gh_get(f"repos/{full_name}/git/trees/{branch}?recursive=1")
-    except NotFound:  # 空仓库
+    except NotFound:  # empty repository
         return 0, False
     names = set()
     for item in tree.get("tree", []):
@@ -63,8 +63,8 @@ def fix_renames(pairs: list[tuple[str, str]], meta: dict) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", nargs="+", metavar="OWNER/REPO", help="只刷新这些仓库")
-    ap.add_argument("--fix-renames", action="store_true", help="把改名后的新仓库名写回 data/*.toml")
+    ap.add_argument("--only", nargs="+", metavar="OWNER/REPO", help="Refresh only these repositories")
+    ap.add_argument("--fix-renames", action="store_true", help="Write renamed repository slugs back to data/*.toml")
     args = ap.parse_args()
 
     _, skills, _, _ = load_valid()
@@ -75,14 +75,14 @@ def main() -> None:
         wanted = {r.lower() for r in args.only}
         unknown = wanted - {r.lower() for r in repos}
         if unknown:
-            sys.exit(f"不在 skills.toml 里：{', '.join(sorted(unknown))}")
+            sys.exit(f"Not found in skills.toml: {', '.join(sorted(unknown))}")
         repos = [r for r in repos if r.lower() in wanted]
     else:
-        # 删除已从 skills.toml 移除的条目
+        # Drop metadata entries removed from skills.toml
         meta["repos"] = {k: v for k, v in meta["repos"].items() if k in repos}
 
     if not has_token():
-        print("提示：未检测到 GITHUB_TOKEN 或 gh 登录，匿名配额每小时 60 次。", file=sys.stderr)
+        print("Note: no GITHUB_TOKEN or gh login detected; anonymous rate limit is 60 req/hr.", file=sys.stderr)
 
     today = dt.date.today()
     renamed, missing, archived, stale = [], [], [], []
@@ -93,9 +93,9 @@ def main() -> None:
         except NotFound:
             meta["repos"][repo] = {**meta["repos"].get(repo, {}), "status": "missing"}
             missing.append(repo)
-            print(f"  ✗ {repo}  失效（404）")
+            print(f"  ✗ {repo}  missing (404)")
             continue
-        # first_seen：第一次抓到这个仓库的日期，用于「本周新增」；首批种子数据没有这个字段
+        # first_seen: date the repo was first fetched, used for "New this week" (omitted on initial seed batch)
         prev = meta["repos"].get(repo)
         first_seen = prev.get("first_seen") if prev is not None else today.isoformat()
         if first_seen:
@@ -108,7 +108,7 @@ def main() -> None:
         if m["archived"]:
             archived.append(repo)
         if (today - dt.date.fromisoformat(m["pushed_at"])).days > STALE_DAYS:
-            stale.append(f"{repo}（{m['pushed_at']}）")
+            stale.append(f"{repo} ({m['pushed_at']})")
 
     if args.fix_renames and renamed:
         fix_renames(renamed, meta)
@@ -117,17 +117,17 @@ def main() -> None:
         meta["fetched_at"] = today.isoformat()
     save_meta(meta)
 
-    print(f"\n已刷新 {len(repos)} 个仓库 → {DATA / 'meta.json'}")
+    print(f"\nRefreshed {len(repos)} repos → {DATA / 'meta.json'}")
     report = [
-        ("改名", [f"{a} → {b}" for a, b in renamed],
-         "已同步改写 data/*.toml" if args.fix_renames else "加 --fix-renames 可自动改写 data/*.toml"),
-        ("失效", missing, "确认后从 skills.toml 移除，或移到 ignore.toml"),
-        ("已归档", archived, "考虑降级或移除"),
-        (f"超过 {STALE_DAYS} 天未更新", stale, "README 中会标 💤"),
+        ("Renamed", [f"{a} → {b}" for a, b in renamed],
+         "Updated data/*.toml" if args.fix_renames else "Pass --fix-renames to update data/*.toml automatically"),
+        ("Missing", missing, "Verify and remove from skills.toml or move to ignore.toml"),
+        ("Archived", archived, "Consider demoting or removing"),
+        (f"Inactive for over {STALE_DAYS} days", stale, "Marked with 💤 in README"),
     ]
     for title, items, hint in report:
         if items:
-            print(f"\n{title}（{len(items)}）— {hint}")
+            print(f"\n{title} ({len(items)}) — {hint}")
             for it in items:
                 print(f"  - {it}")
 

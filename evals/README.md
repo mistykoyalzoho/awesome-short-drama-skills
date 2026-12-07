@@ -1,74 +1,81 @@
-# 实测对比
+# Benchmark Evaluations
 
-列表里的「人工核对」只说明项目信息准确。这里放实测：同一个题材交给不同的 skill，把产出并排摆出来，让读者自己判断。
+The "human-verified" check in the catalog only confirms that project metadata is accurate. This directory holds the benchmark framework: handing the same prompt to different skills and placing their outputs side by side so readers can judge for themselves.
 
-## 实测规范
+> **Note:** Archived Chinese evaluation run logs and raw outputs under `evals/runs/` are excluded in this pure-English repository edition. All evaluation scripts, premise briefs, rubrics, and verification tools remain intact here so you can reproduce runs or execute new English benchmarks.
 
-每轮实测：
+## Evaluation Protocol
 
-1. **同一份输入，越少越好**：需求放在 `premises/` 下，所有参赛 skill 共用。需求只写要做什么和交付物，不给题材、人物和情节，留给 skill 自己发挥。
-2. **只有 skill 一个变量**：同一个 agent（Claude Code）、同一个模型、同样的推理强度、同样的工具权限，记录版本号。对照组用同样的环境，只是不装 skill。
-3. **固定 skill 版本**：记录每个仓库的 commit hash。
-4. **按 skill 自己的流程走**：开场只调用入口 skill，不额外加指令。skill 停下来问问题时，统一回复同一句话，其他问题都按 skill 自己的推荐。给了几个题材或故事方案的，第一轮让第 n 次运行选第 n 个，好让三次写不同的故事；第二轮比的就是选题，改成选它最推荐的那个。每轮的原话写在 `contestants.toml` 的 `[prompts]` 里。
-5. **能跑 skill 自带的脚本**：命令在 Claude Code 的系统沙箱里运行，不能联网、不能读工作目录以外的文件，也看不到其他参赛者的产出。
-6. **每个跑多次，全部保留**：不挑最好的一次，跑几次就放几次。
-7. **匿名盲评**：评审看不到产出来自哪个 skill。第一轮每个 skill 和对照组比；第二轮起所有参赛者（含对照组）两两比，按积分排名。换第二个模型复核，结论不同的标「有争议」。
-8. **按 AI 出片来评**：评审假定稿子要交给 AI 从头拍成片，没有演员和片场。特效、异能、大场面、群戏、场景多、角色多都不扣分，也不加分；看的是拍出来观众会不会一直看下去。
-9. **过程全公开**：原始日志、匿名稿、每次评审的提示词指纹、试点和自检、中途的调整都放出来，数字可以重算。
+For each evaluation round:
 
-## 目录结构
+1. **Identical, minimal input**: Briefs live under `premises/` and are shared by all competing skills. Each brief specifies only the goal and required deliverables, leaving genre, characters, and plot open unless the round specifically tests a fixed story concept card.
+2. **Only the skill varies**: Every run uses the same agent (Claude Code), model, reasoning effort, and tool permissions, with exact versions recorded. The control group (`baseline`) runs in the exact same environment with no skill installed.
+3. **Pinned skill versions**: Each repository's exact commit hash is recorded.
+4. **Follow each skill's own workflow**: The opening turn invokes only the entry skill with no extra instructions. When a skill pauses to ask questions, the runner sends a single standardized reply, deferring all other choices to the skill's own recommendation. When a skill offers multiple genres or story pitches, Round 1 selects option *n* on run *n* so the three runs explore different stories; from Round 2 onward (where topic selection itself is being evaluated), the reply tells it to pick its top recommendation. Each round's exact wording is stored under `[prompts]` in `contestants.toml`.
+5. **Bundled scripts may run safely**: Shell commands run inside Claude Code's OS sandbox with no network access, no read access outside the working directory, and no visibility into other contestants' outputs.
+6. **Multiple runs, all kept**: Every contestant is run multiple times and all runs are preserved — never cherry-picking the best run.
+7. **Anonymous blind judging**: Judges never see which skill produced a draft. In Round 1, each skill is compared head-to-head against the baseline; from Round 2 onward, all contestants (including baseline) compete in a full round-robin ranked by points. A second model independently re-judges every matchup, and pairs where the two judges disagree are flagged as "disputed".
+8. **Judged for AI video production**: Judges assume the deliverable will be handed directly to AI video models to produce from scratch with no human actors or physical sets. VFX, supernatural powers, large-scale spectacle, crowd scenes, numerous locations, and large casts are neither penalized nor rewarded on their own — what matters is whether viewers will keep watching.
+9. **Full process transparency**: Raw logs, anonymized packets, prompt SHA-256 fingerprints, pilot runs, sandbox checks, and mid-round adjustments are designed to be published so every statistic can be independently recomputed.
+
+## Directory Layout
 
 ```
 evals/
-├── run.py                     # 运行器：在隔离目录里用 Claude Code 无头模式跑一个 skill
-├── judge.py                   # 评审：拼匿名稿、抽故事卡、两两盲比、揭晓
-├── stats.py                   # 统计：胜负、换序一致、位置和篇幅偏差、引文核对、两位评审的一致度
-├── verify.py                  # 核对：sha256 指纹、重建评审提示词、重算数字
-├── clean_logs.py              # 原始日志公开前的清理（去掉本机路径、用户名和内部记录）
+├── run.py                     # Runner: executes a skill headlessly in Claude Code inside an isolated directory
+├── judge.py                   # Judge: builds blind packets, extracts story cards, runs pairwise blind duels, reveals keys
+├── stats.py                   # Stats: win-tie-loss records, swap consistency, position & length bias, quote checks, inter-judge agreement
+├── verify.py                  # Verifier: checks SHA-256 manifest, rebuilds judge prompts, recomputes all stats
+├── clean_logs.py              # Log sanitizer: strips local paths, usernames, and internal CLI records before publication
 ├── premises/
-│   └── 001-<名字>.md          # 需求：要做什么和交付物
-└── runs/
-    └── 001-<名字>/
-        ├── contestants.toml   # 参赛名单、入口 skill、每个跑几次
-        ├── run.md             # 环境、版本、统一指令、参赛 skill 的 commit、限制
-        ├── <owner>__<repo>/run-<n>/  # 第 n 次运行的产出（output/）、问答记录（transcript.md）、运行信息（run.json）
-        ├── deliverables.toml  # 每次运行里哪些文件是交付
-        ├── cards.jsonl        # 每次运行的故事卡
-        ├── clusters.json      # 故事类型分组（clusters-gpt.json 是复核）
-        ├── duels.jsonl        # 两两盲比的结果（duels-gpt.jsonl 是复核）
-        ├── blind/             # 评审看到的匿名稿
-        ├── judge-raw/         # 评审每次调用的提示词指纹和原始返回
-        ├── logs/              # 原始日志：runs/ 正式运行，pilots/ 试点，checks/ 沙箱自检
-        ├── timeline.toml      # 过程记录：试点、自检、中途的调整和原因
-        ├── MANIFEST.sha256    # 这一轮每个文件的 sha256 指纹
-        ├── blind_key.json     # 匿名编号和运行的对应关系
-        └── review.md          # 点评摘要
+│   ├── 001-open-brief.md      # Round 1 brief: open vertical short drama (bios, 60-ep outline, episodes 1-3 scripts)
+│   ├── 002-topic.md           # Round 2 brief: story concept / pitch for web fiction and vertical short drama
+│   └── 003-skeleton.md        # Round 3 brief: full-series skeleton from a fixed story concept card
+└── runs/                      # (Excluded in this pure-English edition; created when running new evaluations)
+    └── 001-<name>/
+        ├── contestants.toml   # Roster, entry skills, runs per contestant, standardized prompts
+        ├── run.md             # Environment, versions, prompts, pinned commits, constraints
+        ├── <owner>__<repo>/run-<n>/  # Run n deliverables (output/), Q&A transcript (transcript.md), metadata (run.json)
+        ├── deliverables.toml  # Which output files map to each deliverable part
+        ├── cards.jsonl        # Extracted story cards for each run
+        ├── clusters.json      # Story archetype clusters (clusters-gpt.json for second-model check)
+        ├── duels.jsonl        # Pairwise blind duel verdicts (duels-gpt.jsonl for second-model check)
+        ├── blind/             # Anonymized text packets shown to judges
+        ├── judge-raw/         # Prompt SHA-256 fingerprints and raw responses for every judge call
+        ├── logs/              # Sanitized logs: runs/ (official), pilots/, checks/ (sandbox self-checks)
+        ├── timeline.toml      # Chronological log of pilots, checks, and mid-round adjustments
+        ├── MANIFEST.sha256    # SHA-256 checksums for every file in the round
+        ├── blind_key.json     # Mapping between anonymous 3-digit codes and runs
+        └── review.md          # Written review summary
 ```
 
-## 已完成的轮次
+## Completed Rounds
 
-- [第一轮：剧本类 skill · 开放题](runs/001-open-brief/review.md)（2026-10-18）：10 个剧本 skill 加 1 个不装 skill 的对照组，需求只给篇幅和交付物，每个跑 3 次，和对照组两两盲比。全过程见网站上的[第一轮实测记录](https://shortdramaskills.com/evals/round-1/)
-- [第二轮：选题类 skill](runs/002-topic/review.md)（2026-10-20）：11 个网文和短剧选题 skill 加 1 个不装 skill 的对照组，给一个以后能写网文也能拍短剧的爽文故事定选题，不给题材和篇幅，每个跑 3 次，所有参赛者两两盲比、按积分排名。全过程见网站上的[第二轮实测记录](https://shortdramaskills.com/evals/round-2/)
+The original Chinese-language benchmark artifacts (`evals/runs/`) are archived upstream and omitted from this English edition. Full records of the completed rounds are published online:
 
-## 复现
+- **Round 1: Scriptwriting Skills — Open Brief** (2026-10-18): 10 scriptwriting skills plus 1 no-skill baseline given only the episode length and three deliverables, 3 runs each, blind-compared head-to-head against the baseline. Full process record: [Round 1 Benchmark Record](https://shortdramaskills.com/evals/round-1/)
+- **Round 2: Story Concept / Topic Skills** (2026-10-20): 11 web-fiction and short-drama topic skills plus 1 no-skill baseline pitching a crowd-pleasing story adaptable to both web fiction and vertical short drama, with no genre or length constraints, 3 runs each, full round-robin blind comparison ranked by points. Full process record: [Round 2 Benchmark Record](https://shortdramaskills.com/evals/round-2/)
+- **Round 3: Series Skeleton Skills** (`003-skeleton`): All contestants write a full-series skeleton (within 3,000 characters) from the same story concept card (*The Coroner's Wedding*), evaluated via full round-robin blind comparison.
+
+## Reproducing a Run
 
 ```bash
 python evals/run.py 001-open-brief zenstory-ai/drama-skills --run 1 --work /tmp/evals
 ```
 
-需要已登录的 `claude` CLI 和 git。agent 只能写自己的工作目录；命令在沙箱里运行，不能联网、不能读主目录和其他工作目录；不连 MCP。
+Requires an authenticated `claude` CLI and `git`, plus an `evals/runs/<premise>/contestants.toml` roster for the round you want to run. The agent can only write inside its own working directory; shell commands run in the OS sandbox with no network access and no read access to the home directory or other workspaces; no MCP servers are connected.
 
-## 点评维度
+## Evaluation Rubric
 
-| 维度 | 看什么 |
+| Dimension | What It Measures |
 |---|---|
-| 钩子 | 开头 / 每集结尾能不能让人想往下看 |
-| 人物 | 动机是否清楚，行为是否前后一致 |
-| 结构 | 节奏、冲突升级、反转是否成立 |
-| 对白 | 像不像人说的话，有没有角色区分度 |
-| AI 味 | 套话、排比、空洞形容词的多少 |
-| 可用性 | 产出离能直接用还差多少修改；流程是否顺手 |
+| Hooks | Whether the opening and episode endings make viewers want to keep watching |
+| Character | Whether motivations are clear and behavior stays consistent |
+| Structure | Whether pacing, conflict escalation, and twists hold up |
+| Dialogue | Whether lines sound like natural human speech with distinct character voices |
+| AI-isms | How much formulaic phrasing, parallelism, and hollow adjective padding appears |
+| Usability | How much editing is needed before production use; how smooth the workflow is |
 
-两两盲比时，剧本看钩子、对白、AI 味、上屏，人物大纲看人物、新意、结构、卡点；第二轮比选题，看卖点、新意、冲突和爽点、续航、上屏五项。「上屏」看的是情绪和爽点能不能落在人物的脸上和动作上，而不是靠心里话和旁白。每项看什么写在 [judge.py](judge.py) 的 `DIMS` 和 `TOPIC_DIMS` 里。
+In pairwise blind duels, Round 1 evaluates scripts on **Hooks**, **Dialogue**, **AI-isms**, and **Screen-Readiness**, and evaluates character bios + outlines on **Character**, **Originality**, **Structure**, and **Paywall Hooks**. Round 2 evaluates story concepts on five dimensions: **Logline Appeal**, **Originality**, **Conflict & Payoffs**, **Longevity**, and **Screen-Readiness**. **Screen-Readiness** measures whether emotion and dramatic payoffs land visibly on characters' faces and actions rather than relying on inner monologue or voiceover narration. Exact dimension definitions live in `DIMS` and `TOPIC_DIMS` in [judge.py](judge.py).
 
-点评只写观察和例子。第一轮不打总分；第二轮两两全比，按积分排了名次，名次以主评审为准，同时列出复核评审的名次。
+Reviews focus on concrete observations and textual examples. Round 1 reports head-to-head results without an overall leaderboard; Round 2 onward runs a full round-robin ranked by points, with the primary judge determining official rankings alongside the secondary judge's rankings for cross-checking.

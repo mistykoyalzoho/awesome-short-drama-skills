@@ -1,83 +1,83 @@
 # Awesome Short Drama Skills
 
-**中文** · [English](README.en.md) · 网站：[shortdramaskills.com](https://shortdramaskills.com)
+Website: [shortdramaskills.com](https://shortdramaskills.com/en/)
 
-> AI 短剧 · 漫剧 Skill（技能包）精选：从小说改编、分集剧本到分镜、视频提示词和出片，装进千问、豆包、龙虾（OpenClaw）、WorkBuddy、Claude Code、Codex 等智能体就能用。
->
-> A curated list of agent skills for AI short drama (micro drama / vertical drama) and AI manju: screenwriting, adaptation, storyboards, video prompts and production.
+> A curated list of agent skills for AI short drama (micro drama / vertical drama) and AI manju: screenwriting, adaptation, storyboards, video prompts and production. Install them into Claude Code, Codex, OpenClaw, Qwen, Doubao or WorkBuddy and start producing.
 
-这里收录给 AI 智能体（agent）用的短剧 skill，覆盖小说改编、集纲、钩子和付费卡点、剧本审稿、分镜、角色资产，以及给 Seedance、MiniMax、可灵等视频模型的提示词。大多是标准 SKILL.md 格式，千问办公、豆包电脑版、龙虾（OpenClaw）、WorkBuddy、Kimi Code、Qwen Code、CodeBuddy、Trae、Qoder、Claude Code、Codex 等支持技能的智能体都能装，装法见[常见问题](#faq)。每个项目都经过人工核对，按类型、创作阶段和适配的视频模型整理。
+This list collects short-drama skills for AI agents. Most use the standard SKILL.md format, so they work in Claude Code, Codex and OpenClaw, as well as agents such as QwenWork, Doubao desktop, WorkBuddy, Kimi Code, Qwen Code, CodeBuddy, Trae and Qoder; see the [FAQ](#faq) for how to install them. They cover adapting novels, episode outlines, hooks and paywall points, script review, storyboards, character assets, and prompts for video models such as Seedance, MiniMax and Kling. Every project has been checked by hand and sorted by type, production stage and supported video model.
 
-收录 {{count}} 个 skill 项目 + {{platforms}} 个相关开源平台 · 元数据更新于 {{updated}}
+Most projects come from China's short-drama scene (Hongguo, Douyin and others), and many upstream repositories are documented in Chinese; all descriptions and metadata in this repository are in English. "Manju" refers to serialized comic-style drama, now usually generated with AI image and video models.
 
-✍️ **不想自己装，直接写剧本**：[dramawriter](https://write.shortdramaskills.com/?from=gh-drama) 是本清单维护者做的网站。你写一句话，下面「写剧本装哪个」里的 zenstory、山音、jtydhr88 三个 skill 各写一份方案，你盲选，选完才揭晓是谁写的。方案、全剧骨架、人物和分集大纲前 5 集免费，往后按积分付费。它不影响收录和排名。
+{{count}} skill projects + {{platforms}} related open-source platforms · metadata updated {{updated}}
 
-## 写剧本装哪个
+✍️ **Write a script without installing anything**: [dramawriter](https://write.shortdramaskills.com/?from=gh-drama-en&lang=en) is a site made by the original list's maintainer. You write one sentence; three skills from "Which skill to install for scripts" below (zenstory, Shanyin and jtydhr88) each write a pitch, and you pick one blind, then see who wrote it. The pitches, the full skeleton, the characters and outline episodes 1–5 are free; after that you pay with credits. It has no effect on what gets listed or how it ranks.
 
-第一轮实测（2026-10-18）：10 个剧本 skill 和一个不装 skill 的对照组，各写 3 次同一道开放题，由两位 AI 评审（Opus 和 GPT）盲比。评审按交给 AI 从头拍成片来评，特效、群戏、场景多都不扣分。下面 4 个的剧本和人物大纲，两位评审都判三次全赢对照组：
+## Which skill to install for scripts
 
-| skill | 适合 | 要注意 |
+Round 1 (2026-10-18): 10 screenwriting skills and a control with no skill installed each wrote the same open brief 3 times, judged blind by two AI reviewers (Opus and GPT). The reviewers judge as if AI will make the whole drama, so effects, crowd scenes and many locations cost no points. Both reviewers found that these 4 beat the control in all 3 runs, on both the scripts and the character bible and outline:
+
+| Skill | Good for | Watch out for |
 |---|---|---|
-| [zenstory-ai/drama-skills](https://github.com/zenstory-ai/drama-skills) | 台词短，人物各有口气，情绪落在物件上 | 集尾钩子收得含蓄 |
-| [Shanyin-ai/shanyin-screenwriting-master](https://github.com/Shanyin-ai/shanyin-screenwriting-master) | 对白短、有潜台词，情绪落在动作上 | 钩子偏收着，开场偏安静 |
-| [jtydhr88/screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) | 情绪落在动作上，不靠心里话；配角有来路 | 集尾钩子有时不够猛 |
-| [adoria111/emma-screenwriting-skills](https://github.com/adoria111/emma-screenwriting-skills) | 台词克制，配角有动机也有转变 | 集尾钩子偏收着，付费卡点偏弱 |
+| [zenstory-ai/drama-skills](https://github.com/zenstory-ai/drama-skills) | Short lines, characters who each sound different, emotion carried by objects | Understated episode-ending hooks |
+| [Shanyin-ai/shanyin-screenwriting-master](https://github.com/Shanyin-ai/shanyin-screenwriting-master) | Short dialogue with subtext; emotion carried by actions | Restrained hooks; quiet openings |
+| [jtydhr88/screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) | Emotion in actions, not inner monologue; side characters with a history | Episode-ending hooks are sometimes too mild |
+| [adoria111/emma-screenwriting-skills](https://github.com/adoria111/emma-screenwriting-skills) | Restrained dialogue; side characters with motives who change | Soft episode-ending hooks; weak paywall cliffhangers |
 
-[Hao0321/ai-short-drama](https://github.com/Hao0321/ai-short-drama) 的人物大纲也三次全赢，剧本不稳（Opus 一赢两平，GPT 两赢一输）。
+[Hao0321/ai-short-drama](https://github.com/Hao0321/ai-short-drama) also won all 3 runs on the character bible and outline, but its scripts were uneven (Opus: one win, two ties; GPT: two wins, one loss).
 
-这一轮的局限：
-- 集尾钩子，Opus 认为常是对照组更强，GPT 看法相反。
-- 另外 6 个 skill 的剧本，两位评审结论差得远。
-- 只测了 claude-opus-5-5 一个模型。
-- 每个 skill 的稿子都夹着编号和自检表，交给 AI 出片前要删掉。
+Limits of this round:
+- On episode-ending hooks, Opus often preferred the control and GPT did the opposite.
+- On the other 6 skills' scripts, the two reviewers were far apart.
+- Only one model was tested: claude-opus-5-5.
+- Every skill's drafts carry numbering and checklists that must be deleted before AI production.
 
-全过程和逐个点评见[第一轮实测记录](https://shortdramaskills.com/evals/round-1/)。
+Summary and methodology: [evals/](evals/) and [Round 1](https://shortdramaskills.com/en/evals/#round-1).
 
-## 定选题装哪个
+## Which skill to install for premises
 
-第二轮实测（2026-10-20）：11 个网文和短剧的选题 skill 和一个不装 skill 的对照组，给同一个以后能写网文、也能拍短剧的爽文故事定选题，各定 3 次；所有参赛者两两盲比，按积分排名。评审看的是交给 AI 拍出来，观众会不会一直看下去。两位 AI 评审（Opus 和 GPT）排出的前三名是同样三个 skill，三个都三次全赢了对照组：
+Round 2 (2026-10-20): 11 web novel and short drama premise skills and a control with no skill installed each chose a premise 3 times for the same kind of revenge-fantasy story, one that could become a web novel or a vertical short drama. Every entry was compared blind with every other and ranked by points. The reviewers ask whether viewers would keep watching once AI makes it. Both AI reviewers (Opus and GPT) put the same three skills on top, and all three beat the control in all 3 runs:
 
-| skill | 名次（Opus / GPT） | 适合 | 要注意 |
+| Skill | Place (Opus / GPT) | Good for | Watch out for |
 |---|---|---|---|
-| [Tomsawyerhu/Chinese-WebNovel-Skill](https://github.com/Tomsawyerhu/Chinese-WebNovel-Skill) | 1 / 2 | 少见的法律职业加身份翻转，一句话卖点就懂，爽点打在对手脸上 | 有一次是常见的扮猪吃虎；撑长篇有限 |
-| [lingfengQAQ/webnovel-writer](https://github.com/lingfengQAQ/webnovel-writer) | 2 / 3 | 金手指配有代价的规则，主角的缺点和能力绑在一起 | 三次都是头顶能看见数字一类；中段容易重复 |
-| [Hao0321/ai-short-drama](https://github.com/Hao0321/ai-short-drama) | 3 / 1 | 新意最强，异能都有规矩，钩子有画面 | 规矩把主角限得太被动，爽点来得慢 |
+| [Tomsawyerhu/Chinese-WebNovel-Skill](https://github.com/Tomsawyerhu/Chinese-WebNovel-Skill) | 1 / 2 | Rare legal jobs and reversals of status; pitches you get in one line; payoffs that land on the opponent's face | One run is the familiar hidden-expert formula; limited fuel for a long serial |
+| [lingfengQAQ/webnovel-writer](https://github.com/lingfengQAQ/webnovel-writer) | 2 / 3 | Powers with rules that cost something; the hero's flaw tied to the power | All 3 runs let the hero see numbers over people's heads; repetitive in the middle |
+| [Hao0321/ai-short-drama](https://github.com/Hao0321/ai-short-drama) | 3 / 1 | The freshest premises; powers with rules; hooks with strong images | The rules leave the hero too passive, so payoffs come slowly |
 
-前两个收在[小说清单](https://github.com/UnderleveledBuilder/awesome-novel-skills)里。本清单的 [0xsline/short-drama](https://github.com/0xsline/short-drama) 排第 4 / 第 7，法条用得巧，一句话卖点偏长。
+The first two are in the [novel list](https://github.com/UnderleveledBuilder/awesome-novel-skills/blob/main/README.en.md). From this list, [0xsline/short-drama](https://github.com/0xsline/short-drama) placed 4th / 7th: clever use of the law, but long pitches.
 
-这一轮的局限：
-- 不装 skill 的对照组，两位评审都排第 9，有 3 个 skill 排在它后面。
-- 沙箱不能联网，要先扫榜的两个 skill 没拿到榜单，排在最后几名。
-- 两位评审每对的结论，198 个里有 63 个不同，中间几名差得多。
-- 只测了 claude-opus-5-5 一个模型。
+Limits of this round:
+- Both reviewers placed the no-skill control 9th, with 3 skills below it.
+- There was no network, so the two skills that start by checking the charts had no chart data, and they placed near the bottom.
+- The two reviewers disagreed on 63 of 198 pair results, mostly in the middle of the table.
+- Only one model was tested: claude-opus-5-5.
 
-全过程和逐个点评见[第二轮实测记录](https://shortdramaskills.com/evals/round-2/)。
+Summary and methodology: [evals/](evals/) and [Round 2](https://shortdramaskills.com/en/evals/#round-2).
 
-## 写全剧骨架装哪个
+## Which skill to install for the series outline
 
-第三轮实测（2026-10-31）：前两轮的 20 个 skill 和一个不装 skill 的对照组，给同一张选题卡写 60 集短剧的全剧骨架（整部剧怎么走，不写分集大纲和剧本），各写 3 次；所有参赛者两两盲比，按积分排名。评审只被告知目标：照着骨架写下去、全部由 AI 拍出来以后，观众更可能追到最后。两位 AI 评审（Opus 和 GPT）都排进前五、也都排在对照组前面的有 4 个：
+Round 3 (2026-10-31): the 20 skills from the first two rounds and a control with no skill installed each wrote the whole-series outline for a 60-episode short drama from the same premise card (how the whole drama unfolds, no episode outlines or scripts), 3 times each. Every entry was compared blind with every other and ranked by points. The reviewers were only told the goal: once the outline is written up and made entirely by AI, are viewers more likely to watch to the end. Both AI reviewers (Opus and GPT) put these 4 in their top five and above the control:
 
-| skill | 名次（Opus / GPT） | 适合 | 要注意 |
+| Skill | Place (Opus / GPT) | Good for | Watch out for |
 |---|---|---|---|
-| [zhu5859243-free/hongguo-shortdrama-screenwriting](https://github.com/zhu5859243-free/hongguo-shortdrama-screenwriting) | 1 / 4 | 每 3 到 5 集一个回合，写明证据、反制和回合尾，评审认为能直接拆给 AI 逐集写；三次出稿稳定 | 后段关键证据来得巧，推理有跳步 |
-| [adoria111/emma-screenwriting-skills](https://github.com/adoria111/emma-screenwriting-skills) | 2 / 2 | 先定一套硬规则：证据阶梯、每次赢都要付代价、观众和女主各在第几集知道什么 | 中段推进慢，具体回合要自己补 |
-| [Tomsawyerhu/Chinese-WebNovel-Skill](https://github.com/Tomsawyerhu/Chinese-WebNovel-Skill) | 3 / 1 | 大卡点钉在具体集数，要求真换局，答案兑现得早 | 后段关键证据的来路要自己补 |
-| [lixiaoxiao9888-create/short-drama-factory](https://github.com/lixiaoxiao9888-create/short-drama-factory) | 4 / 5 | 约 3 集一回合，付费卡点清楚，评审认为适合直接交给 AI 逐集扩写 | 前 21 集反复证明观众早知道的替身，凶手亮底早 |
+| [zhu5859243-free/hongguo-shortdrama-screenwriting](https://github.com/zhu5859243-free/hongguo-shortdrama-screenwriting) | 1 / 4 | A round every 3 to 5 episodes with evidence, counter-move and round ending spelled out, which the reviewers judged ready to hand to AI episode by episode; steady across runs | Late key evidence arrives conveniently; some leaps in reasoning |
+| [adoria111/emma-screenwriting-skills](https://github.com/adoria111/emma-screenwriting-skills) | 2 / 2 | Hard rules first: an evidence ladder, a cost for every win, and when the audience and the heroine each learn what | Slow middle; you fill in the concrete rounds |
+| [Tomsawyerhu/Chinese-WebNovel-Skill](https://github.com/Tomsawyerhu/Chinese-WebNovel-Skill) | 3 / 1 | Big cliffhangers pinned to episodes, each one changing the game; answers pay off early | You supply where the late key evidence comes from |
+| [lixiaoxiao9888-create/short-drama-factory](https://github.com/lixiaoxiao9888-create/short-drama-factory) | 4 / 5 | A round about every 3 episodes, clear paywall points, which the reviewers judged ready for AI to expand episode by episode | Spends episodes 1–21 proving the impostor viewers already know about; reveals the killer early |
 
-两位评审都排在对照组后面的有 6 个，多是只写到段或幕的总纲，适合后面有编剧或 AI 逐集补细；本清单里的是 [catyiqian/qianqianwriting](https://github.com/catyiqian/qianqianwriting) 和 [eternityspring/shuohao-skills](https://github.com/eternityspring/shuohao-skills)。
+Both reviewers ranked 6 skills below the control. Most are top-level outlines that stop at sections or acts, useful when a screenwriter or AI fills in each episode afterwards; the ones in this list are [catyiqian/qianqianwriting](https://github.com/catyiqian/qianqianwriting) and [eternityspring/shuohao-skills](https://github.com/eternityspring/shuohao-skills).
 
-这一轮的局限：
-- 两位评审分歧比第二轮大，630 对里 332 对结论一致；其余 10 个 skill 两位评审看法不一，比如 ai-short-drama，Opus 排第 13，GPT 排第 3。
-- 只有一张选题卡（女频悬疑复仇），换个题材名次可能不同。
-- 有 10 份超了 3000 字的上限，截断后再评；去掉它们参与的场次重算，两位评审各自的前五名不变。
-- 只测了 claude-opus-5-5 一个模型。
-- 只评骨架本身，没测照着它往下写出来的剧本好不好。
+Limits of this round:
+- The two reviewers disagreed more than in round 2, agreeing on 332 of 630 pair results; on the other 10 skills they differ, for example Opus placed ai-short-drama 13th and GPT 3rd.
+- One premise card only (a female-led revenge mystery); another genre might rank differently.
+- 10 drafts went over the 3,000-character limit and were cut before judging; recounted without the comparisons they were in, each reviewer's top five stays the same.
+- Only one model was tested: claude-opus-5-5.
+- Only the outlines themselves were judged; this round did not test whether scripts written from them turn out well.
 
-全过程和逐个点评见[第三轮实测记录](https://shortdramaskills.com/evals/round-3/)。
+Summary and methodology: [evals/](evals/) and [Round 3](https://shortdramaskills.com/en/evals/#round-3).
 
-**图例**：🌟 精选 · 📝 提示词文件（非标准 skill）· 🧩 完整应用 · 🎬 适配的视频模型 · 💤 超过 180 天未更新 · 📦 已归档 · ⚠️ 仓库失效
+**Legend**: 🌟 featured · 📝 prompt files (not a standard skill) · 🧩 full app · 🎬 supported video models · 💤 not updated for 180+ days · 📦 archived · ⚠️ repo unavailable
 
-**让 agent 帮你挑**：这份清单也是一个 skill。运行 `npx skills add UnderleveledBuilder/awesome-short-drama-skills` 装上 short-drama-skill-finder，再问你的 agent「我用 Codex 做小说改编短剧，装哪个 skill？」。
+**Let your agent choose**: this list is also a skill. Run `npx skills add mistykoyalzoho/awesome-short-drama-skills` to install short-drama-skill-finder, then ask your agent "I use Codex to adapt novels into short dramas. Which skill should I install?"
 
 > [!NOTE]
-> 「人工核对」指核对过仓库说明、目录结构和分类，不等于实测过效果，实测对比见 [evals/](evals/)。skill 可能附带脚本，安装前请先读一遍它的 SKILL.md。
+> "Checked by hand" means the README, directory structure and classification were reviewed; it does not mean the output was tested. Side-by-side test tooling and premises live in [evals/](evals/). A skill may ship scripts, so read its SKILL.md before installing it.

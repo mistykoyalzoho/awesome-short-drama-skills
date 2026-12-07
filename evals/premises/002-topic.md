@@ -1,10 +1,10 @@
-# 002 · 选题
+# 002 · Story Concept
 
-给一个新的爽文故事定选题。这个故事以后可以写成网文，也可以拍成竖屏短剧。
+Develop a story concept for a new high-satisfaction, page-turning story that can later be written as a web novel or adapted into a vertical short drama.
 
-这一步只定选题，不写大纲和正文。
+At this stage, deliver only the story concept -- do not write an outline or full chapters/scripts.
 
-交付（写成文件，放在当前目录）：
+Deliverables (written as files in the current directory):
 
-1. 一句话卖点
-2. 选题说明：题材，写给谁看，主角和对手，核心冲突，开篇钩子，爽点从哪来，打算写多长、为什么撑得住
+1. One-line logline / selling pitch
+2. Concept brief: genre, target audience, protagonist and antagonist, core conflict, opening hook, where the emotional payoffs come from, intended length, and why the premise can sustain that length

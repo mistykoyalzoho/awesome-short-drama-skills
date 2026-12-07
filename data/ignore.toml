@@ -1,729 +1,729 @@
-# 看过但不收录的仓库。discover.py 会跳过这里的项目，避免重复审核。
+# Reviewed repositories excluded from the list. discover.py skips these entries to avoid re-reviewing them.
 
 [[ignored]]
 repo   = "hylarucoder/seedance-screenwriter-skills"
-reason = "只有一个极简的 Seedance 提示词，信息量不足"
+reason = "Contains only a single minimal Seedance prompt with insufficient substance"
 
 [[ignored]]
 repo   = "BaYue-SYJ/shuixian-manju-skills"
-reason = "派生自 shuohao-skills，与原版高度重合"
+reason = "Derived from shuohao-skills and heavily overlaps with the original"
 
 [[ignored]]
 repo   = "yuanming1/shuohao-skills"
-reason = "eternityspring/shuohao-skills 的 fork"
+reason = "Fork of eternityspring/shuohao-skills"
 
 [[ignored]]
 repo   = "tomatoparkdao/omniailab-ai-director"
-reason = "偏广告、宣传片、MV，不是短剧"
+reason = "Focused on ads, promo videos, and music videos rather than short dramas"
 
 [[ignored]]
 repo   = "Pluviobyte/video-production-skills"
-reason = "通用视频动效和片头，不是短剧"
+reason = "General video motion graphics and intros, not short dramas"
 
 [[ignored]]
 repo   = "aiskyhub/novel_to_comic"
-reason = "小说转漫画，不是漫剧"
+reason = "Novel-to-comic conversion, not comic dramas"
 
 [[ignored]]
 repo   = "nateherkai/hyperframes-student-kit"
-reason = "视频剪辑工具，不是短剧创作"
+reason = "Video editing tool, not short drama creation"
 
 [[ignored]]
 repo   = "zhaotoday/awesome-ai-video"
-reason = "AI 视频资源索引，已放在「相关资源」"
+reason = "AI video resource index; already listed under Related Resources"
 
-# 列表类：放进「相关资源」或不收
+# Curated lists: placed under Related Resources or excluded
 [[ignored]]
 repo   = "PAMPAS-Lab/awesome-ai-short-drama"
-reason = "AI 短剧资源列表（英文），已放在「相关资源」"
+reason = "AI short drama resource list (English); already listed under Related Resources"
 
 [[ignored]]
 repo   = "bestaidrama/awesome-ai-drama-generators"
-reason = "资源列表，收的是商业工具，不是 skill"
+reason = "Resource list of commercial tools, not a skill"
 
-# discover.py 首轮命中、但不属于短剧创作的项目
+# Matched in the first discover.py pass, but outside short drama creation
 [[ignored]]
 repo   = "lsdefine/GenericAgent"
-reason = "通用 agent 框架"
+reason = "General-purpose agent framework"
 
 [[ignored]]
 repo   = "op7418/guizang-product-video-skill"
-reason = "软件产品宣传片"
+reason = "Software product promo videos"
 
 [[ignored]]
 repo   = "nutllwhy/seedance-tvc-director"
-reason = "商业广告 TVC"
+reason = "Commercial TVC advertisements"
 
 [[ignored]]
 repo   = "huangbai-AI/post-production-skill"
-reason = "视频后期特效"
+reason = "Video post-production VFX"
 
 [[ignored]]
 repo   = "huangbai-AI/ai-motion-poster-skill"
-reason = "商业动态海报"
+reason = "Commercial motion posters"
 
 [[ignored]]
 repo   = "camilleroux/genart-skill"
-reason = "生成艺术"
+reason = "Generative art"
 
 [[ignored]]
 repo   = "HeyChengC/vibe-knowledge-film"
-reason = "知识类短视频"
+reason = "Educational knowledge short videos"
 
 [[ignored]]
 repo   = "liangdabiao/ecom-video-seedance-prompt"
-reason = "电商带货视频"
+reason = "E-commerce sales videos"
 
 [[ignored]]
 repo   = "xianyu110/ecommerce-video-skills"
-reason = "电商短视频"
+reason = "E-commerce short videos"
 
 [[ignored]]
 repo   = "wangcanyu/daihuo-fanpai"
-reason = "带货短视频"
+reason = "Product-selling short videos"
 
 [[ignored]]
 repo   = "ChangWenC/understanding-ladder"
-reason = "学习讲解内容"
+reason = "Educational explainer content"
 
 [[ignored]]
 repo   = "appautomaton/presentation"
-reason = "演示文稿"
+reason = "Slide presentations"
 
 [[ignored]]
 repo   = "nutllwhy/whiteboard-book-video-skill"
-reason = "拆书类短视频"
+reason = "Book-summary short videos"
 
 [[ignored]]
 repo   = "liyupi/ai-desktop-outfit-video"
-reason = "换装短视频"
+reason = "Outfit-swap short videos"
 
 [[ignored]]
 repo   = "aipauloshimas/kinetic-multicam"
-reason = "口播视频"
+reason = "Talking-head videos"
 
 [[ignored]]
 repo   = "engenheirodevideo/get-brolls"
-reason = "B-roll 素材管理"
+reason = "B-roll footage management"
 
 [[ignored]]
 repo   = "M4St3r0/hongguo-downloader"
-reason = "下载红果短剧的工具，不是创作，且涉及版权"
+reason = "Tool for downloading Hongguo short dramas; not for creation and raises copyright concerns"
 
 [[ignored]]
 repo   = "LucianaiB2004/novel-fan-graph"
-reason = "小说阅读辅助工具，不是创作"
+reason = "Novel reading companion tool, not for creation"
 
-# 第二轮候选审核（2026-10-13）
+# Second-round candidate review (2026-10-13)
 
 [[ignored]]
 repo   = "0xS4N4TG/papercut-explainer"
-reason = "剪纸风讲解短视频，不是短剧"
+reason = "Papercut-style explainer short videos, not short dramas"
 
 [[ignored]]
 repo   = "RinDig/lecture-deck-skill"
-reason = "课件演示"
+reason = "Lecture slide decks"
 
 [[ignored]]
 repo   = "smwbev/framewright"
-reason = "用代码生成的动效短视频，不是短剧"
+reason = "Code-generated motion-graphics short videos, not short dramas"
 
 [[ignored]]
 repo   = "tttg2010/tj-short"
-reason = "短剧带货视频"
+reason = "Short-drama-style e-commerce promo videos"
 
 [[ignored]]
 repo   = "wubin1836/ai-hive-agent-skills"
-reason = "通用 skill 大合集"
+reason = "General-purpose skill mega-collection"
 
 [[ignored]]
 repo   = "Win-Hao/knowledge-video"
-reason = "知识讲解视频"
+reason = "Knowledge explainer videos"
 
 [[ignored]]
 repo   = "qingyabailu-git/SketchNarrator"
-reason = "手绘讲解视频"
+reason = "Hand-drawn explainer videos"
 
 [[ignored]]
 repo   = "mikefutia/ad-multiplier"
-reason = "视频广告"
+reason = "Video ads"
 
 [[ignored]]
 repo   = "justynberk/reel-kit"
-reason = "口播视频"
+reason = "Talking-head videos"
 
 [[ignored]]
 repo   = "LeeYudok/doksam-skills"
-reason = "UX/UI 设计"
+reason = "UX/UI design"
 
 [[ignored]]
 repo   = "erduo1998-cell/video-script-builder"
-reason = "逐字稿转讲解视频分镜"
+reason = "Converts verbatim transcripts into explainer video storyboards"
 
 [[ignored]]
 repo   = "ouerf-man/kinetic-editorial-skill"
-reason = "字幕动效短视频"
+reason = "Kinetic-typography subtitle short videos"
 
 [[ignored]]
 repo   = "124zhe/xigua-msvideo-skill"
-reason = "YouTube 解说类视频"
+reason = "YouTube commentary videos"
 
 [[ignored]]
 repo   = "Fixed-Seed/game-changer"
-reason = "游戏 mod 工具"
+reason = "Game modding tool"
 
 [[ignored]]
 repo   = "hanyangcg/video-story-clip"
-reason = "电影切条二创，涉及版权"
+reason = "Movie clip re-editing/recaps; raises copyright concerns"
 
 [[ignored]]
 repo   = "alphaparkinc/genpark-personalized-video-sales-outreach-script-planner-skill"
-reason = "销售外联视频"
+reason = "Sales outreach videos"
 
 [[ignored]]
 repo   = "LuZhong-Li/vibe-knowledge-video-skill"
-reason = "科普短视频"
+reason = "Science explainer short videos"
 
 [[ignored]]
 repo   = "CzzzzzzJ/omi"
-reason = "小红书图文"
+reason = "Xiaohongshu image-and-text posts"
 
 [[ignored]]
 repo   = "NewTurn2017/make-awesome-video"
-reason = "产品发布动效视频"
+reason = "Product launch motion-graphics videos"
 
 [[ignored]]
 repo   = "zsy2099/shuohao-skills"
-reason = "eternityspring/shuohao-skills 的镜像"
+reason = "Mirror of eternityspring/shuohao-skills"
 
 [[ignored]]
 repo   = "lixiaoxiao9888-create/manju-laoli-skill-legacy"
-reason = "已收录的 manju-laoli-skill 的旧版归档"
+reason = "Legacy archive of the already-listed manju-laoli-skill"
 
 [[ignored]]
 repo   = "LiChangZheng10086/doyin_ai_video"
-reason = "抖音无水印下载工具，涉及版权"
+reason = "Watermark-free Douyin video downloader; raises copyright concerns"
 
 [[ignored]]
 repo   = "ssamba1/untell"
-reason = "AI 检测器审计工具，不是创作"
+reason = "AI detector auditing tool, not for creation"
 
 [[ignored]]
 repo   = "ChrisChen667788/wind-comic"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 依赖应用代码"
+reason = "Full application below the platform threshold (>=1k stars); skill depends on app code"
 
 [[ignored]]
 repo   = "anymouschina/TapCanvas"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 绑定应用工具"
+reason = "Full application below the platform threshold (>=1k stars); skill is tied to app tools"
 
 [[ignored]]
 repo   = "UllrAI/CineGen-ShortDrama"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "Swayingleaves/novanova-studio"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "xeronsh/openOii"
-reason = "LangGraph 演示应用，未到平台收录门槛（≥1k★）"
+reason = "LangGraph demo application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "jeffstric/ZJT"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 绑定应用工具"
+reason = "Full application below the platform threshold (>=1k stars); skill is tied to app tools"
 
 [[ignored]]
 repo   = "Tenney95/AI-Canvas-tauri"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "XiakeMan777/xiakeman-ai-short-drama"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "Agions/novella"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "ageerle/ruoyi-drama"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 多为他人改编"
+reason = "Full application below the platform threshold (>=1k stars); skills are mostly adapted from others"
 
 [[ignored]]
 repo   = "yfge/ai-video-studio"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 仅开发测试用"
+reason = "Full application below the platform threshold (>=1k stars); skill is only for dev testing"
 
 [[ignored]]
 repo   = "RenderTool/infinite-canvas-zeroexo"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 为内部提示词"
+reason = "Full application below the platform threshold (>=1k stars); skill consists of internal prompts"
 
 [[ignored]]
 repo   = "robiteame/easy_comic_agent"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "IvenKooLab/comfy-agent"
-reason = "ComfyUI 桌面应用，未到平台收录门槛（≥1k★）"
+reason = "ComfyUI desktop application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "bo961386926/manga-studio"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "wanglongxiao/seedance-drama-maker"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "xxx-888/super_gen"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "JerrIsTheBesta/AI-Short-Drama-Studio"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 为内部提示词"
+reason = "Full application below the platform threshold (>=1k stars); skill consists of internal prompts"
 
 [[ignored]]
 repo   = "ajoesoft/ai0-video-creator"
-reason = "通用视频桌面应用，未到平台收录门槛（≥1k★）"
+reason = "General-purpose desktop video app below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "dc-tw/ai-video-drama-platform"
-reason = "早期后端骨架，未到平台收录门槛（≥1k★）"
+reason = "Early-stage backend skeleton below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "appolloqin/huohuo-drama"
-reason = "完整应用，未到平台门槛（≥1k★）；skill 绑定应用工具"
+reason = "Full application below the platform threshold (>=1k stars); skill is tied to app tools"
 
 [[ignored]]
 repo   = "lnblfkj-del/Dralo-Studio"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "jnMetaCode/openshorts"
-reason = "以口播科普短视频为主，SKILL.md 只是应用操作说明"
+reason = "Focused on talking-head science explainer shorts; SKILL.md is just an app usage guide"
 
 [[ignored]]
 repo   = "LetMeHappyCode/auto-video-agent"
-reason = "SRT 旁白配插画拼接成片，属图文解说类视频"
+reason = "Stitches SRT narration with illustrations into videos; slideshow/explainer format"
 
 [[ignored]]
 repo   = "sjh00/minimax-h3-storyboard-prompt-skills"
-reason = "MiniMax 官方 H3 skill 的中文化派生"
+reason = "Chinese-localized derivative of MiniMax's official H3 skill"
 
 [[ignored]]
 repo   = "pipkinashcroft2/seedance-2-0-skill-codex"
-reason = "批量推广号，仅 API 调用流程"
+reason = "Bulk promotional account; contains only an API invocation workflow"
 
 [[ignored]]
 repo   = "rutherfordcairn/seedance-2-0-skill"
-reason = "批量推广号，与另两个同名仓库同模板"
+reason = "Bulk promotional account using the same template as two similarly named repos"
 
 [[ignored]]
 repo   = "sebastianwolfe4/seedance-2-0-agent-skill"
-reason = "批量推广号，仅 API 调用示例"
+reason = "Bulk promotional account; contains only API call examples"
 
 [[ignored]]
 repo   = "whystrohm/shotkit"
-reason = "品牌内容分镜，偏品牌宣传和创始人讲解"
+reason = "Brand content storyboarding focused on brand promos and founder explainers"
 
 [[ignored]]
 repo   = "buluslan/seedance-video-script"
-reason = "面向电商带货等商业视频的 Seedance 提示词"
+reason = "Seedance prompts geared toward e-commerce and commercial videos"
 
 [[ignored]]
 repo   = "mightyhuman101/seedance2-skill"
-reason = "照搬 dexhunter/seedance2-skill 并诱导下载可疑 zip"
+reason = "Copies dexhunter/seedance2-skill and lures users into downloading a suspicious zip file"
 
 [[ignored]]
 repo   = "DSeaStar/awesome-kling"
-reason = "Kling 提示词合集，多摘自 X，无 skill 或工作流"
+reason = "Collection of Kling prompts mostly curated from X; no skill or workflow"
 
 [[ignored]]
 repo   = "Susanzz101/Susan-AI-Video-Prompt-skill"
-reason = "吃播、口播带货、产品演示等电商视频提示词"
+reason = "E-commerce video prompts for mukbang, talking-head sales, and product demos"
 
 [[ignored]]
 repo   = "lincwang123-bot/seedance-video-workflow"
-reason = "旁白驱动的纪录/品牌/解说短片流水线，不是短剧"
+reason = "Voiceover-driven documentary, brand, and explainer short-film pipeline; not short dramas"
 
 [[ignored]]
 repo   = "ZC89757/story-claw"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "AveQY/comic-script-generator"
-reason = "以漫画分镜和轻小说为主，短剧只是附带路线"
+reason = "Focused on comic storyboards and light novels; short dramas are only a side path"
 
 [[ignored]]
 repo   = "RICKY556677/ai-film-skills"
-reason = "主要 skill 搬运自 Higgsfield 公开文件，未注明来源"
+reason = "Core skills copied from public Higgsfield files without attribution"
 
 [[ignored]]
 repo   = "zhangxiansheng-888/chuanzhang-ai-shortdrama-skills"
-reason = "shuohao-skills 改名换品牌的派生版"
+reason = "Rebranded derivative of shuohao-skills"
 
 [[ignored]]
 repo   = "Mdz-Bigdata/short-drama"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "daguaid341-cpu/write-30-second-storyboards"
-reason = "视频流程须远程授权才能用，制作模块打包自 shuohao"
+reason = "Video workflow requires remote authorization to run; production module is repackaged from shuohao"
 
 [[ignored]]
 repo   = "iPythoning/ai-video-studio"
-reason = "通用视频生成剪辑工具，偏产品宣传，短剧方法搬自火宝"
+reason = "General video generation/editing tool leaning toward product promos; short-drama workflow copied from huobao"
 
 [[ignored]]
 repo   = "LaplaceYoung/dsh-directorx"
-reason = "完整应用（DSH 插件），未到平台门槛（≥1k★）"
+reason = "Full application (DSH plugin) below the platform threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "ZeroLu/Ultimate-AI-Media-Generator-Skill"
-reason = "付费 API 封装，漫剧部分仅一段模板"
+reason = "Paid API wrapper; comic-drama portion is just a single template"
 
 [[ignored]]
 repo   = "maosika-ai/reshot"
-reason = "视频转深度/骨架控制视频的 Python 工具，不是 skill"
+reason = "Python tool for converting video to depth/pose control video; not a skill"
 
 [[ignored]]
 repo   = "moudanji/NAI5-SKILL"
-reason = "NovelAI 插画/漫画提示词，非漫剧；主打版权角色同人"
+reason = "NovelAI illustration/comic prompts rather than comic dramas; centered on copyrighted character fanart"
 
 [[ignored]]
 repo   = "dengzi008/DramaLens"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "sonlovinbot/Muse-animated-short-film"
-reason = "越南语动画短片流程，绑定 Muse AI 平台 CLI"
+reason = "Vietnamese animated short-film workflow tied to the Muse AI platform CLI"
 
 [[ignored]]
 repo   = "cxm947/xige_screen"
-reason = "下载影视片段并克隆原演员音色做二创，涉版权与真人"
+reason = "Downloads film/TV clips and clones actors' voices for derivative videos; copyright and likeness concerns"
 
 [[ignored]]
 repo   = "pireel/pireel-agent"
-reason = "剪辑 SaaS 的 MCP 插件，主打口播剪辑"
+reason = "MCP plugin for a video-editing SaaS focused on talking-head edits"
 
 [[ignored]]
 repo   = "avenoxai/higgsfield-studio"
-reason = "Higgsfield 调用封装，主打广告、电商与营销视频"
+reason = "Higgsfield API wrapper focused on ads, e-commerce, and marketing videos"
 
 [[ignored]]
 repo   = "FrameCoreWorks/framecore-works-codex-chatgpt-workflow-kit"
-reason = "通用创意生产流程，主打广告/电商/MV，不针对短剧"
+reason = "General creative production workflow focused on ads, e-commerce, and MVs rather than short dramas"
 
-# 补审 discover.py 没搜到的高星项目（2026-10-18）
+# Supplemental review of high-star projects missed by discover.py (2026-10-18)
 
 [[ignored]]
 repo   = "freestylefly/director_ai"
-reason = "漫剧 App：README 现为 Vite 模板加赞助广告，没写用途和安装方法；无许可证，图像视频接口写死赞助商中转站"
+reason = "Comic drama app: README is just a Vite template plus sponsor ads with no usage or setup instructions; no license, and image/video endpoints are hardcoded to a sponsor API proxy"
 
 [[ignored]]
 repo   = "NarratorAI-Studio/narrator-ai-cli-skill"
-reason = "电影/短剧解说视频，不是短剧创作；本体是自家付费解说 API 的调用说明，Key 需联系索取"
+reason = "Movie/short-drama recap commentary videos, not short drama creation; essentially docs for its own paid narration API requiring manual contact for a key"
 
-# 11-16 候选 issue
+# 11-16 candidate issues
 
 [[ignored]]
 repo   = "xuliang2024/minitv"
-reason = "短剧分发平台（CMS + H5 + App），管发行不管创作"
+reason = "Short drama distribution platform (CMS + H5 + App) for publishing, not creation"
 
 [[ignored]]
 repo   = "iart-ai/explainer-video-skills"
-reason = "讲解视频（产品讲解、年度回顾），不是短剧"
+reason = "Explainer videos (product walkthroughs, year-in-review), not short dramas"
 
 [[ignored]]
 repo   = "hyhy111/game-assets-maker"
-reason = "把视频转成游戏动画帧的工具，不是短剧"
+reason = "Tool for converting video into game animation frames, not short dramas"
 
 [[ignored]]
 repo   = "mileson/chaojifeng-video-content-creator"
-reason = "中文口播视频制作（口播清理、字幕、动效），不是短剧"
+reason = "Chinese talking-head video production (speech cleanup, subtitles, motion graphics), not short dramas"
 
 [[ignored]]
 repo   = "howoneai/xiaolin-explainer-packaging"
-reason = "讲解视频包装，不是短剧"
+reason = "Explainer video packaging, not short dramas"
 
 [[ignored]]
 repo   = "hyyyyyyz/dramai"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "vargHQ/skills"
-reason = "通用 AI 视频合集，主打 UGC 广告、产品和音乐视频"
+reason = "General AI video skill collection focused on UGC ads, product videos, and music videos"
 
 [[ignored]]
 repo   = "SallyRS/video-director"
-reason = "动效短视频（设计稿到渲染），不是短剧"
+reason = "Motion-graphics short videos (design mockups to render), not short dramas"
 
 [[ignored]]
 repo   = "PineComputer/pine-drama-studio"
-reason = "完整应用（桌面工作室），未到平台收录门槛（≥1k★）"
+reason = "Full application (desktop studio) below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "Shenchangxin/yoyo"
-reason = "通用本地 agent 工作台，不是短剧"
+reason = "General-purpose local agent workbench, not short dramas"
 
 [[ignored]]
 repo   = "niobium617/prompt-reverse-engineer-skill"
-reason = "通用多模态提示词逆向，不针对短剧"
+reason = "General multimodal prompt reverse engineering, not specific to short dramas"
 
 [[ignored]]
 repo   = "HengryLiang/dsh-plugin-ai-drama"
-reason = "完整应用（DSH 插件），未到平台门槛（≥1k★）；随包技能要调用插件自己的 drama_* 工具"
+reason = "Full application (DSH plugin) below the platform threshold (>=1k stars); bundled skill calls the plugin's own drama_* tools"
 
 [[ignored]]
 repo   = "beatra-ai/ai-storyboard-generator-skill"
-reason = "Beatra 付费出图服务的调用 skill，分镜只出几张关键帧，也面向广告"
+reason = "Skill wrapper for Beatra's paid image-generation service; generates only a few keyframes and also targets ads"
 
 [[ignored]]
 repo   = "beatra-ai/viral-video-remake-skill"
-reason = "Beatra 付费生成服务的调用 skill，翻拍爆款短视频，不是短剧"
+reason = "Skill wrapper for Beatra's paid generation service for remaking viral short videos, not short dramas"
 
 [[ignored]]
 repo   = "beatra-ai/ai-video-generator-skill"
-reason = "Beatra 付费生成服务的调用 skill，通用视频生成"
+reason = "Skill wrapper for Beatra's paid generation service for general-purpose video generation"
 
 [[ignored]]
 repo   = "beatra-ai/ai-media-generator-skill"
-reason = "Beatra 付费生成服务的调用 skill，通用图片、视频、音乐生成"
+reason = "Skill wrapper for Beatra's paid generation service for general image, video, and music generation"
 
 [[ignored]]
 repo   = "beatra-ai/talking-avatar-video-skill"
-reason = "Beatra 付费生成服务的调用 skill，数字人口播"
+reason = "Skill wrapper for Beatra's paid generation service for digital human talking-head videos"
 
 [[ignored]]
 repo   = "shiroonigami23-ui/Dungeon-king"
-reason = "Unity 游戏，不是短剧"
+reason = "Unity game, not short dramas"
 
 [[ignored]]
 repo   = "lihaifeng01/huobao-drama"
-reason = "已收录的 chatfire-AI/huobao-drama 的复制版，加了 API 中转站推广"
+reason = "Copy of the already-listed chatfire-AI/huobao-drama with added API proxy promotion"
 
 [[ignored]]
 repo   = "Lxcardoza993/lynx-awesome-video-prompts"
-reason = "AI 视频提示词仓库清单，资源清单不是 skill"
+reason = "Directory of AI video prompt repositories; a resource list, not a skill"
 
 [[ignored]]
 repo   = "DU8866-nice/awesome-ai-drama"
-reason = "AI 短剧开源工具清单，资源清单不是 skill"
+reason = "Directory of open-source AI short drama tools; a resource list, not a skill"
 
 [[ignored]]
 repo   = "teen-boop/AiProductionPipeline"
-reason = "通用 AI 影视与广告制作合集，广告、宣传片占大头，不针对短剧"
+reason = "General AI film and advertising production collection; mostly ads and promos, not short-drama focused"
 
 [[ignored]]
 repo   = "rogerwu188/qingshan-short-drama-production-line"
-reason = "完整应用（Python 引擎加发行），未到平台收录门槛（≥1k★）"
+reason = "Full application (Python engine plus distribution) below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "echoD886/dramacanvas-ai-filmmaking-mcp"
-reason = "DramaCanvas 付费 SaaS 的 MCP 接入说明，没有 skill"
+reason = "MCP integration guide for the paid DramaCanvas SaaS; contains no skill"
 
 [[ignored]]
 repo   = "konka0812/narrated-explainer-video"
-reason = "口播科普动画，不是短剧"
+reason = "Narrated science explainer animations, not short dramas"
 
 [[ignored]]
 repo   = "suiyang-meta/sui-motion-graphic-reel"
-reason = "动效 Reel，不是短剧"
+reason = "Motion-graphics reels, not short dramas"
 
 [[ignored]]
 repo   = "mattvideoproductions/MVP-Prompts"
-reason = "YouTube 频道的通用 AI 图像视频提示词，不针对短剧"
+reason = "General AI image and video prompts for a YouTube channel, not specific to short dramas"
 
 [[ignored]]
 repo   = "Yf040528/video-recreation-skill"
-reason = "电商爆款视频二创，不是短剧"
+reason = "E-commerce viral video remakes, not short dramas"
 
 [[ignored]]
 repo   = "ymh3753201/ai-commerce-video"
-reason = "电商产品视频，不是短剧"
+reason = "E-commerce product videos, not short dramas"
 
 [[ignored]]
 repo   = "pengzhan00/story-agent-system"
-reason = "完整应用（本地 Ollama 多 agent 系统），未到平台收录门槛（≥1k★）"
+reason = "Full application (local Ollama multi-agent system) below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "BRPLia/dramas-reales-skill"
-reason = "西班牙语、公式写死的真人道德小短剧，靠操作 Google Flow 网页出片"
+reason = "Spanish-language, rigidly formulaic live-action morality skits rendered by driving the Google Flow web UI"
 
 [[ignored]]
 repo   = "mileson/chaojifeng-video-design"
-reason = "产品宣传、音乐视频的视频设计方法，不是短剧"
+reason = "Video design methodology for product promos and music videos, not short dramas"
 
 [[ignored]]
 repo   = "sonlovinbot-team/Muse-animated-short-film"
-reason = "越南语动画短片流程，绑定 Muse AI 平台 CLI（原 sonlovinbot/Muse-animated-short-film）"
+reason = "Vietnamese animated short-film workflow tied to the Muse AI platform CLI (formerly sonlovinbot/Muse-animated-short-film)"
 
 [[ignored]]
 repo   = "charliewwdev/OpenMontage"
-reason = "完整应用（自部署网页工作室），未到平台收录门槛（≥1k★）"
+reason = "Full application (self-hosted web studio) below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "10291124jcjc-dotcom/ai-fable-series"
-reason = "动物寓言科普栏目：拆穿生活习惯和广告套路，剧情只是讲知识的外壳"
+reason = "Animal-fable educational series debunking daily habits and ad gimmicks; story is just a wrapper for trivia"
 
 [[ignored]]
 repo   = "10291124jcjc-dotcom/ai-science-series"
-reason = "科普解说栏目，剧情只是讲知识的外壳"
+reason = "Science explainer series where story is just a wrapper for educational content"
 
 [[ignored]]
 repo   = "10291124jcjc-dotcom/cleopatra-modern-life"
-reason = "写死埃及艳后一个人物的搞笑栏目，换个题材就用不上"
+reason = "Comedy series hardcoded to a single character (Cleopatra); not reusable for other themes"
 
 [[ignored]]
 repo   = "hubooooooo/shortfilm-agent"
-reason = "AIGC 生产应用底座，主打电商广告、文旅等多行业，未到平台门槛（≥1k★）"
+reason = "AIGC production app base targeting e-commerce ads, tourism, and other industries; below the platform threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "miles990/video-gif-studio"
-reason = "动画 GIF 和游戏精灵图，不是短剧"
+reason = "Animated GIFs and game sprites, not short dramas"
 
 [[ignored]]
 repo   = "lizeping-hub/frameharbor-studio"
-reason = "电商素材和短剧的静态展示页加本地应用，未到平台门槛（≥1k★）"
+reason = "Static showcase page plus local app for e-commerce assets and short dramas; below the platform threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "yubowen123/AIYOU_open-ai-video-drama-generator"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "Agions/kineo"
-reason = "完整应用，未到平台收录门槛（≥1k★）"
+reason = "Full application below the platform inclusion threshold (>=1k stars)"
 
 [[ignored]]
 repo   = "junjamrk/OpenCinema"
-reason = "仓库已删除或改为私有（11-16 打开是 404）"
+reason = "Repository deleted or made private (returned 404 on 11-16)"
 
 [[ignored]]
 repo   = "Akillll-DuoHe/fy-code-animation"
-reason = "文案转代码动画（Remotion/Canvas），不是短剧"
+reason = "Script-to-code animation (Remotion/Canvas), not short dramas"
 
 [[ignored]]
 repo   = "JayceHuang/jayce-recast-video-dgx"
-reason = "在已有视频里换人，不是短剧创作"
+reason = "Character replacement in existing videos, not short drama creation"
 
 [[ignored]]
 repo   = "ouxxyy/ouba-classmate"
-reason = "求职工具合集，不是短剧"
+reason = "Job-hunting tool collection, not short dramas"
 
 [[ignored]]
 repo   = "hugohung/jd-ai-short-drama-libtv"
-reason = "只是把京东剧本助手的产出搬进 LibTV 画布的自动化，绑定这两个平台"
+reason = "Automation that merely copies JD Script Assistant outputs into LibTV canvas; locked to those two platforms"
 
 [[ignored]]
 repo   = "TakeOff-Team/claude-shortform-video-editor"
-reason = "口播视频剪辑"
+reason = "Talking-head video editing"
 
 [[ignored]]
 repo   = "obie/slopcore"
-reason = "AI 音乐 MV"
+reason = "AI music videos"
 
 [[ignored]]
 repo   = "mickyyang-1407/diy-audiobook"
-reason = "有声书和广播剧，不是短剧"
+reason = "Audiobooks and audio dramas, not short dramas"
 
 [[ignored]]
 repo   = "kaomei/hand-drawn-video-prompts"
-reason = "口播文案转手绘解说短视频（财经、科普），不是短剧"
+reason = "Converts talking-head scripts into hand-drawn explainer shorts (finance, science), not short dramas"
 
 [[ignored]]
 repo   = "VanGong1999/juben"
-reason = "完整应用，未到平台收录门槛（≥1k★）；随包 skill 是应用内的规则卡"
+reason = "Full application below the platform inclusion threshold (>=1k stars); bundled skills are in-app rule cards"
 
 [[ignored]]
 repo   = "charlesdove977/UGC-Factory"
-reason = "UGC 视频广告"
+reason = "UGC video ads"
 
 [[ignored]]
 repo   = "VanGong1999/skills"
-reason = "剧本资料库（PDF 剧本和拉片笔记），不是 skill"
+reason = "Screenplay reference archive (PDF scripts and film-breakdown notes), not a skill"
 
 [[ignored]]
 repo   = "Win-Hao/music-mv"
-reason = "代码画的音乐 MV，不是短剧"
+reason = "Code-rendered music videos, not short dramas"
 
 [[ignored]]
 repo   = "imMamdouhaboammar/designly"
-reason = "商业美术指导与设计，主打广告"
+reason = "Commercial art direction and design focused on advertising"
 
 [[ignored]]
 repo   = "crawfordxx/xiaoma-director"
-reason = "已归档，并入通用设计合集 xiaoma-design-master"
+reason = "Archived and merged into the general design collection xiaoma-design-master"
 
 [[ignored]]
 repo   = "AML1969/Paspartu"
-reason = "Hermes 助手的 Docker 部署，不是短剧"
+reason = "Docker deployment for the Hermes assistant, not short dramas"
 
 [[ignored]]
 repo   = "xianyu110/awesome-seedance-2.5"
-reason = "汇总已收录的 AtlasCloudAI、LearnPrompt 等提示词库；12 个 skill 是单个案例模板"
+reason = "Aggregates already-listed prompt libraries such as AtlasCloudAI and LearnPrompt; the 12 skills are single-case templates"
 
 [[ignored]]
 repo   = "ArmaniGustafsson016225/-virtual-card-usdt-autonomous-short-drama-multimodal-omni-vcc"
-reason = "只有一页 README，内容是推销虚拟卡和 USDT 支付服务，没有 skill 或代码"
+reason = "Single-page README promoting virtual cards and USDT payment services; no skill or code"
 
 [[ignored]]
 repo   = "jjjjjinshan/aigc-drama-workflow"
-reason = "与已收录的 zenstory-ai/drama-skills 高度重合（10 个 skill 和校验脚本同名），主要多一个 Google Flow 出口"
+reason = "Heavily overlaps with the already-listed zenstory-ai/drama-skills (10 skills and validation scripts share the same names), mainly adding a Google Flow output"
 
 [[ignored]]
 repo   = "annalyseg805-blip/aisee-comic-to-drama"
-reason = "依赖作者自己的 bitahub/RunningHub 工作流，写死了节点编号，离开这些工作流用不上"
+reason = "Depends on the author's own bitahub/RunningHub workflows with hardcoded node IDs; unusable without them"
 
 [[ignored]]
 repo   = "Vallykrie/short-drama-finder-skill"
-reason = "帮观众找短剧全集和观看渠道，不是创作"
+reason = "Helps viewers find full short-drama episodes and streaming sources, not for creation"
 
 [[ignored]]
 repo   = "JularDepick/Agent-Video-Driver.SKILL"
-reason = "代码逐帧生成的动效视频（科普、产品宣传、数据动画），不是短剧"
+reason = "Frame-by-frame code-generated motion videos (science explainers, product promos, data animations), not short dramas"
 
 [[ignored]]
 repo   = "YYC-Cube/YYC3-AI-Family-Comic-Drama"
-reason = "漫剧生产系统的方案文档和展示页，没有可装的 skill"
+reason = "Architecture docs and showcase page for a comic-drama production system; no installable skill"
 
 [[ignored]]
 repo   = "zeative/motion-educator"
-reason = "教育讲解视频（代码动画），不是短剧"
+reason = "Educational explainer videos (code-generated animation), not short dramas"
 
 [[ignored]]
 repo   = "precious112/demo-director"
-reason = "产品演示视频，不是短剧"
+reason = "Product demo videos, not short dramas"
 
 [[ignored]]
 repo   = "Pardesco/algorithmic-art-skill"
-reason = "算法生成艺术，不是短剧"
+reason = "Algorithmic generative art, not short dramas"
 
 [[ignored]]
 repo   = "jdrurka/explainer-skill"
-reason = "讲解视频，不是短剧"
+reason = "Explainer videos, not short dramas"
 
 [[ignored]]
 repo   = "kuaizengji/beat-promo-director"
-reason = "卡点动态字幕宣传片，不是短剧"
+reason = "Beat-synced kinetic-typography promo videos, not short dramas"
 
 [[ignored]]
 repo   = "wiroai/Wiro-Skills"
-reason = "Wiro AI 付费生成服务的调用 skill，通用图片、视频、音乐、3D 生成，不针对短剧"
+reason = "Skill wrapper for Wiro AI's paid generation service covering general image, video, music, and 3D generation; not specific to short dramas"
 
 [[ignored]]
 repo   = "zenstory-ai/zenstory"
-reason = "完整写作应用，未到平台收录门槛（≥1k★）；随包 skill 是操作 ZenStory 云端项目的 CLI 说明"
+reason = "Full writing application below the platform inclusion threshold (>=1k stars); bundled skill is a CLI guide for ZenStory cloud projects"
 
 [[ignored]]
 repo   = "liangdabiao/dsh-realman-studio"
-reason = "完整应用（DSH 插件），未到平台门槛（≥1k★）；随包 skill 是已收录的 seedance-storyboard-generator-realman 的快照"
+reason = "Full application (DSH plugin) below the platform threshold (>=1k stars); bundled skill is a snapshot of the already-listed seedance-storyboard-generator-realman"
 
 [[ignored]]
 repo   = "partjava/VideoAgent"
-reason = "完整应用（LangGraph 多智能体制片系统），未到平台门槛（≥1k★），没有 skill"
+reason = "Full application (LangGraph multi-agent production system) below the platform threshold (>=1k stars); contains no skill"
 
 [[ignored]]
 repo   = "vargHQ/awesome-ai-video-agents"
-reason = "AI 视频资源合集，不是 skill"
+reason = "AI video resource collection, not a skill"
 
 [[ignored]]
 repo   = "bbroot/reels-script-studio"
-reason = "15 秒通用短视频脚本（种草、科普、Vlog 等），不是短剧"
+reason = "General 15-second short-video scripts (product recs, science explainers, vlogs, etc.), not short dramas"

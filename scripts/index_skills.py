@@ -1,8 +1,8 @@
-"""读取每个收录仓库里的 SKILL.md，把 frontmatter 的 name / description 写入 data/skill_index.json，供网站的项目页使用。
+"""Fetch SKILL.md frontmatter (name and description) from each listed repo into data/skill_index.json for website project pages.
 
-用法：
-  python3 scripts/index_skills.py                  # 全部仓库
-  python3 scripts/index_skills.py --only a/b c/d   # 只更新指定仓库
+Usage:
+  python3 scripts/index_skills.py                  # all listed repos
+  python3 scripts/index_skills.py --only a/b c/d   # update specific repos only
 """
 
 from __future__ import annotations
@@ -20,13 +20,13 @@ import urllib.request
 from lib import DATA, NotFound, gh_get, has_token, load_meta, load_valid
 
 INDEX_PATH = DATA / "skill_index.json"
-MAX_PER_REPO = 40   # 单个仓库最多记录这么多个 skill，其余只计数
+MAX_PER_REPO = 40   # Store details for at most this many skills per repo; count the rest
 DESC_MAX = 300
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
-    """只解析 name 和 description 两个字段，支持引号、> / | 块和缩进续行。"""
-    text = text.lstrip("﻿")
+    """Parse name and description fields from YAML frontmatter, supporting quotes, > / | blocks, and indented continuations."""
+    text = text.lstrip("\ufeff")
     m = re.match(r"^---\s*\n(.*?)\n---\s*(\n|$)", text, re.S)
     if not m:
         return {}
@@ -54,7 +54,7 @@ def parse_frontmatter(text: str) -> dict[str, str]:
 
 
 def skill_paths(full_name: str, branch: str, prefixes: list[str] | None = None) -> tuple[list[str], int]:
-    """返回去重后的 SKILL.md 路径（同名目录只取最短路径）和总数。prefixes 非空时只看这些目录。"""
+    """Return deduplicated SKILL.md paths (shortest path per folder name) and total count. Restrict to prefixes if provided."""
     try:
         tree = gh_get(f"repos/{full_name}/git/trees/{branch}?recursive=1")
     except NotFound:
@@ -74,7 +74,7 @@ def skill_paths(full_name: str, branch: str, prefixes: list[str] | None = None) 
 
 
 def fetch_raw(full_name: str, branch: str, path: str) -> str | None:
-    """返回文件内容；文件不存在返回空串，重试后仍失败返回 None（调用方沿用上次的结果）。"""
+    """Return file contents; empty string if 404, or None on persistent error so the caller keeps prior data."""
     url = f"https://raw.githubusercontent.com/{full_name}/{branch}/{urllib.parse.quote(path)}"
     req = urllib.request.Request(url, headers={"User-Agent": "awesome-short-drama-skills"})
     for attempt in range(3):
@@ -113,13 +113,13 @@ def index_repo(repo: str, meta: dict, old: dict, prefixes: list[str] | None = No
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", nargs="+", metavar="OWNER/REPO", help="只更新这些仓库")
+    ap.add_argument("--only", nargs="+", metavar="OWNER/REPO", help="Update only these repositories")
     args = ap.parse_args()
 
     _, skills, _, _ = load_valid()
     meta = load_meta().get("repos", {})
     index = json.loads(INDEX_PATH.read_text(encoding="utf-8")) if INDEX_PATH.exists() else {"repos": {}}
-    # 完整应用里的 SKILL.md 多是开发工具，只有在 skills.toml 写了 skill_paths 时才收录
+    # SKILL.md files inside full apps are usually dev helpers; only index them when skill_paths is set in skills.toml
     paths_of = {s["repo"]: s.get("skill_paths") for s in skills}
     repos = [s["repo"] for s in skills if s["format"] != "app" or s.get("skill_paths")]
     if args.only:
@@ -129,7 +129,7 @@ def main() -> None:
         index["repos"] = {k: v for k, v in index["repos"].items() if k in repos}
 
     if not has_token():
-        print("提示：未检测到 GITHUB_TOKEN 或 gh 登录，匿名配额每小时 60 次。", file=sys.stderr)
+        print("Note: no GITHUB_TOKEN or gh login detected; anonymous rate limit is 60 req/hr.", file=sys.stderr)
 
     failed = []
     for repo in repos:
@@ -138,21 +138,21 @@ def main() -> None:
         try:
             entry = index_repo(repo, meta.get(repo, {}), index["repos"].get(repo, {}), paths_of[repo])
         except NotFound:
-            print(f"  ✗ {repo}  失效（404）")
+            print(f"  ✗ {repo}  missing (404)")
             continue
-        except Exception as exc:  # 单个仓库出错（限流、5xx、网络）不拖垮整次刷新，沿用上次的数据
+        except Exception as exc:  # Do not let one repo error abort the whole run; retain previous entry
             failed.append(repo)
-            print(f"  ! {repo}  抓取失败，沿用上次的数据：{exc}")
+            print(f"  ! {repo}  fetch failed, keeping previous data: {exc}")
             continue
         index["repos"][repo] = entry
-        print(f"  ✓ {repo}  {entry['total']} 个 SKILL.md")
+        print(f"  ✓ {repo}  {entry['total']} SKILL.md files")
 
     index["fetched_at"] = dt.date.today().isoformat()
     INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"\n已写入 {INDEX_PATH}")
+    print(f"\nWrote {INDEX_PATH}")
     if failed:
-        # ::warning:: 会在 GitHub Actions 的运行摘要里显示
-        print(f"::warning::{len(failed)} 个仓库的 SKILL.md 没抓到，沿用上次的数据：{', '.join(failed)}")
+        # ::warning:: surfaces in the GitHub Actions run summary
+        print(f"::warning::{len(failed)} repos failed SKILL.md indexing (kept prior data): {', '.join(failed)}")
 
 
 if __name__ == "__main__":

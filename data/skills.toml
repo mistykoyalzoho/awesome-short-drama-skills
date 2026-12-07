@@ -1,13 +1,12 @@
-# 收录条目。字段说明见 CONTRIBUTING.md。
-# 星数、许可证、更新时间、skill 数量由 scripts/refresh.py 自动抓取到 meta.json，这里不用填。
-# checked = 人工核对收录信息（简介、分类）的日期，不代表实测过效果。
+# Listed entries. See CONTRIBUTING.md for field documentation.
+# Stars, license, last-updated date, and skill count are fetched automatically into meta.json by scripts/refresh.py.
+# checked = date the listing metadata (description, tags) was verified by hand; does not mean output was benchmarked.
 
-# ───────────────────────── 全流程 ─────────────────────────
+# ───────────────────────── All-in-one Pipelines ─────────────────────────
 
 [[skills]]
 repo    = "eternityspring/shuohao-skills"
-desc    = "短剧制作 skill 集：拆角色、改编大纲、场景与道具美术设定、剧本、分镜"
-desc_en = "Short-drama production skill set: character breakdown, adaptation outline, scene and prop art design, script, storyboard"
+desc    = "Short-drama production skill set: character breakdown, adaptation outline, scene and prop art design, script, storyboard"
 group   = "pipeline"
 stages  = ["adaptation", "character", "structure", "drafting", "storyboard"]
 format  = "skill"
@@ -18,8 +17,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "zenstory-ai/drama-skills"
-desc    = "短剧/漫剧全链路：拆小说、开发、剧本、角色资产、分镜、图/视频提示词、审查"
-desc_en = "Full pipeline for short drama / manju: novel breakdown, development, script, character assets, storyboard, image/video prompts, review"
+desc    = "Full pipeline for short drama / manju: novel breakdown, development, script, character assets, storyboard, image/video prompts, review"
 group   = "pipeline"
 stages  = ["adaptation", "character", "drafting", "revision", "storyboard", "prompt"]
 format  = "skill"
@@ -30,8 +28,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "lixiaoxiao9888-create/manju-laoli-skill"
-desc    = "漫剧老李：AIGC 漫剧导演全流程，门控剧本、资产锁定、分镜、投喂提示词、规则化质检"
-desc_en = "Manju Lao Li: full AIGC manju directing workflow with gated scripts, asset locking, storyboard, model-ready feed prompts and rule-based QC"
+desc    = "Manju Lao Li: full AIGC manju directing workflow with gated scripts, asset locking, storyboard, model-ready feed prompts and rule-based QC"
 group   = "pipeline"
 stages  = ["drafting", "revision", "storyboard", "prompt"]
 format  = "skill"
@@ -39,14 +36,12 @@ lang    = "zh"
 agents  = ["openclaw", "workbuddy"]
 models  = ["seedance", "minimax"]
 tier    = "featured"
-note    = "作者标注为测试版，整合了其他开源内容"
-note_en = "Marked as a beta by the author; incorporates other open-source content"
+note    = "Marked as a beta by the author; incorporates other open-source content"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "A-cat-with-carrots/OnlyShot"
-desc    = "神仙鱼短剧流水线：一句话 → 剧本、分镜、分镜图、视频、剪辑五步，沉淀 17 种失败模式"
-desc_en = "Shenxianyu short-drama pipeline: one line → script, storyboard, storyboard images, video and editing in five steps, with 17 documented failure modes"
+desc    = "Shenxianyu short-drama pipeline: one line → script, storyboard, storyboard images, video and editing in five steps, with 17 documented failure modes"
 group   = "pipeline"
 stages  = ["drafting", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -57,8 +52,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "Tencent/workrally"
-desc    = "腾讯开源：面向 AI Agent 的 AIGC 漫剧视频创作全流程工具集"
-desc_en = "Open-sourced by Tencent: end-to-end toolkit for AI agents to create AIGC manju videos"
+desc    = "Open-sourced by Tencent: end-to-end toolkit for AI agents to create AIGC manju videos"
 group   = "pipeline"
 stages  = ["drafting", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -67,21 +61,18 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "suihe1/short-drama-production"
-desc    = "短剧生产总控：小说大纲/人物/剧本、导演分镜、提示词、声音资产、粗剪与 QC（默认 16:9）"
-desc_en = "Short-drama production controller: novel outline/characters/script, director's storyboard, prompts, sound assets, rough cut and QC (16:9 by default)"
+desc    = "Short-drama production controller: novel outline/characters/script, director's storyboard, prompts, sound assets, rough cut and QC (16:9 by default)"
 group   = "pipeline"
 stages  = ["adaptation", "structure", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
 models  = ["minimax"]
-note    = "5 个 novel-* skill 与 shuohao-skills 的文件结构和示例相同，仓库未注明来源"
-note_en = "Its 5 novel-* skills match shuohao-skills in file layout and examples; the repo does not credit it"
+note    = "Its 5 novel-* skills match shuohao-skills in file layout and examples; the repo does not credit it"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "zhaihao118/Micro-Drama-Skills"
-desc    = "短剧全流程自动化：剧本、角色设计、分镜、出图出视频与提交"
-desc_en = "End-to-end short-drama automation: script, character design, storyboard, image and video generation, and submission"
+desc    = "End-to-end short-drama automation: script, character design, storyboard, image and video generation, and submission"
 group   = "pipeline"
 stages  = ["drafting", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -91,46 +82,39 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "Hao0321/ai-short-drama"
-desc    = "把「重生、逆袭、隐藏大佬」等题材编译成有爽点和追更钩子的连载：题材调研、故事架构、镜头时间线、连续性校验"
-desc_en = "Compiles premises such as rebirth, underdog comeback and hidden big shot into serials with payoff beats and keep-watching hooks: genre research, story architecture, shot timelines, continuity checks"
+desc    = "Compiles premises such as rebirth, underdog comeback and hidden big shot into serials with payoff beats and keep-watching hooks: genre research, story architecture, shot timelines, continuity checks"
 group   = "pipeline"
 stages  = ["market", "structure", "drafting", "storyboard", "revision"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex", "claude-code"]
-note    = "README 为繁体中文"
-note_en = "README is in Traditional Chinese"
+note    = "README is in Traditional Chinese"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "62656456/ai-film-skills"
-desc    = "21 个独立模块：短剧制作、分镜导演、角色资产、国风/科幻等视觉风格导演，附 3D 预演"
-desc_en = "21 independent modules: short-drama production, storyboard directing, character assets, visual-style directing (Chinese traditional, sci-fi and more), with 3D previs"
+desc    = "21 independent modules: short-drama production, storyboard directing, character assets, visual-style directing (Chinese traditional, sci-fi and more), with 3D previs"
 group   = "pipeline"
 stages  = ["character", "storyboard", "production"]
 format  = "skill"
 lang    = "multi"
-note    = "含少量市场分析等非影视模块"
-note_en = "Includes a few non-film modules such as market analysis"
+note    = "Includes a few non-film modules such as market analysis"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "SwotAtmk/infinite-creation"
-desc    = "提交小说或剧本，用本地 ComfyUI + MiniMax H3 + Agent 自动连续生产视频，不限时长"
-desc_en = "Submit a novel or script and it produces video continuously with local ComfyUI + MiniMax H3 + an agent, with no length limit"
+desc    = "Submit a novel or script and it produces video continuously with local ComfyUI + MiniMax H3 + an agent, with no length limit"
 group   = "pipeline"
 stages  = ["adaptation", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
 models  = ["comfyui", "minimax"]
-note    = "28 个 skill 里也有广告、宣传片类"
-note_en = "Its 28 skills also include ad and promo-video ones"
+note    = "Its 28 skills also include ad and promo-video ones"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "xixihhhh/ai-short-drama-skill"
-desc    = "Dramake：文字转 AI 短剧，串起剧本、分镜、配音、剪辑与质检，适配抖音/红果和横竖屏，自带 evals"
-desc_en = "Dramake: text to AI short drama, chaining script, storyboard, voiceover, editing and QC, for Douyin/Hongguo in landscape or vertical, with built-in evals"
+desc    = "Dramake: text to AI short drama, chaining script, storyboard, voiceover, editing and QC, for Douyin/Hongguo in landscape or vertical, with built-in evals"
 group   = "pipeline"
 stages  = ["adaptation", "drafting", "revision", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -141,8 +125,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "LuoJiangYong/muse-video-skill"
-desc    = "虚拟剧组：导演/编剧/摄影/美术/特效/声音六角色协作，创意 → 剧本、分镜、美术、提示词，38 个案例技法库"
-desc_en = "Virtual film crew: six roles (director, writer, cinematographer, art, VFX, sound) turn an idea into script, storyboard, art and prompts, with a 38-case technique library"
+desc    = "Virtual film crew: six roles (director, writer, cinematographer, art, VFX, sound) turn an idea into script, storyboard, art and prompts, with a 38-case technique library"
 group   = "pipeline"
 stages  = ["drafting", "revision", "storyboard", "prompt"]
 format  = "skill"
@@ -151,8 +134,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "jxshow/jingju-skills"
-desc    = "鲸剧：AI 漫剧全流程，大纲、人设一致性、分集剧本、分镜、图/视频提示词、ComfyUI 批量出图"
-desc_en = "Jingju: full AI manju workflow covering outline, character consistency, episode scripts, storyboard, image/video prompts and ComfyUI batch image generation"
+desc    = "Jingju: full AI manju workflow covering outline, character consistency, episode scripts, storyboard, image/video prompts and ComfyUI batch image generation"
 group   = "pipeline"
 stages  = ["character", "structure", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -163,8 +145,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "mengxiujie/ManjuForge"
-desc    = "漫剧/短剧连载引擎：一句话 → 剧本、分镜、配音、提示词，7 个记忆文件 + 22 项一致性检查防人设崩坏"
-desc_en = "Manju / short-drama serial engine: one line → script, storyboard, voiceover and prompts, with 7 memory files and 22 consistency checks to keep characters from breaking"
+desc    = "Manju / short-drama serial engine: one line → script, storyboard, voiceover and prompts, with 7 memory files and 22 consistency checks to keep characters from breaking"
 group   = "pipeline"
 stages  = ["structure", "drafting", "revision", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -174,21 +155,18 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "UncleWang2088/short-drama-director"
-desc    = "短剧导演专家包：剧本创作、平台标准审稿、镜头级分镜与表演指导，输出 Seedance 提示词"
-desc_en = "Short-drama director expert pack: scriptwriting, review against platform standards, shot-level storyboard and performance direction, outputting Seedance prompts"
+desc    = "Short-drama director expert pack: scriptwriting, review against platform standards, shot-level storyboard and performance direction, outputting Seedance prompts"
 group   = "pipeline"
 stages  = ["drafting", "revision", "storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 models  = ["seedance"]
-note    = "整合了 0xsline/short-drama、Vi7QY/screenwriter-skill 等项目的修改版（README 已注明）；仓库无许可证"
-note_en = "Bundles modified copies of 0xsline/short-drama, Vi7QY/screenwriter-skill and others (credited in the README); no license"
+note    = "Bundles modified copies of 0xsline/short-drama, Vi7QY/screenwriter-skill and others (credited in the README); no license"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "senmanx/novel-to-manju"
-desc    = "小说转漫剧全流程：爆款改文 → 剧本 → 人物/场景三视图 → 分镜 → 视频提示词"
-desc_en = "Novel-to-manju workflow: hit-style rewrite → script → three-view character/scene sheets → storyboard → video prompts"
+desc    = "Novel-to-manju workflow: hit-style rewrite → script → three-view character/scene sheets → storyboard → video prompts"
 group   = "pipeline"
 stages  = ["adaptation", "drafting", "character", "storyboard", "prompt"]
 format  = "skill"
@@ -198,8 +176,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "muxia0396/novel-to-ai-short-drama-skill"
-desc    = "从导演视角把小说改编成 AI 短剧：分镜、运镜、表演调度与时长"
-desc_en = "Adapts novels into AI short drama from a director's view: storyboard, camera movement, blocking and timing"
+desc    = "Adapts novels into AI short drama from a director's view: storyboard, camera movement, blocking and timing"
 group   = "pipeline"
 stages  = ["adaptation", "storyboard"]
 format  = "skill"
@@ -208,49 +185,42 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "oiuv/ai-short-drama"
-desc    = "雪风爽剧：一句话补全创作需求，按爽点模型写分集剧本并同步角色/场景/道具档案，再拆镜写 Seedance 2.0 提示词"
-desc_en = "Xuefeng payoff drama: expands one line into a full brief, writes episode scripts on a payoff-beat model while syncing character/scene/prop files, then breaks shots into Seedance 2.0 prompts"
+desc    = "Xuefeng payoff drama: expands one line into a full brief, writes episode scripts on a payoff-beat model while syncing character/scene/prop files, then breaks shots into Seedance 2.0 prompts"
 group   = "pipeline"
 stages  = ["character", "structure", "drafting", "storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 models  = ["seedance"]
-note    = "随「雪风AI短剧工坊」应用发布，README 未写 agent 安装步骤；仓库无许可证"
-note_en = "Released with the Xuefeng AI Short Drama Workshop app; README has no agent install steps; the repo has no license"
+note    = "Released with the Xuefeng AI Short Drama Workshop app; README has no agent install steps; the repo has no license"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "JohnKeating1997/spark-video"
-desc    = "一句梗概 → 剧本、分镜、角色/场景/道具一致性、渲染、逐镜 AI 质检到成片 mp4，每阶段设确认关卡"
-desc_en = "One-line premise → script, storyboard, character/scene/prop consistency, rendering and per-shot AI QC through to a final mp4, with a confirmation gate at each stage"
+desc    = "One-line premise → script, storyboard, character/scene/prop consistency, rendering and per-shot AI QC through to a final mp4, with a confirmation gate at each stage"
 group   = "pipeline"
 stages  = ["character", "drafting", "revision", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "en"
 agents  = ["claude-code", "cursor", "codex"]
 models  = ["wan", "seedance"]
-note    = "依赖阿里云百炼等付费视频 API；默认短剧模式，也有广告和科普示例"
-note_en = "Relies on paid video APIs such as Alibaba Cloud Bailian; defaults to short-drama mode but also has ad and science-explainer examples"
+note    = "Relies on paid video APIs such as Alibaba Cloud Bailian; defaults to short-drama mode but also has ad and science-explainer examples"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "mini-yifan/open-source-video-gen-skill"
-desc    = "Vibe Video：在 AutoDL 上跑开源 MiniMax H3 出片，短剧模板串起 Brief、分集概要、剧本台词、美术和视频，含 H3 提示词写法"
-desc_en = "Vibe Video: runs open-source MiniMax H3 on AutoDL to render video; its short-drama template chains brief, episode synopses, script and dialogue, art and video, with H3 prompt-writing guidance"
+desc    = "Vibe Video: runs open-source MiniMax H3 on AutoDL to render video; its short-drama template chains brief, episode synopses, script and dialogue, art and video, with H3 prompt-writing guidance"
 group   = "pipeline"
 stages  = ["character", "structure", "drafting", "prompt", "production"]
 format  = "skill"
 lang    = "multi"
 agents  = ["cursor"]
 models  = ["minimax", "comfyui"]
-note    = "依赖 AutoDL GPU 实例（按时计费）；短剧模板只管流程关卡，叙事部分较薄"
-note_en = "Depends on AutoDL GPU instances (billed by time); the short-drama template only handles workflow gates and is thin on narrative"
+note    = "Depends on AutoDL GPU instances (billed by time); the short-drama template only handles workflow gates and is thin on narrative"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "liuxiao20051106-prog/ai-manga-drama"
-desc    = "AI 漫剧工坊：一句创意到成片的八步流程，任务卡剧本、角色参考图库、风格锚、分镜、图/视频提示词、配音字幕与合成终检"
-desc_en = "AI manju workshop: eight-step flow from one-line idea to final video with task-card scripts, character reference library, style anchors, storyboard, image/video prompts, voiceover, subtitles and final compositing check"
+desc    = "AI manju workshop: eight-step flow from one-line idea to final video with task-card scripts, character reference library, style anchors, storyboard, image/video prompts, voiceover, subtitles and final compositing check"
 group   = "pipeline"
 stages  = ["character", "structure", "drafting", "revision", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -260,64 +230,55 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "jlam00-dev/hardcore-director"
-desc    = "硬核导演：影视与 AI 视频总控，按阶段路由编剧/短剧、角色场景、分镜、Seedance 2.5/Wan 3.0/H3 提示词、声音与剪辑模块"
-desc_en = "Hardcore Director: film and AI video controller that routes by stage to screenwriting/short drama, characters and scenes, storyboard, Seedance 2.5/Wan 3.0/H3 prompts, sound and editing modules"
+desc    = "Hardcore Director: film and AI video controller that routes by stage to screenwriting/short drama, characters and scenes, storyboard, Seedance 2.5/Wan 3.0/H3 prompts, sound and editing modules"
 group   = "pipeline"
 stages  = ["character", "structure", "drafting", "revision", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
 models  = ["seedance", "wan", "minimax", "kling"]
-note    = "整合包：大部分模块是第三方 skill 快照（已注明来源），也覆盖广告和宣传片"
-note_en = "Bundle: most modules are snapshots of third-party skills (sources credited); also covers ads and promo videos"
+note    = "Bundle: most modules are snapshots of third-party skills (sources credited); also covers ads and promo videos"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "ilkaydemiralay/vision_art_creator"
-desc    = "影视部门式 skill 包：编剧、导演、角色、美术、摄影、分镜、镜头表、提示词、声音、剪辑，由总监 skill 调度和质检"
-desc_en = "Skill pack organized like film departments: writing, directing, characters, art, cinematography, storyboard, shot list, prompts, sound and editing, dispatched and QC'd by a supervisor skill"
+desc    = "Skill pack organized like film departments: writing, directing, characters, art, cinematography, storyboard, shot list, prompts, sound and editing, dispatched and QC'd by a supervisor skill"
 group   = "pipeline"
 stages  = ["character", "drafting", "revision", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "en"
 agents  = ["claude-code", "codex"]
 models  = ["nanobanana", "sora", "veo", "kling"]
-note    = "偏电影，不专做短剧"
-note_en = "Film-oriented, not specific to short drama"
+note    = "Film-oriented, not specific to short drama"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "Alwzc/alphadrama-short-drama-skill"
-desc    = "竖屏短剧全流程：网文或剧本改成 60 秒一集的节拍和台词，三视图锁角色，拆 12–18 镜 9:16 分镜，按镜头类型分给不同视频模型写提示词"
-desc_en = "Vertical short-drama pipeline: turns a web-novel chapter or script into a 60-second episode beat sheet, locks characters with three-view sheets, breaks it into 12–18 vertical shots and routes each shot's prompt to Seedance, MiniMax H3, Kling or Wan."
+desc    = "Vertical short-drama pipeline: turns a web-novel chapter or script into a 60-second episode beat sheet, locks characters with three-view sheets, breaks it into 12–18 vertical shots and routes each shot's prompt to Seedance, MiniMax H3, Kling or Wan."
 group   = "pipeline"
 stages  = ["adaptation", "character", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "multi"
 agents  = ["claude-code", "codex", "cursor", "openclaw", "gemini-cli"]
 models  = ["seedance", "minimax", "kling", "wan"]
-note    = "最后一步给 FFmpeg 拼竖屏的命令，也引到作者自己的 AlphaDrama Studio 网站一键出片"
-note_en = "The last step gives an FFmpeg command for vertical assembly and also points to the author's own AlphaDrama Studio site for one-click production."
+note    = "The last step gives an FFmpeg command for vertical assembly and also points to the author's own AlphaDrama Studio site for one-click production."
 checked = 2026-11-13
 
 [[skills]]
 repo    = "ChinaYouShen/ai-short-drama"
-desc    = "酉神 AI 短剧技能包：选题、剧本到分镜和 MiniMax H3 文戏武戏提示词，武戏按门派招式选，附交付校验脚本"
-desc_en = "Youshen's AI short-drama skill pack: from topic and script to storyboard and MiniMax H3 prompts for dialogue and fight scenes; fights are picked by school and signature move, with delivery validation scripts."
+desc    = "Youshen's AI short-drama skill pack: from topic and script to storyboard and MiniMax H3 prompts for dialogue and fight scenes; fights are picked by school and signature move, with delivery validation scripts."
 group   = "pipeline"
 stages  = ["market", "adaptation", "character", "structure", "drafting", "revision", "storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex", "cursor", "workbuddy"]
 models  = ["minimax"]
-note    = "只出到文字和提示词，不调接口出片"
-note_en = "Stops at text and prompts; it does not call any API to generate video."
+note    = "Stops at text and prompts; it does not call any API to generate video."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "zhanghao123vip/ai-manju-skills"
-desc    = "21 个题材的 AI 漫剧模板：一句点子出企划案、资产图提示词、分集剧本、分镜与视频提示词、发布文案"
-desc_en = "AI manju templates for 21 genres: one story idea becomes a pitch, asset image prompts, episode scripts, storyboards with video prompts, and release copy."
+desc    = "AI manju templates for 21 genres: one story idea becomes a pitch, asset image prompts, episode scripts, storyboards with video prompts, and release copy."
 group   = "pipeline"
 stages  = ["market", "character", "structure", "drafting", "storyboard", "prompt"]
 format  = "skill"
@@ -327,73 +288,62 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "doublesq97-ui/su-ai-short-drama"
-desc    = "女频/男频两版 Codex 短剧 skill：总导演、编剧、选角与角色设计、分镜导演按岗位协作，共读写项目档案"
-desc_en = "Two Codex short-drama skills, one tuned for female-oriented and one for male-oriented audiences: showrunner, writer, casting and character design, and storyboard director work as roles sharing one project file."
+desc    = "Two Codex short-drama skills, one tuned for female-oriented and one for male-oriented audiences: showrunner, writer, casting and character design, and storyboard director work as roles sharing one project file."
 group   = "pipeline"
 stages  = ["market", "character", "structure", "drafting", "storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
-note    = "作者标注低维护，按现状提供"
-note_en = "The author marks it as low-maintenance, provided as is."
+note    = "The author marks it as low-maintenance, provided as is."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "304939905/minimaxH3-ai-video-agent"
-desc    = "MiniMax H3 视频全流程工作区模板：剧本、分镜、资产、提示词、付费前校验和审片记录，整合 8 个 skill"
-desc_en = "Codex workspace template for MiniMax H3 video production: script, storyboard, assets, prompts, a pre-payment check and review logs, bundling 8 skills."
+desc    = "Codex workspace template for MiniMax H3 video production: script, storyboard, assets, prompts, a pre-payment check and review logs, bundling 8 skills."
 group   = "pipeline"
 stages  = ["adaptation", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
 models  = ["minimax"]
-note    = "整合包：导演、H3、Grok 和漫剧五件套共 8 个 skill，来源见 skills/README.md；模型接口要自己接"
-note_en = "Bundle of 8 skills (director, H3, Grok and a five-part manju set), sources listed in skills/README.md; you connect the model APIs yourself."
+note    = "Bundle of 8 skills (director, H3, Grok and a five-part manju set), sources listed in skills/README.md; you connect the model APIs yourself."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "Weeexiao/skills"
-desc    = "AI 短剧制作 skill 合集：系列短剧选题与剧本、POV 爽剧、H3 分镜导演、场景四视角资产、Blender 白模预演"
-desc_en = "AI short-drama production skill collection: series topic picking and scripts, first-person POV payoff dramas, a MiniMax H3 storyboard director, four-view scene assets and Blender whitebox previz."
+desc    = "AI short-drama production skill collection: series topic picking and scripts, first-person POV payoff dramas, a MiniMax H3 storyboard director, four-view scene assets and Blender whitebox previz."
 group   = "pipeline"
 stages  = ["market", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
 models  = ["minimax"]
-note    = "个人合集，另含 Gemini 网页生图、对口型 MV、DSH 部署等工具"
-note_en = "A personal collection that also includes Gemini web image generation, lip-sync music videos and DSH deployment tools."
+note    = "A personal collection that also includes Gemini web image generation, lip-sync music videos and DSH deployment tools."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "Zeno-Zhu/VIDU-CLI-SKILL"
-desc    = "Vidu Q4 一句话做视频：写短剧剧本，出人物、场景、道具设定板，排 16 秒分镜组，写提示词并提交生成"
-desc_en = "Make videos with Vidu Q4 from one line: writes a short-drama script, builds character, scene and prop boards, groups shots into 16-second tasks, writes the prompts and submits them."
+desc    = "Make videos with Vidu Q4 from one line: writes a short-drama script, builds character, scene and prop boards, groups shots into 16-second tasks, writes the prompts and submits them."
 group   = "pipeline"
 stages  = ["character", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
-note    = "也做带货、门店和企业宣传片；出片走 Vidu，部分模式扣积分"
-note_en = "Also covers product, local-shop and corporate videos; generation runs on Vidu and some modes cost credits."
+note    = "Also covers product, local-shop and corporate videos; generation runs on Vidu and some modes cost credits."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "weibo-job/guagua-animation-skills"
-desc    = "无对白 AI 动画短片：8 个环节 skill 加总调度，角色、编剧、分镜、关键帧、图生视频、音效、剪辑与连载合集"
-desc_en = "Dialogue-free AI animated shorts: 8 stage skills plus an orchestrator covering characters, writing, storyboard, keyframes, image-to-video, sound, editing and series compilation."
+desc    = "Dialogue-free AI animated shorts: 8 stage skills plus an orchestrator covering characters, writing, storyboard, keyframes, image-to-video, sound, editing and series compilation."
 group   = "pipeline"
 stages  = ["character", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
-note    = "作者标注为实验性，还没做真实出片的端到端实测"
-note_en = "Marked experimental by the author; not yet tested end to end with real generation."
+note    = "Marked experimental by the author; not yet tested end to end with real generation."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "liangie7420/Master-director"
-desc    = "漫剧导演：原文或主题 → 剧本、资产卡、分镜、模型输入与评审记录，用尾帧承接等四种机制保一致性"
-desc_en = "Manju director: turns source text or a premise into a script, asset cards, storyboard, model inputs and review logs, keeping consistency through tail-frame handoff, video extension, locked asset cards and inserted keyframes."
+desc    = "Manju director: turns source text or a premise into a script, asset cards, storyboard, model inputs and review logs, keeping consistency through tail-frame handoff, video extension, locked asset cards and inserted keyframes."
 group   = "pipeline"
 stages  = ["adaptation", "character", "drafting", "revision", "storyboard", "prompt"]
 format  = "skill"
@@ -404,8 +354,7 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "wwaa34682-lab/novel-to-short-drama-skill"
-desc    = "小说 → AI 短剧七步：改编、独立验收、压节奏、Clip 分镜、资产、关键静帧审查、图生视频，上一步通过才往下"
-desc_en = "Seven-step novel-to-AI-short-drama pipeline: adaptation, independent review, pacing, clip storyboards, assets, keyframe review and image-to-video, each step gated before the next."
+desc    = "Seven-step novel-to-AI-short-drama pipeline: adaptation, independent review, pacing, clip storyboards, assets, keyframe review and image-to-video, each step gated before the next."
 group   = "pipeline"
 stages  = ["adaptation", "revision", "structure", "character", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -415,8 +364,7 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "sanxsnr/ai-short-drama-from-zero"
-desc    = "零基础 AI 短剧向导：先判断你做到哪一步，一次带一关，从灵感或小说到剧本、分镜、资产、Seedance 出片"
-desc_en = "Beginner's guide to a first AI short drama: works out where you are and walks you through one gate at a time, from an idea or novel to script, storyboard, assets and Seedance 2.0 video."
+desc    = "Beginner's guide to a first AI short drama: works out where you are and walks you through one gate at a time, from an idea or novel to script, storyboard, assets and Seedance 2.0 video."
 group   = "pipeline"
 stages  = ["adaptation", "drafting", "revision", "character", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -426,8 +374,7 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "ADC1920/AI-Short-Drama-Studio"
-desc    = "AI 短剧/短视频工作室：十段弹性路由，从概念到出片发布每段可单独进入，28 个机检脚本，即梦 Seedance 出片"
-desc_en = "AI short-drama and short-video studio: ten flexible stages from concept to release, each enterable on its own, with 28 self-checking scripts and Seedance (Jimeng) for video."
+desc    = "AI short-drama and short-video studio: ten flexible stages from concept to release, each enterable on its own, with 28 self-checking scripts and Seedance (Jimeng) for video."
 group   = "pipeline"
 stages  = ["character", "structure", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -438,23 +385,20 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "azrianobr/dramazing"
-desc    = "把一篇短故事做成分集 AI 短剧：剧本、分镜、角色设定图和首帧、视频提示词、按台词剪辑、烧录字幕，横屏或 9:16 竖屏"
-desc_en = "Turns a short story (Chinese, English or Korean) into an episodic AI drama: script, storyboard, character sheets and first frames, video prompts, cuts aligned to dialogue and burned-in subtitles, landscape or 9:16; image and video tools plug in via adapters."
+desc    = "Turns a short story (Chinese, English or Korean) into an episodic AI drama: script, storyboard, character sheets and first frames, video prompts, cuts aligned to dialogue and burned-in subtitles, landscape or 9:16; image and video tools plug in via adapters."
 group   = "pipeline"
 stages  = ["adaptation", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "multi"
 agents  = ["claude-code", "codex"]
-note    = "只有 Codex 出图加 Grok 出片的组合做完过整部（6 集横屏和 3 条竖屏），其他工具没测过"
-note_en = "Only Codex images plus Grok video have produced complete works (a 6-episode landscape drama and three vertical shorts); other tools are untested."
+note    = "Only Codex images plus Grok video have produced complete works (a 6-episode landscape drama and three vertical shorts); other tools are untested."
 checked = 2026-11-23
 
-# ───────────────────────── 编剧 ─────────────────────────
+# ───────────────────────── Screenwriting ─────────────────────────
 
 [[skills]]
 repo    = "lixiaoxiao9888-create/short-drama-factory"
-desc    = "抖音/红果短剧工业化编剧：一句创意或一部网文 → 60–100 集带付费卡点的剧本，配钩子、断章、反转公式和机检规则"
-desc_en = "Industrial short-drama writing for Douyin/Hongguo: a one-line idea or a web novel → a 60–100 episode script with paywall points, plus hook, cliffhanger and twist formulas and machine-check rules"
+desc    = "Industrial short-drama writing for Douyin/Hongguo: a one-line idea or a web novel → a 60–100 episode script with paywall points, plus hook, cliffhanger and twist formulas and machine-check rules"
 group   = "writing"
 stages  = ["adaptation", "structure", "drafting", "revision"]
 format  = "skill"
@@ -463,8 +407,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "Vi7QY/screenwriter-skill"
-desc    = "短剧/漫剧剧本审稿：红果 Top100 操盘经验蒸馏的 38 条规则"
-desc_en = "Short drama / manju script review: 38 rules distilled from experience running Hongguo Top 100 shows"
+desc    = "Short drama / manju script review: 38 rules distilled from experience running Hongguo Top 100 shows"
 group   = "writing"
 stages  = ["revision"]
 format  = "skill"
@@ -473,8 +416,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "catyiqian/qianqianwriting"
-desc    = "短剧/漫剧编剧：救猫咪方法论 + 31 部爆款短剧分析"
-desc_en = "Short drama / manju screenwriting: Save the Cat methodology plus analysis of 31 hit short dramas"
+desc    = "Short drama / manju screenwriting: Save the Cat methodology plus analysis of 31 hit short dramas"
 group   = "writing"
 stages  = ["structure", "drafting"]
 format  = "skill"
@@ -483,8 +425,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "pipivv/gushi-skill"
-desc    = "从麦基《故事》蒸馏的短剧编剧方法"
-desc_en = "Short-drama screenwriting method distilled from Robert McKee's Story"
+desc    = "Short-drama screenwriting method distilled from Robert McKee's Story"
 group   = "writing"
 stages  = ["structure", "drafting"]
 format  = "skill"
@@ -493,8 +434,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "egguy886/write-screenplay-skill"
-desc    = "小说/设定转商业剧本，国内短剧与出海微短剧双模式"
-desc_en = "Turns novels or settings into commercial scripts, with two modes: domestic short drama and micro-drama for overseas audiences"
+desc    = "Turns novels or settings into commercial scripts, with two modes: domestic short drama and micro-drama for overseas audiences"
 group   = "writing"
 stages  = ["adaptation", "drafting"]
 format  = "skill"
@@ -503,8 +443,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "adoria111/emma-screenwriting-skills"
-desc    = "艾玛短剧技能组：结构拆解、改编、选题迭代、期待设计、逐集钩子、集纲扩写、对白诊断、剧本删减"
-desc_en = "Emma short-drama skill set: structure teardown, adaptation, topic iteration, expectation design, per-episode hooks, episode outline expansion, dialogue diagnosis, script cuts"
+desc    = "Emma short-drama skill set: structure teardown, adaptation, topic iteration, expectation design, per-episode hooks, episode outline expansion, dialogue diagnosis, script cuts"
 group   = "writing"
 stages  = ["market", "adaptation", "structure", "drafting", "revision"]
 format  = "skill"
@@ -513,20 +452,17 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "zhu5859243-free/hongguo-shortdrama-screenwriting"
-desc    = "红果/抖音爆款短剧编剧：短剧工厂引擎 + 《短剧编剧第一课》01–10 期方法论"
-desc_en = "Hit short-drama screenwriting for Hongguo/Douyin: the short-drama-factory engine plus the methodology of \"Short Drama Writing Lesson 1\" issues 01–10"
+desc    = "Hit short-drama screenwriting for Hongguo/Douyin: the short-drama-factory engine plus the methodology of \"Short Drama Writing Lesson 1\" issues 01–10"
 group   = "writing"
 stages  = ["structure", "drafting"]
 format  = "skill"
 lang    = "zh"
-note    = "基于 short-drama-factory v3.2 改编（README 已注明）；方法论来源为作者自述，未核实"
-note_en = "Adapted from short-drama-factory v3.2 (credited in the README); the methodology source is the author's own claim and unverified"
+note    = "Adapted from short-drama-factory v3.2 (credited in the README); the methodology source is the author's own claim and unverified"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "zhlmi/screenplay-review-checklist"
-desc    = "对抗式剧本踩雷诊断：拿 37 条判据只给你的故事找问题"
-desc_en = "Adversarial script pitfall diagnosis: uses 37 criteria to look only for problems in your story"
+desc    = "Adversarial script pitfall diagnosis: uses 37 criteria to look only for problems in your story"
 group   = "writing"
 stages  = ["revision"]
 format  = "skill"
@@ -535,63 +471,54 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "SoloEnt-AI/5min-drama-contest"
-desc    = "五分钟短剧剧本：一步一问锁定赛道、立意、结构原型和前 30 秒开场，四幕卡点大纲 → 正式剧本 → 分镜脚本"
-desc_en = "Five-minute short-drama scripts: one question per step locks genre niche, theme, structural archetype and the first-30-second opening, then four-act beat outline → full script → storyboard script"
+desc    = "Five-minute short-drama scripts: one question per step locks genre niche, theme, structural archetype and the first-30-second opening, then four-act beat outline → full script → storyboard script"
 group   = "writing"
 stages  = ["character", "structure", "drafting"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
-note    = "灵蟹创作（SoloEnt）出品，面向其五分钟短剧大赛"
-note_en = "Made by SoloEnt (Lingxie Chuangzuo) for its five-minute short-drama contest"
+note    = "Made by SoloEnt (Lingxie Chuangzuo) for its five-minute short-drama contest"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "0xsline/short-drama"
-desc    = "短剧编剧全流程：选题立项、故事骨架、四层反派人物、带钩子和付费卡点的分集目录、逐集剧本、五维评分自检和合规审核，可切出海英文格式"
-desc_en = "Short-drama screenwriting workflow: topic setup, story skeleton, characters with a four-tier villain system, an episode list with hooks and paywall points, episode scripts, five-dimension self-review and compliance review, plus an English overseas mode"
+desc    = "Short-drama screenwriting workflow: topic setup, story skeleton, characters with a four-tier villain system, an episode list with hooks and paywall points, episode scripts, five-dimension self-review and compliance review, plus an English overseas mode"
 group   = "writing"
 stages  = ["market", "character", "structure", "drafting", "revision"]
 format  = "skill"
 lang    = "zh"
 agents  = ["claude-code", "codex", "gemini-cli"]
 install = "git clone https://github.com/0xsline/short-drama.git ~/.claude/skills/short-drama"
-note    = "SKILL.md 没有 name/description 头，不能用 npx skills 安装，按 README 克隆进技能目录"
-note_en = "SKILL.md has no name/description frontmatter, so npx skills cannot install it; clone it into your skills folder as the README says"
+note    = "SKILL.md has no name/description frontmatter, so npx skills cannot install it; clone it into your skills folder as the README says"
 checked = 2026-10-18
 
 [[skills]]
 repo    = "mariozhaofan-pixel/screenplay-generator-skill"
-desc    = "爆款编剧 v15：短剧剧本每批最多 2 集，开场带钩子和记忆锚点，附编剧书库转写和视频反推，有本地版和飞书版"
-desc_en = "Viral screenwriter v15: writes short-drama scripts up to 2 episodes per batch, each opening with a hook and a memory anchor, bundling transcribed screenwriting books and a video reverse-engineering module; local and Feishu editions."
+desc    = "Viral screenwriter v15: writes short-drama scripts up to 2 episodes per batch, each opening with a hook and a memory anchor, bundling transcribed screenwriting books and a video reverse-engineering module; local and Feishu editions."
 group   = "writing"
 stages  = ["market", "structure", "drafting", "revision"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
-note    = "要从 Releases 下载本地版或飞书版 ZIP 安装；许可证限制再发布"
-note_en = "Install from the local or Feishu ZIP in Releases; the license restricts redistribution."
+note    = "Install from the local or Feishu ZIP in Releases; the license restricts redistribution."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "VanGong1999/openwriting-skills"
-desc    = "从写作网课蒸馏的 160 多个写作 skill，短剧、漫剧约 57 个：选题、付费卡点、集纲、人物、场景、审稿和合规"
-desc_en = "160+ writing skills distilled from writing courses, about 57 of them for short drama and manju: topic selection, paywall points, episode outlines, characters, scenes, review and compliance; the rest cover web fiction, new media and business writing."
+desc    = "160+ writing skills distilled from writing courses, about 57 of them for short drama and manju: topic selection, paywall points, episode outlines, characters, scenes, review and compliance; the rest cover web fiction, new media and business writing."
 group   = "writing"
 stages  = ["market", "structure", "character", "drafting", "revision"]
 format  = "skill"
 lang    = "zh"
 agents  = ["claude-code", "codex", "opencode"]
-note    = "另含公文、飞书办公、网文和新媒体写作；按目录手动链接安装"
-note_en = "Also covers official documents, Feishu office tools, web fiction and new-media writing; install by symlinking the folders you need."
+note    = "Also covers official documents, Feishu office tools, web fiction and new-media writing; install by symlinking the folders you need."
 checked = 2026-11-23
 
-# ───────────────────────── 分镜 · 视觉 ─────────────────────────
+# ───────────────────────── Storyboards · Visuals ─────────────────────────
 
 [[skills]]
 repo    = "liangdabiao/Seedance2-Storyboard-Generator"
-desc    = "把小说或故事改成多集视频剧本和分镜，产出 Seedance 2.0 提示词"
-desc_en = "Turns a novel or story into multi-episode video scripts and storyboards, producing Seedance 2.0 prompts"
+desc    = "Turns a novel or story into multi-episode video scripts and storyboards, producing Seedance 2.0 prompts"
 group   = "visual"
 stages  = ["adaptation", "drafting", "storyboard", "prompt"]
 format  = "skill"
@@ -602,8 +529,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "cclank/lanshu-awesome-ai-video-kit"
-desc    = "企业 AI 视频项目工具包：Seedance/可灵提示词、分镜、模型选择与调试，附 600 多条 prompt 和方法论"
-desc_en = "Toolkit from enterprise AI video projects: Seedance/Kling prompts, storyboards, model selection and debugging, with 600+ prompts and methodology write-ups"
+desc    = "Toolkit from enterprise AI video projects: Seedance/Kling prompts, storyboards, model selection and debugging, with 600+ prompts and methodology write-ups"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
@@ -613,8 +539,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "liangdabiao/smy-seedance-storyboard"
-desc    = "故事 → 上美影复古手绘风格的短剧制作文档：剧本、分镜、资产生图提示词，附完整示例项目"
-desc_en = "Story → short-drama production docs in the retro hand-drawn style of Shanghai Animation Film Studio: script, storyboard, asset image prompts, with a complete sample project"
+desc    = "Story → short-drama production docs in the retro hand-drawn style of Shanghai Animation Film Studio: script, storyboard, asset image prompts, with a complete sample project"
 group   = "visual"
 stages  = ["adaptation", "drafting", "storyboard", "prompt"]
 format  = "skill"
@@ -624,8 +549,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "zlbigger/story-video-director"
-desc    = "把任意故事变成图片素材、分镜、中文视听提示词与 API 调用清单"
-desc_en = "Turns any story into image assets, storyboard, Chinese audiovisual prompts and a list of API calls"
+desc    = "Turns any story into image assets, storyboard, Chinese audiovisual prompts and a list of API calls"
 group   = "visual"
 stages  = ["character", "storyboard", "prompt"]
 format  = "skill"
@@ -635,8 +559,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "wddxh/ShortVideoDirector"
-desc    = "4 个子代理协作，把故事创意转成视频分镜和资产提示词，可调用即梦 CLI 出图、提交视频任务"
-desc_en = "4 subagents collaborate to turn a story idea into video storyboard and asset prompts, and can call the Dreamina CLI to generate images and submit video tasks"
+desc    = "4 subagents collaborate to turn a story idea into video storyboard and asset prompts, and can call the Dreamina CLI to generate images and submit video tasks"
 group   = "visual"
 stages  = ["structure", "character", "storyboard", "prompt"]
 format  = "skill"
@@ -647,8 +570,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "leynos/visual-storytelling-skills"
-desc    = "从文字到画面：场景清单、镜头设计、视频模型提示词、视频生成"
-desc_en = "From text to picture: scene list, shot design, video-model prompts, video generation"
+desc    = "From text to picture: scene list, shot design, video-model prompts, video generation"
 group   = "visual"
 stages  = ["storyboard", "prompt", "production"]
 format  = "skill"
@@ -658,8 +580,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "momo5213/live-action-drama-16x9"
-desc    = "16:9 真人精品短剧：剧本分析、分镜运镜、光影与细微表演、视频提示词、连续性审查"
-desc_en = "Premium 16:9 live-action short drama: script analysis, storyboard and camera movement, lighting and subtle performance, video prompts, continuity review"
+desc    = "Premium 16:9 live-action short drama: script analysis, storyboard and camera movement, lighting and subtle performance, video prompts, continuity review"
 group   = "visual"
 stages  = ["revision", "storyboard", "prompt"]
 format  = "skill"
@@ -668,32 +589,27 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "zhurui0523/XiaoLuo-AI-Drama-Skill"
-desc    = "小逻系列：剧本分析、原创改编、分镜脚本、角色三视图/服装/表情、场景布局"
-desc_en = "XiaoLuo series: script analysis, original adaptation, storyboard script, character three-views/costumes/expressions, scene layout"
+desc    = "XiaoLuo series: script analysis, original adaptation, storyboard script, character three-views/costumes/expressions, scene layout"
 group   = "visual"
 stages  = ["adaptation", "character", "drafting", "storyboard"]
 format  = "prompts"
 lang    = "zh"
-note    = "一组提示词 .md，不是标准 SKILL.md"
-note_en = "A set of prompt .md files, not standard SKILL.md"
+note    = "A set of prompt .md files, not standard SKILL.md"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "YvonneMovingon/short-drama-skills"
-desc    = "LuxReal 生产验证的短剧提示词：叙事拆解、情绪刻画、动态描述、剧情拆分、视频提示词润色"
-desc_en = "Short-drama prompts proven in LuxReal production: narrative breakdown, emotion portrayal, motion description, plot splitting, video prompt polishing"
+desc    = "Short-drama prompts proven in LuxReal production: narrative breakdown, emotion portrayal, motion description, plot splitting, video prompt polishing"
 group   = "visual"
 stages  = ["adaptation", "drafting", "revision", "prompt"]
 format  = "prompts"
 lang    = "multi"
-note    = "prompt.md 形式，不是标准 SKILL.md"
-note_en = "In prompt.md form, not standard SKILL.md"
+note    = "In prompt.md form, not standard SKILL.md"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "dexhunter/seedance2-skill"
-desc    = "为 Seedance 2.0 生成高质量视频提示词"
-desc_en = "Generates video prompts for Seedance 2.0"
+desc    = "Generates video prompts for Seedance 2.0"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
@@ -703,8 +619,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "LearnPrompt/awesome-seedance"
-desc    = "Seedance 2.5/2.0 提示词库：1,000+ 条可追溯原帖的案例、近 500 次跨模型复测，附 skill"
-desc_en = "Seedance 2.5/2.0 prompt library: 1,000+ cases traceable to original posts and nearly 500 cross-model retests, with skills"
+desc    = "Seedance 2.5/2.0 prompt library: 1,000+ cases traceable to original posts and nearly 500 cross-model retests, with skills"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
@@ -714,8 +629,7 @@ checked = 2026-11-13
 
 [[skills]]
 repo    = "liangdabiao/make-prompt-seedance2"
-desc    = "Seedance 2.0 结构化提示词写法与通用 skill"
-desc_en = "Structured prompt-writing method for Seedance 2.0, with a general-purpose skill"
+desc    = "Structured prompt-writing method for Seedance 2.0, with a general-purpose skill"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
@@ -725,8 +639,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "liyue-aigc/seedance-2-5-video-director"
-desc    = "Seedance 2.5 视频导演：提示词、脚本、诊断、人物锁定、续写、编辑、转场"
-desc_en = "Seedance 2.5 video director: prompts, scripts, diagnosis, character locking, continuation, editing, transitions"
+desc    = "Seedance 2.5 video director: prompts, scripts, diagnosis, character locking, continuation, editing, transitions"
 group   = "visual"
 stages  = ["drafting", "revision", "prompt"]
 format  = "skill"
@@ -736,22 +649,19 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "ohmyopictures-cmyk/short-drama-starter"
-desc    = "AI 短剧新手七条规则：60 秒五段节拍、一个提示词只写一个镜头、六种入门运镜、锁住人脸、提示词固定顺序、生成前先确认花费"
-desc_en = "Seven beginner rules for 60-second AI short dramas: a five-beat map, one shot per prompt, six starter camera moves, keeping faces consistent, a fixed prompt order and a cost check before generating."
+desc    = "Seven beginner rules for 60-second AI short dramas: a five-beat map, one shot per prompt, six starter camera moves, keeping faces consistent, a fixed prompt order and a cost check before generating."
 group   = "visual"
 stages  = ["structure", "storyboard", "prompt"]
 format  = "skill"
 lang    = "en"
 agents  = ["claude-code", "codex"]
 models  = ["seedance", "kling"]
-note    = "免费精简版，作者另卖完整版（19–29 美元）；许可证只许个人免费用，不许转发文件"
-note_en = "Free starter edition; the author sells a full pack ($19–29). The license allows free personal use but not redistributing the files."
+note    = "Free starter edition; the author sells a full pack ($19–29). The license allows free personal use but not redistributing the files."
 checked = 2026-11-13
 
 [[skills]]
 repo    = "smixs/visual-skills"
-desc    = "AI 电影导演：Murch 剪辑、走位、蒙太奇等戏剧法则 + Seedance 精确提示词语法"
-desc_en = "AI film director: dramaturgy rules such as Murch's editing principles, blocking and montage, plus exact Seedance prompt syntax"
+desc    = "AI film director: dramaturgy rules such as Murch's editing principles, blocking and montage, plus exact Seedance prompt syntax"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
@@ -761,8 +671,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "jnMetaCode/ai-shortfilm-prompts"
-desc    = "把任意想法变成电影感、可直接投喂模型的视频提示词"
-desc_en = "Turns any idea into cinematic, model-ready video prompts"
+desc    = "Turns any idea into cinematic, model-ready video prompts"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
@@ -773,8 +682,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "T8mars/minimax-h3-prompt-skill-T8"
-desc    = "MiniMax H3 / Seedance 2.0 视频提示词案例库与可安装 skill，附视频浏览器"
-desc_en = "Video prompt case library and installable skills for MiniMax H3 / Seedance 2.0, with a video viewer"
+desc    = "Video prompt case library and installable skills for MiniMax H3 / Seedance 2.0, with a video viewer"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
@@ -784,8 +692,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "wuwangzhang1216/DirectorSKILL"
-desc    = "AI 拍片：镜头清单、关键帧与视频提示词，内置斯皮尔伯格等 20 种导演风格"
-desc_en = "AI filmmaking: shot lists, keyframe and video prompts, with 20 built-in director styles such as Spielberg"
+desc    = "AI filmmaking: shot lists, keyframe and video prompts, with 20 built-in director styles such as Spielberg"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
@@ -795,8 +702,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "phileiny/h3-storyboard-skill"
-desc    = "MiniMax H3 分镜拆解与角色表演设计"
-desc_en = "MiniMax H3 shot breakdown and character performance design"
+desc    = "MiniMax H3 shot breakdown and character performance design"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
@@ -807,8 +713,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "machina-exm/film-studio-skills"
-desc    = "剧本 → 锁定、可直接生成的镜头：7 个 skill 复刻商业 AI 视频制作流程"
-desc_en = "Script → locked, generation-ready shots: 7 skills replicating a commercial AI video production pipeline"
+desc    = "Script → locked, generation-ready shots: 7 skills replicating a commercial AI video production pipeline"
 group   = "visual"
 stages  = ["drafting", "storyboard", "prompt"]
 format  = "skill"
@@ -818,8 +723,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "woodfantasy/Seedance-ShotDesign-Skills"
-desc    = "Seedance 2.5 镜头设计"
-desc_en = "Shot design for Seedance 2.5"
+desc    = "Shot design for Seedance 2.5"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
@@ -829,20 +733,17 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "qualsenWeb/fight-video-create-skill"
-desc    = "AI 打戏设计：从打斗构思到剧情、动作、分镜，带招式校验和参考库"
-desc_en = "AI fight-scene design: from fight concept to plot, action and storyboard, with move checks and a reference library"
+desc    = "AI fight-scene design: from fight concept to plot, action and storyboard, with move checks and a reference library"
 group   = "visual"
 stages  = ["drafting", "storyboard"]
 format  = "skill"
 lang    = "multi"
-note    = "参考库和检索代码经加密，由混淆的 Python 加载器运行，内容无法审阅；许可证 CC BY-NC-ND 4.0"
-note_en = "The reference library and search code are encrypted and run through an obfuscated Python loader, so they cannot be reviewed; licensed CC BY-NC-ND 4.0"
+note    = "The reference library and search code are encrypted and run through an obfuscated Python loader, so they cannot be reviewed; licensed CC BY-NC-ND 4.0"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "liyue-aigc/seedance-2-5-fight-director"
-desc    = "Seedance 2.5 高燃打戏导演：提示词与诊断"
-desc_en = "Seedance 2.5 high-energy fight-scene director: prompts and diagnosis"
+desc    = "Seedance 2.5 high-energy fight-scene director: prompts and diagnosis"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
@@ -853,8 +754,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "wyuzhi/qisi-video-remix"
-desc    = "视频创意改编：参考视频 → 剧本 → 分镜 → 分段生成提示词"
-desc_en = "Creative video remix: reference video → script → storyboard → per-segment generation prompts"
+desc    = "Creative video remix: reference video → script → storyboard → per-segment generation prompts"
 group   = "visual"
 stages  = ["adaptation", "drafting", "storyboard", "prompt"]
 format  = "skill"
@@ -863,35 +763,30 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "OSideMedia/higgsfield-ai-prompt-skill"
-desc    = "Higgsfield 平台提示词：MCSLA 公式、Seedance 2.5 多参考导演、表演指导、Soul ID 角色一致性、镜头清单与失败诊断"
-desc_en = "Prompts for the Higgsfield platform: MCSLA formula, Seedance 2.5 multi-reference directing, performance direction, Soul ID character consistency, shot lists and failure diagnosis"
+desc    = "Prompts for the Higgsfield platform: MCSLA formula, Seedance 2.5 multi-reference directing, performance direction, Soul ID character consistency, shot lists and failure diagnosis"
 group   = "visual"
 stages  = ["character", "prompt"]
 format  = "skill"
 lang    = "en"
 agents  = ["claude-code"]
 models  = ["seedance", "kling", "veo", "wan"]
-note    = "面向 Higgsfield 付费平台，也含广告营销模块"
-note_en = "Targets the paid Higgsfield platform; also includes advertising and marketing modules"
+note    = "Targets the paid Higgsfield platform; also includes advertising and marketing modules"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "AtlasCloudAI/awesome-seedance-2.5-prompts-skills"
-desc    = "Seedance 2.5 提示词库 + skill：按 T2V/R2V/I2V 选路线、Seedream 故事板、多参考与镜头连续性设计"
-desc_en = "Seedance 2.5 prompt library plus skill: picks a T2V/R2V/I2V route, Seedream storyboards, multi-reference and shot-continuity design"
+desc    = "Seedance 2.5 prompt library plus skill: picks a T2V/R2V/I2V route, Seedream storyboards, multi-reference and shot-continuity design"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
 lang    = "multi"
 models  = ["seedance"]
-note    = "厂商仓库，执行默认走 Atlas Cloud 付费 API；提示词库以广告、电商类居多"
-note_en = "Vendor repo; execution defaults to the paid Atlas Cloud API; the prompt library is mostly ads and e-commerce"
+note    = "Vendor repo; execution defaults to the paid Atlas Cloud API; the prompt library is mostly ads and e-commerce"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "irenerachel/fight-prompt-director"
-desc    = "AI 打戏提示词：角色差异化动作、交锋因果链、跨镜连续性，出高强度/慢节奏/中间型三版，适配 Seedance 与 H3"
-desc_en = "AI fight-scene prompts: character-specific moves, cause-and-effect exchange chains, cross-shot continuity, in three versions (high intensity, slow pace, in between) for Seedance and H3"
+desc    = "AI fight-scene prompts: character-specific moves, cause-and-effect exchange chains, cross-shot continuity, in three versions (high intensity, slow pace, in between) for Seedance and H3"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
@@ -902,76 +797,65 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "kevinchin12/storyboard-director"
-desc    = "故事 → 分镜脚本，子代理并行生成逐镜线稿，HTML 审片板返修指定镜头，确认后汇总成按镜头排序的视频提示词"
-desc_en = "Story → storyboard script; subagents draw per-shot line art in parallel, an HTML review board sends chosen shots back for revision, and approved shots become video prompts in shot order"
+desc    = "Story → storyboard script; subagents draw per-shot line art in parallel, an HTML review board sends chosen shots back for revision, and approved shots become video prompts in shot order"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
 lang    = "en"
 agents  = ["codex"]
-note    = "README 为中文；逐镜线稿依赖 Codex 内置生图"
-note_en = "README is in Chinese; per-shot line art relies on Codex's built-in image generation"
+note    = "README is in Chinese; per-shot line art relies on Codex's built-in image generation"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "alchaincyf/seedance-skill"
-desc    = "白模驱动的 Seedance 工作台：用 scene.json 渲染白模参考视频并做几何体检，可从照片反解白模，按白模几何写提示词"
-desc_en = "Clay-render-driven Seedance workbench: renders clay reference videos from scene.json with geometry checks, can reverse-engineer a clay model from a photo, and writes prompts from the clay geometry"
+desc    = "Clay-render-driven Seedance workbench: renders clay reference videos from scene.json with geometry checks, can reverse-engineer a clay model from a photo, and writes prompts from the clay geometry"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 agents  = ["claude-code", "codex", "cursor", "openclaw"]
 models  = ["seedance"]
-note    = "白模渲染需 Node、ffmpeg 与 hyperframes"
-note_en = "Clay rendering requires Node, ffmpeg and hyperframes"
+note    = "Clay rendering requires Node, ffmpeg and hyperframes"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "ZzzAloong/fight-scene-director"
-desc    = "多画风打戏设计：动作编排、空间调度、镜头与特效规则，可先出站位图/轨迹图生图词，再按轨迹写视频提示词"
-desc_en = "Multi-style fight-scene design: choreography, spatial blocking, camera and VFX rules; can first output image prompts for position/trajectory maps, then write video prompts following the trajectories"
+desc    = "Multi-style fight-scene design: choreography, spatial blocking, camera and VFX rules; can first output image prompts for position/trajectory maps, then write video prompts following the trajectories"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
 lang    = "en"
 agents  = ["codex"]
 models  = ["seedance", "minimax"]
-note    = "skill 正文为英文，输出中文提示词"
-note_en = "Skill body is in English; it outputs Chinese prompts"
+note    = "Skill body is in English; it outputs Chinese prompts"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "babicat4242-svg/seedance-2-5-prompting"
-desc    = "Seedance 2.5 提示词：参考素材角色绑定、30 种运镜定义与冲突规则、R2V/白模、局部编辑与延长、多轮修改流程"
-desc_en = "Seedance 2.5 prompting: character binding to reference assets, 30 camera-move definitions with conflict rules, R2V/clay renders, local edits and extensions, multi-round revision flow"
+desc    = "Seedance 2.5 prompting: character binding to reference assets, 30 camera-move definitions with conflict rules, R2V/clay renders, local edits and extensions, multi-round revision flow"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
 lang    = "en"
 agents  = ["codex"]
 models  = ["seedance"]
-note    = "README 为韩文；示例偏产品广告"
-note_en = "README is in Korean; examples lean toward product ads"
+note    = "README is in Korean; examples lean toward product ads"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "MIKA6941/Comfy-H3-Director"
-desc    = "MiniMax H3 漫剧导演：网文改分镜、核心/龙套资产分级、文戏长镜与武戏快切、动作连续性锁定、尾帧接力，一次出整集提示词"
-desc_en = "MiniMax H3 manju director: web novel to storyboard, core vs. extra asset tiers, long takes for dialogue and fast cuts for fights, action-continuity locks, last-frame relay, a whole episode's prompts in one pass"
+desc    = "MiniMax H3 manju director: web novel to storyboard, core vs. extra asset tiers, long takes for dialogue and fast cuts for fights, action-continuity locks, last-frame relay, a whole episode's prompts in one pass"
 group   = "visual"
 stages  = ["adaptation", "character", "storyboard", "prompt"]
 format  = "skill"
 lang    = "multi"
 models  = ["minimax", "comfyui"]
-note    = "另附 9 个 MiniMax 官方 H3 skill 的搬运/中译版；README 开头有要求 agent 直接执行流程的指令"
-note_en = "Also bundles copied/Chinese-translated versions of 9 official MiniMax H3 skills; the README opens with instructions telling the agent to run the workflow directly"
+note    = "Also bundles copied/Chinese-translated versions of 9 official MiniMax H3 skills; the README opens with instructions telling the agent to run the workflow directly"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "SlavaSexton/ComfyUI-Agent-Kit"
-desc    = "驱动本地 ComfyUI 出图出视频，附 Seedance、MiniMax H3 视频提示词 skill：多镜头分镜、参考素材标注、翻车排查"
-desc_en = "Drives a local ComfyUI for image and video generation, with Seedance and MiniMax H3 video-prompt skills: multi-shot storyboards, reference-asset tagging, failure troubleshooting"
+desc    = "Drives a local ComfyUI for image and video generation, with Seedance and MiniMax H3 video-prompt skills: multi-shot storyboards, reference-asset tagging, failure troubleshooting"
 group   = "visual"
 stages  = ["prompt", "production"]
 format  = "skill"
@@ -979,70 +863,60 @@ lang    = "en"
 agents  = ["claude-code", "codex", "gemini-cli"]
 models  = ["comfyui", "seedance", "minimax"]
 install = "/plugin marketplace add SlavaSexton/ComfyUI-Agent-Kit"
-note    = "主体是本地 ComfyUI 驱动工具；短剧可用的是其中的 Seedance、MiniMax H3 提示词 skill"
-note_en = "Mainly a local ComfyUI driver; the parts usable for short drama are its Seedance and MiniMax H3 prompt skills"
+note    = "Mainly a local ComfyUI driver; the parts usable for short drama are its Seedance and MiniMax H3 prompt skills"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "AharaOoO/acheng-director-skill"
-desc    = "Acheng 导演引擎：剧本、分镜、文戏五轨表演、打戏因果链、特效与资产，编译成 MiniMax H3 / Seedance 提示词"
-desc_en = "Acheng director engine: script, storyboard, five-track performance for dialogue scenes, cause-and-effect chains for fights, VFX and assets, compiled into MiniMax H3 / Seedance prompts"
+desc    = "Acheng director engine: script, storyboard, five-track performance for dialogue scenes, cause-and-effect chains for fights, VFX and assets, compiled into MiniMax H3 / Seedance prompts"
 group   = "visual"
 stages  = ["character", "drafting", "revision", "storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 agents  = ["claude-code", "cursor", "codex"]
 models  = ["minimax", "seedance"]
-note    = "CC BY-NC-ND 4.0（禁商用、禁演绎）；附 132 段运镜白模视频，仓库体积较大"
-note_en = "CC BY-NC-ND 4.0 (no commercial use, no derivatives); includes 132 camera-move clay-render videos, so the repo is large"
+note    = "CC BY-NC-ND 4.0 (no commercial use, no derivatives); includes 132 camera-move clay-render videos, so the repo is large"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "nigo-studio/ai-film-skills"
-desc    = "从 AI 动作片《CROW LINE》流程拆出的 skill：Seedance 2.5 参考生视频提示词导演，三联角色设定图保持跨镜一致"
-desc_en = "Skills extracted from the pipeline of the AI action film CROW LINE: Seedance 2.5 reference-to-video prompt direction, with triptych character sheets for cross-shot consistency"
+desc    = "Skills extracted from the pipeline of the AI action film CROW LINE: Seedance 2.5 reference-to-video prompt direction, with triptych character sheets for cross-shot consistency"
 group   = "visual"
 stages  = ["character", "prompt"]
 format  = "skill"
 lang    = "en"
 agents  = ["claude-code"]
 models  = ["seedance"]
-note    = "作者计划陆续发布故事、分镜、声音等其余阶段"
-note_en = "The author plans to release the remaining stages, such as story, storyboard and sound, over time"
+note    = "The author plans to release the remaining stages, such as story, storyboard and sound, over time"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "luanyi824-hash/xiaxia"
-desc    = "夏夏：把确认剧本转成带时长预算、机位焦段、真实光源、调度与动作因果的导演分镜，可编译为 Seedance 2.5 任务"
-desc_en = "Xiaxia: turns an approved script into a director's storyboard with duration budgets, camera positions and focal lengths, real light sources, blocking and action causality, compilable into Seedance 2.5 tasks"
+desc    = "Xiaxia: turns an approved script into a director's storyboard with duration budgets, camera positions and focal lengths, real light sources, blocking and action causality, compilable into Seedance 2.5 tasks"
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
 models  = ["seedance"]
-note    = "视觉方法改编自 popopo-99/zy-cinematic-realism；CC BY-NC 4.0，商用需另行授权"
-note_en = "Visual method adapted from popopo-99/zy-cinematic-realism; CC BY-NC 4.0, commercial use needs a separate license"
+note    = "Visual method adapted from popopo-99/zy-cinematic-realism; CC BY-NC 4.0, commercial use needs a separate license"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "popopo-99/zy-cinematic-realism"
-desc    = "造梦师：把剧本、故事或场景想法开发成有动机的叙事关键帧，编译成各生图模型的原生提示词，支持连续组图与结果修复"
-desc_en = "Zaomengshi (Dreammaker): develops a script, story or scene idea into motivated narrative keyframes, compiled into native prompts for each image model, with sequential image sets and result fixes"
+desc    = "Zaomengshi (Dreammaker): develops a script, story or scene idea into motivated narrative keyframes, compiled into native prompts for each image model, with sequential image sets and result fixes"
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
 lang    = "en"
 agents  = ["codex"]
 models  = ["nanobanana"]
-note    = "README 为中文；主要面向静帧生图；CC BY-NC 4.0，商用需另行授权"
-note_en = "README is in Chinese; mainly for still-image generation; CC BY-NC 4.0, commercial use needs a separate license"
+note    = "README is in Chinese; mainly for still-image generation; CC BY-NC 4.0, commercial use needs a separate license"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "djyy1031/ai-comic-drama-director-skills"
-desc    = "AI 漫剧导演：剧本 + 已有资产 → Seedance 2.0/2.5 分镜组提示词，含人物表演、导演摄影、场景资产、站位图、连续性与声音"
-desc_en = "AI manju director: script + existing assets → Seedance 2.0/2.5 storyboard-group prompts, covering character performance, direction and cinematography, scene assets, blocking diagrams, continuity and sound"
+desc    = "AI manju director: script + existing assets → Seedance 2.0/2.5 storyboard-group prompts, covering character performance, direction and cinematography, scene assets, blocking diagrams, continuity and sound"
 group   = "visual"
 stages  = ["adaptation", "character", "revision", "storyboard", "prompt"]
 format  = "skill"
@@ -1053,47 +927,40 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "zhouwei713/chinese-epic-scene-director"
-desc    = "中国式宏大场景：把一句设定扩写成仙侠/神话短片故事，建连续性台账，按镜头成对输出图片和视频提示词"
-desc_en = "Chinese epic scenes: expands a one-line premise into a xianxia/mythology short-film story, builds a continuity ledger, and outputs paired image and video prompts per shot"
+desc    = "Chinese epic scenes: expands a one-line premise into a xianxia/mythology short-film story, builds a continuity ledger, and outputs paired image and video prompts per shot"
 group   = "visual"
 stages  = ["character", "drafting", "storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
-note    = "分叙事运镜和视觉展览两种模式，后者偏氛围、景观展示"
-note_en = "Has two modes, narrative camera work and visual showcase; the latter leans toward atmosphere and landscape display"
+note    = "Has two modes, narrative camera work and visual showcase; the latter leans toward atmosphere and landscape display"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "Shanyin-ai/shanyin-director-master"
-desc    = "山音超级导演大师：剧本 → 导演定调、节奏规划、剧本微调、分镜拆解，输出九列分镜表（xlsx），内置类型片导演风格模板"
-desc_en = "Shanyin Super Director Master: script → director's tone-setting, pacing plan, script tweaks, storyboard breakdown, output as a nine-column storyboard sheet (xlsx), with built-in genre director-style templates"
+desc    = "Shanyin Super Director Master: script → director's tone-setting, pacing plan, script tweaks, storyboard breakdown, output as a nine-column storyboard sheet (xlsx), with built-in genre director-style templates"
 group   = "visual"
 stages  = ["revision", "storyboard"]
 format  = "skill"
 lang    = "zh"
-note    = "面向 Claude App；可与山音超级编剧大师联用"
-note_en = "Built for the Claude app; can be paired with Shanyin Super Screenwriting Master"
+note    = "Built for the Claude app; can be paired with Shanyin Super Screenwriting Master"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "lixiaoxiao9888-create/forest-laoli-h3"
-desc    = "漫剧老李 H3 版：剧本 → 资产参考图 → H3 分镜 → 三字段/六段式投喂稿 → 机检 → 交付包，只做 MiniMax H3"
-desc_en = "Manju Lao Li, H3 edition: script → asset references → H3 storyboard → three-field / six-part feed prompts → machine QC → delivery pack, built only for MiniMax H3."
+desc    = "Manju Lao Li, H3 edition: script → asset references → H3 storyboard → three-field / six-part feed prompts → machine QC → delivery pack, built only for MiniMax H3."
 group   = "visual"
 stages  = ["drafting", "character", "storyboard", "prompt", "revision"]
 format  = "skill"
 lang    = "zh"
 agents  = ["openclaw"]
 models  = ["minimax"]
-note    = "作者标注为测试版，整合了其他开源内容"
-note_en = "Marked as a beta by the author; incorporates other open-source content"
+note    = "Marked as a beta by the author; incorporates other open-source content"
 checked = 2026-11-16
 
 [[skills]]
 repo    = "dennisonbertram/emulsion"
-desc    = "AI 拍片的分镜走位：Claude 在自带的 three.js 小程序里摆方块人、定动作和机位关键帧，导出运动参考给视频模型"
-desc_en = "Storyboard blocking for AI filmmaking: Claude blocks scenes with rough primitives and blocky people in a bundled three.js app, keyframes the action and camera, and exports a motion reference clip for Seedance 2 and similar models."
+desc    = "Storyboard blocking for AI filmmaking: Claude blocks scenes with rough primitives and blocky people in a bundled three.js app, keyframes the action and camera, and exports a motion reference clip for Seedance 2 and similar models."
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
@@ -1104,8 +971,7 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "EVZheng-Lab/ad-asset-bible"
-desc    = "副导演·资产盘点：把剧本拆成场景、角色服装、关键道具、角色档案和特效几张表，标出每场用哪个变体"
-desc_en = "Assistant-director asset breakdown: turns a script into tables of locations, characters and costumes, key props, character bios and recurring effects, marking which variant each scene uses."
+desc    = "Assistant-director asset breakdown: turns a script into tables of locations, characters and costumes, key props, character bios and recurring effects, marking which variant each scene uses."
 group   = "visual"
 stages  = ["character", "storyboard"]
 format  = "skill"
@@ -1115,49 +981,42 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "ouxxyy/storyboard-scavenger"
-desc    = "AI 视频分镜与提示词：创意、参考图或音乐想法拆成七要素分镜，带可灵、即梦、Veo、Sora 各自的写法"
-desc_en = "AI video storyboards and prompts: breaks an idea, reference image or music concept into seven-element shots, with dedicated workflows for Kling, Seedance, Veo and Sora."
+desc    = "AI video storyboards and prompts: breaks an idea, reference image or music concept into seven-element shots, with dedicated workflows for Kling, Seedance, Veo and Sora."
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
 agents  = ["claude-code"]
 models  = ["kling", "seedance", "veo", "sora"]
-note    = "通用视频，不专做短剧"
-note_en = "General video, not specific to short drama"
+note    = "General video, not specific to short drama"
 checked = 2026-11-16
 
 [[skills]]
 repo    = "Mcz070321/katil-skill"
-desc    = "KATIL 影视导演决策系统：先用九维任务契约定这场戏怎么拍，再出中英双语提示词；特效按 15 类事件调度"
-desc_en = "KATIL film-direction system: a nine-dimension brief decides how a scene is shot before it writes paste-ready bilingual Chinese/English prompts, with visual effects scheduled as events across 15 classes."
+desc    = "KATIL film-direction system: a nine-dimension brief decides how a scene is shot before it writes paste-ready bilingual Chinese/English prompts, with visual effects scheduled as events across 15 classes."
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
 lang    = "multi"
 models  = ["seedance"]
-note    = "通用影视，不专做短剧"
-note_en = "General film, not specific to short drama"
+note    = "General film, not specific to short drama"
 checked = 2026-11-16
 
 [[skills]]
 repo    = "lbh1761745734-ui/mr-li-seedance-25"
-desc    = "李先生 AI 影视全流程：剧本定稿后锁剧本、定风格、做人物场景素材，按表演时长切段写 Seedance 2.5 提示词"
-desc_en = "Mr. Li's AI film workflow for the shoot phase: once the script is final it locks it, sets the style, builds character and scene assets, cuts segments by real performance length and writes Seedance 2.5 prompts."
+desc    = "Mr. Li's AI film workflow for the shoot phase: once the script is final it locks it, sets the style, builds character and scene assets, cuts segments by real performance length and writes Seedance 2.5 prompts."
 group   = "visual"
 stages  = ["character", "storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex", "claude-code"]
 models  = ["seedance"]
-note    = "许可证 CC BY-NC 4.0，不能商用"
-note_en = "Licensed CC BY-NC 4.0: no commercial use"
+note    = "Licensed CC BY-NC 4.0: no commercial use"
 checked = 2026-11-16
 
 [[skills]]
 repo    = "10291124jcjc-dotcom/ai-anime-series"
-desc    = "AI 动画单元剧：固定原创角色，一句主题出一集无台词动作喜剧，角色设定图加宫格故事板，即梦 Seedance 一次生成"
-desc_en = "AI animated anthology series: fixed original characters, one theme line per dialogue-free action-comedy episode, character sheets plus a grid storyboard, generated in one pass with Seedance (Jimeng)."
+desc    = "AI animated anthology series: fixed original characters, one theme line per dialogue-free action-comedy episode, character sheets plus a grid storyboard, generated in one pass with Seedance (Jimeng)."
 group   = "visual"
 stages  = ["character", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -1168,20 +1027,17 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "Dogwind221/DWcinematic-whitebox"
-desc    = "白模镜头导演：读剧本推导场景、角色道具和运镜，在 Blender 里做可编辑的白模剧情预演，默认《繁花》式构图"
-desc_en = "Whitebox shot director: reads a script, derives scenes, characters, props and camera moves, and guides an AI to build an editable Blender whitebox previz, defaulting to the framing of Blossoms Shanghai."
+desc    = "Whitebox shot director: reads a script, derives scenes, characters, props and camera moves, and guides an AI to build an editable Blender whitebox previz, defaulting to the framing of Blossoms Shanghai."
 group   = "visual"
 stages  = ["storyboard"]
 format  = "skill"
 lang    = "zh"
-note    = "要能操作 Blender 的环境，可配 Blender MCP；作者在 DeepSeek Harness 里验证过"
-note_en = "Needs an environment that can drive Blender, such as Blender MCP; the author verified it in DeepSeek Harness."
+note    = "Needs an environment that can drive Blender, such as Blender MCP; the author verified it in DeepSeek Harness."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "Work-Fisher/fisher-storylens"
-desc    = "开源模型短剧提示词助手：从剧本先定角色、再定场景，按确认过的图写 MiniMax H3 视频提示词，15 秒一段"
-desc_en = "Short-drama prompt helper for open models: from the script it settles characters, then scenes, then writes MiniMax H3 video prompts from the approved images, 15 seconds per segment."
+desc    = "Short-drama prompt helper for open models: from the script it settles characters, then scenes, then writes MiniMax H3 video prompts from the approved images, 15 seconds per segment."
 group   = "visual"
 stages  = ["character", "storyboard", "prompt"]
 format  = "skill"
@@ -1191,21 +1047,18 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "svenkatreddy/universal-video-skills"
-desc    = "不绑模型的 AI 视频 skill 包：提示词、运镜、多镜故事、人脸一致、对白音频、拼接和成片前检查"
-desc_en = "Vendor-neutral AI video skill pack: prompt craft, camera direction, multi-shot stories, face consistency, dialogue and audio, assembly and pre-ship checks, with per-model adapter sheets."
+desc    = "Vendor-neutral AI video skill pack: prompt craft, camera direction, multi-shot stories, face consistency, dialogue and audio, assembly and pre-ship checks, with per-model adapter sheets."
 group   = "visual"
 stages  = ["storyboard", "prompt", "production"]
 format  = "skill"
 lang    = "en"
 models  = ["veo", "sora", "kling"]
-note    = "通用视频，不专做短剧"
-note_en = "General video, not specific to short drama"
+note    = "General video, not specific to short drama"
 checked = 2026-11-16
 
 [[skills]]
 repo    = "glitterpixely/skills"
-desc    = "Seedance 2.5、MiniMax H3、可灵 4 视频提示词 skill，带本地 Python 校验；另有 Suno、MiniMax Music 写歌"
-desc_en = "Video prompt skills for Seedance 2.5, MiniMax H3 and Kling 4 with local Python validators, plus songwriting skills for Suno and MiniMax Music."
+desc    = "Video prompt skills for Seedance 2.5, MiniMax H3 and Kling 4 with local Python validators, plus songwriting skills for Suno and MiniMax Music."
 group   = "visual"
 stages  = ["prompt"]
 format  = "skill"
@@ -1215,8 +1068,7 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "liangdabiao/seedance-storyboard-generator-realman"
-desc    = "Seedance 真人感分镜生成器：故事改成短剧剧本，写人物场景道具生图词，按真人感六根支柱写视频提示词"
-desc_en = "Seedance live-action storyboard generator: turns a story into a short-drama script, writes image prompts for characters, scenes and props, and writes video prompts on six \"live-action realism\" pillars so shots look filmed rather than cartoonish."
+desc    = "Seedance live-action storyboard generator: turns a story into a short-drama script, writes image prompts for characters, scenes and props, and writes video prompts on six \"live-action realism\" pillars so shots look filmed rather than cartoonish."
 group   = "visual"
 stages  = ["adaptation", "drafting", "character", "storyboard", "prompt"]
 format  = "skill"
@@ -1226,20 +1078,17 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "z2x7d54/ai-drama-director-skill"
-desc    = "AI 短剧导演：剧本转可逐组复制的分镜提示词，重点讲人物站位、动作衔接、情感表演和群戏调度，附图解自检"
-desc_en = "AI short-drama director: turns a script into storyboard prompts you copy group by group into a video tool, focusing on character blocking, action continuity, emotional performance and crowd scenes, with illustrated self-checks."
+desc    = "AI short-drama director: turns a script into storyboard prompts you copy group by group into a video tool, focusing on character blocking, action continuity, emotional performance and crowd scenes, with illustrated self-checks."
 group   = "visual"
 stages  = ["storyboard", "prompt"]
 format  = "skill"
 lang    = "zh"
-note    = "8.0 到 9.0 几个版本并存，原生 skill 在 9.0/ai-drama-director-storyboard"
-note_en = "Versions 8.0 to 9.0 coexist; the native skill is in 9.0/ai-drama-director-storyboard."
+note    = "Versions 8.0 to 9.0 coexist; the native skill is in 9.0/ai-drama-director-storyboard."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "jonrusso/hand-drawn-2d-animation"
-desc    = "手绘风 2D 动画短片：一句话进，故事访谈、角色设定、分镜、一条总提示词，在剪映里用 Seedance 一次生成"
-desc_en = "Hand-drawn-looking 2D shorts: one sentence in, then a story interview, character sheets, storyboard and one master prompt, generated in one pass with Seedance in CapCut."
+desc    = "Hand-drawn-looking 2D shorts: one sentence in, then a story interview, character sheets, storyboard and one master prompt, generated in one pass with Seedance in CapCut."
 group   = "visual"
 stages  = ["character", "drafting", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -1250,8 +1099,7 @@ checked = 2026-11-16
 
 [[skills]]
 repo    = "Dikese411980/hotapi-skill"
-desc    = "Seedance 分镜执行器：先用 Seedream 生成并锁定角色、场景、道具图，再逐段出 480p 草稿，选定的升 1080p，附离线审片看板"
-desc_en = "Seedance storyboard runner: generates and locks character, scene and prop references with Seedream, renders each segment as a 480p draft and upscales approved ones to 1080p, imports project_bundle.json and builds an offline HTML review board."
+desc    = "Seedance storyboard runner: generates and locks character, scene and prop references with Seedream, renders each segment as a 480p draft and upscales approved ones to 1080p, imports project_bundle.json and builds an offline HTML review board."
 group   = "visual"
 stages  = ["character", "storyboard", "prompt", "production"]
 format  = "skill"
@@ -1259,27 +1107,23 @@ lang    = "en"
 agents  = ["claude-code", "codex", "cursor", "opencode"]
 models  = ["seedance"]
 install = "npx skills add Dikese411980/hotapi-skill --skill seedance-storyboard"
-note    = "只能接 HotAPI 的付费接口（聚合 Seedance、Seedream 等模型的第三方服务）；同仓库另有一个 hotapi 通用接入 skill"
-note_en = "Works only through HotAPI's paid API, a third-party service that resells Seedance, Seedream and other models; the repo also has a general hotapi integration skill."
+note    = "Works only through HotAPI's paid API, a third-party service that resells Seedance, Seedream and other models; the repo also has a general hotapi integration skill."
 checked = 2026-11-23
 
 [[skills]]
 repo    = "klingai-tech/skills"
-desc    = "可灵官方 CLI 的 skill：文生图、图生视频、全能参考、关键帧、可复用的 Element 主体和动作控制，提交后轮询取结果"
-desc_en = "Skill for Kling's official CLI: text-to-image, image-to-video, omni reference, keyframes, reusable Elements and motion control, polling submitted tasks for results."
+desc    = "Skill for Kling's official CLI: text-to-image, image-to-video, omni reference, keyframes, reusable Elements and motion control, polling submitted tasks for results."
 group   = "visual"
 stages  = ["prompt", "production"]
 format  = "skill"
 lang    = "zh"
 models  = ["kling"]
-note    = "要装可灵 CLI（Node 18 以上）并登录国内或海外账号，生成按积分扣费"
-note_en = "Needs Kling's CLI (Node 18+) signed in to a China or global account; generation spends credits."
+note    = "Needs Kling's CLI (Node 18+) signed in to a China or global account; generation spends credits."
 checked = 2026-11-23
 
 [[skills]]
 repo    = "klingai-tech/claude-plugin-cn"
-desc    = "可灵官方 Claude 插件（国内版）：3 个 skill 接可灵托管的 MCP，写提示词和分镜、文生图、图生视频、多镜头规划；OAuth 登录，按积分扣费"
-desc_en = "Kling's official Claude plugin (China edition): three skills on Kling's hosted MCP for video prompts and storyboards, text-to-image, image-to-video, keyframes and multi-shot planning. Sign in to a Kling China account with OAuth; generation spends credits."
+desc    = "Kling's official Claude plugin (China edition): three skills on Kling's hosted MCP for video prompts and storyboards, text-to-image, image-to-video, keyframes and multi-shot planning. Sign in to a Kling China account with OAuth; generation spends credits."
 group   = "visual"
 stages  = ["prompt", "production"]
 format  = "skill"
@@ -1290,8 +1134,7 @@ checked = 2026-11-18
 
 [[skills]]
 repo    = "klingai-tech/claude-plugin"
-desc    = "可灵官方 Claude 插件（海外版）：和国内版同样 3 个 skill，接 kling.ai，账号和积分与国内版分开"
-desc_en = "Kling's official Claude plugin (global edition): the same three skills as the China edition, on kling.ai's hosted MCP. Accounts and credits are separate from the China edition; sign in with OAuth, and generation spends credits."
+desc    = "Kling's official Claude plugin (global edition): the same three skills as the China edition, on kling.ai's hosted MCP. Accounts and credits are separate from the China edition; sign in with OAuth, and generation spends credits."
 group   = "visual"
 stages  = ["prompt", "production"]
 format  = "skill"
@@ -1300,24 +1143,21 @@ models  = ["kling"]
 agents  = ["claude-code", "codex", "gemini-cli"]
 checked = 2026-11-18
 
-# ───────────────────────── 上游：IP 评估与故事拆解 ─────────────────────────
+# ───────────────────────── Upstream: IP Evaluation & Story Breakdown ─────────────────────────
 
 [[skills]]
 repo    = "VanGong1999/screen-creative-skills"
-desc    = "影视策划与评估：小说/IP 评估、情节点拆解、人物小传与关系、大纲、小说改编短剧或长剧"
-desc_en = "Film and TV development and evaluation: novel/IP evaluation, plot-point breakdown, character bios and relationships, outline, adapting novels into short drama or long series"
+desc    = "Film and TV development and evaluation: novel/IP evaluation, plot-point breakdown, character bios and relationships, outline, adapting novels into short drama or long series"
 group   = "source"
 stages  = ["market", "adaptation", "character", "structure"]
 format  = "skill"
 lang    = "zh"
-note    = "31 个 skill 在仓库里有两份副本"
-note_en = "The repo contains two copies of its 31 skills"
+note    = "The repo contains two copies of its 31 skills"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "zhlmi/narrative-to-screen-reader"
-desc    = "把手上的故事翻译成影视开发语言：快速诊断、编剧改编读本、导演视听读本、演员读本、制片摘要"
-desc_en = "Translates your story into film-development language: quick diagnosis, a screenwriter's adaptation reader, a director's audiovisual reader, an actor's reader and a producer's summary"
+desc    = "Translates your story into film-development language: quick diagnosis, a screenwriter's adaptation reader, a director's audiovisual reader, an actor's reader and a producer's summary"
 group   = "source"
 stages  = ["market", "adaptation", "character"]
 format  = "skill"
@@ -1326,8 +1166,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "ciel-oliver/analyze-hit-novel"
-desc    = "爆款小说拆文：把爆款小说/漫剧拆成可验证的叙事系统，供改编参考"
-desc_en = "Hit-novel teardown: breaks a hit novel or manju into a verifiable narrative system for adaptation reference"
+desc    = "Hit-novel teardown: breaks a hit novel or manju into a verifiable narrative system for adaptation reference"
 group   = "source"
 stages  = ["market", "adaptation", "structure"]
 format  = "skill"
@@ -1336,48 +1175,41 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "JuneYaooo/rea-toon"
-desc    = "AI 拆解短剧：为什么火、剧本怎么写、每一镜怎么拍，真人、AI 剧和漫剧都能拆，产出网页和 VIDEO.md"
-desc_en = "Break down any short drama with AI, live-action, AI-generated or animated: why it went viral, how the script is written and how every shot is filmed, as browsable pages plus a VIDEO.md for agents."
+desc    = "Break down any short drama with AI, live-action, AI-generated or animated: why it went viral, how the script is written and how every shot is filmed, as browsable pages plus a VIDEO.md for agents."
 group   = "source"
 stages  = ["market", "structure", "drafting", "storyboard"]
 format  = "skill"
 lang    = "multi"
 agents  = ["claude-code", "codex"]
-note    = "很费 token：每集约 30 次看图调用"
-note_en = "Token-heavy: about 30 vision calls per episode."
+note    = "Token-heavy: about 30 vision calls per episode."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "reelbenchai/reelscript"
-desc    = "ReelDown 视频资料工具：读抖音主页作品和红果剧集目录，下载选定视频或整剧，附文本与互动数据"
-desc_en = "ReelDown video research tool: reads Douyin profile video lists and Hongguo episode lists, downloads chosen videos or a whole series, and returns text and engagement data."
+desc    = "ReelDown video research tool: reads Douyin profile video lists and Hongguo episode lists, downloads chosen videos or a whole series, and returns text and engagement data."
 group   = "source"
 stages  = ["market"]
 format  = "skill"
 lang    = "zh"
 agents  = ["codex"]
-note    = "只管下载资料，拆解要配别的 skill"
-note_en = "Only downloads source material; pair it with another skill for the breakdown."
+note    = "Only downloads source material; pair it with another skill for the breakdown."
 checked = 2026-11-16
 
 [[skills]]
 repo    = "aixlb/bcc"
-desc    = "包拆拆：把视频拆成带时间码的剧本、逐镜分镜表和风格指南，有桌面版、命令行和 Agent skill"
-desc_en = "BCC: breaks videos down into a timecoded script, a shot-by-shot storyboard table and a style guide, available as a desktop app, a CLI and an agent skill."
+desc    = "BCC: breaks videos down into a timecoded script, a shot-by-shot storyboard table and a style guide, available as a desktop app, a CLI and an agent skill."
 group   = "source"
 stages  = ["drafting", "storyboard"]
 format  = "skill"
 lang    = "zh"
-note    = "通用视频拆解，不专做短剧；要配模型 API Key"
-note_en = "General video breakdown, not specific to short drama; needs a model API key."
+note    = "General video breakdown, not specific to short drama; needs a model API key."
 checked = 2026-11-16
 
-# ───────────────────────── 编剧基本功 ─────────────────────────
+# ───────────────────────── Screenwriting Fundamentals ─────────────────────────
 
 [[skills]]
 repo    = "jtydhr88/screenwriting-skills"
-desc    = "编剧理论最系统的一套：结构、Truby、场景、对白、剧集圣经、编剧室，含日韩法美与中国戏曲案例"
-desc_en = "The most systematic screenwriting-theory set here: structure, Truby, scenes, dialogue, series bible, writers' room, with cases from Japan, Korea, France, the US and Chinese opera"
+desc    = "The most systematic screenwriting-theory set here: structure, Truby, scenes, dialogue, series bible, writers' room, with cases from Japan, Korea, France, the US and Chinese opera"
 group   = "craft"
 stages  = ["character", "structure", "drafting", "revision", "adaptation"]
 format  = "skill"
@@ -1385,14 +1217,12 @@ lang    = "zh"
 agents  = ["claude-code", "codex"]
 install = "/plugin marketplace add jtydhr88/screenwriting-skills"
 tier    = "featured"
-note    = "skill 正文为中文，README 有五种语言"
-note_en = "Skill body is in Chinese; README is in five languages"
+note    = "Skill body is in Chinese; README is in five languages"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "e06084/claude-screenwriting"
-desc    = "编剧知识引擎：把 Vogler/McKee/救猫咪落成 Obsidian 故事 wiki，15-beat 节奏、三层角色卡、结构诊断"
-desc_en = "Screenwriting knowledge engine: turns Vogler/McKee/Save the Cat into an Obsidian story wiki with 15-beat pacing, three-layer character cards and structural diagnosis"
+desc    = "Screenwriting knowledge engine: turns Vogler/McKee/Save the Cat into an Obsidian story wiki with 15-beat pacing, three-layer character cards and structural diagnosis"
 group   = "craft"
 stages  = ["character", "structure", "revision"]
 format  = "skill"
@@ -1402,8 +1232,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "geslie1/kunka-screenwriting-master"
-desc    = "昆卡编剧大师：中文优先的编剧 skill 组，覆盖构思、改稿、连续性检查与剧集开发"
-desc_en = "Kunka Screenwriting Master: Chinese-first screenwriting skill set covering ideation, revision, continuity checks and series development"
+desc    = "Kunka Screenwriting Master: Chinese-first screenwriting skill set covering ideation, revision, continuity checks and series development"
 group   = "craft"
 stages  = ["structure", "drafting", "revision"]
 format  = "skill"
@@ -1413,21 +1242,18 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "OakcoderX/awesome-agent-skills"
-desc    = "苏格拉底式故事诊断：对小说、剧本、分集大纲先提几种对立解释，拿原文证据和反例检验，再给最小改动，也可以判不用改"
-desc_en = "Socratic story diagnosis for novels, screenplays and series outlines: it proposes competing explanations, tests them against textual evidence, counterexamples and counterfactuals, then suggests the smallest useful revision, or none."
+desc    = "Socratic story diagnosis for novels, screenplays and series outlines: it proposes competing explanations, tests them against textual evidence, counterexamples and counterfactuals, then suggests the smallest useful revision, or none."
 group   = "craft"
 stages  = ["structure", "character", "revision"]
 format  = "skill"
 lang    = "en"
 install = "npx skills add https://github.com/OakcoderX/awesome-agent-skills/tree/main/socratic-story-cartographer"
-note    = "仓库是 VoltAgent/awesome-agent-skills 的 fork，首页还是那份清单的说明；skill 在 socratic-story-cartographer 目录"
-note_en = "The repo is a fork of VoltAgent/awesome-agent-skills and its front page is still that list's README; the skill lives in the socratic-story-cartographer folder."
+note    = "The repo is a fork of VoltAgent/awesome-agent-skills and its front page is still that list's README; the skill lives in the socratic-story-cartographer folder."
 checked = 2026-11-13
 
 [[skills]]
 repo    = "mudden2380078550-creator/write-chinese-long-screenplay"
-desc    = "Narrative Harness：中文小说与剧本创作的本地状态工具，旧版长剧本写作模板保留在 legacy/"
-desc_en = "Narrative Harness: a local state tool for writing Chinese novels and scripts; the older long-form screenplay templates remain in legacy/"
+desc    = "Narrative Harness: a local state tool for writing Chinese novels and scripts; the older long-form screenplay templates remain in legacy/"
 group   = "craft"
 stages  = ["structure", "drafting"]
 format  = "skill"
@@ -1436,23 +1262,20 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "Shanyin-ai/shanyin-screenwriting-master"
-desc    = "山音超级编剧大师：概念超短片、叙事短片、长片、多集剧集四种格式的人物、大纲、场景拆解和完整剧本"
-desc_en = "Shanyin Super Screenwriting Master: characters, outline, scene breakdown and full script in four formats: concept micro-film, narrative short, feature and multi-episode series"
+desc    = "Shanyin Super Screenwriting Master: characters, outline, scene breakdown and full script in four formats: concept micro-film, narrative short, feature and multi-episode series"
 group   = "craft"
 stages  = ["character", "structure", "drafting"]
 format  = "skill"
 lang    = "zh"
-install = "# 下载仓库里的 .skill 文件，在 Claude App 的 Skills 中导入（另有通用 .md 版）"
-note    = "以 .skill 文件分发，不能用 npx skills 安装"
-note_en = "Distributed as a .skill file; cannot be installed with npx skills"
+install = "# Download the .skill file from the repo and import it under Skills in the Claude app (a generic .md version is also available)"
+note    = "Distributed as a .skill file; cannot be installed with npx skills"
 checked = 2026-10-13
 
-# ───────────────────────── 配套：去 AI 味 ─────────────────────────
+# ───────────────────────── Companion: De-AI ─────────────────────────
 
 [[skills]]
 repo    = "KKKKhazix/human-writing"
-desc    = "活人感写作：让 AI 写的中文像具体的人在说话，适合打磨对白和旁白"
-desc_en = "Human-voice writing: makes AI-written Chinese read like a specific person talking, suited to polishing dialogue and narration"
+desc    = "Human-voice writing: makes AI-written Chinese read like a specific person talking, suited to polishing dialogue and narration"
 group   = "companion"
 stages  = ["revision"]
 format  = "skill"
@@ -1461,8 +1284,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "Nanako0129/sepia"
-desc    = "面向小说的去 AI 味：修复叙事结构，按场合匹配文风规则，方法来自 StoryScope 论文"
-desc_en = "De-AI for fiction: repairs narrative structure and matches style rules to the venue, with methods from the StoryScope paper"
+desc    = "De-AI for fiction: repairs narrative structure and matches style rules to the venue, with methods from the StoryScope paper"
 group   = "companion"
 stages  = ["revision"]
 format  = "skill"
@@ -1472,8 +1294,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "blader/humanizer"
-desc    = "按维基百科「Signs of AI writing」清单去除 AI 写作痕迹"
-desc_en = "Removes signs of AI writing following Wikipedia's \"Signs of AI writing\" list"
+desc    = "Removes signs of AI writing following Wikipedia's \"Signs of AI writing\" list"
 group   = "companion"
 stages  = ["revision"]
 format  = "skill"
@@ -1481,12 +1302,11 @@ lang    = "en"
 agents  = ["claude-code", "cursor"]
 checked = 2026-10-13
 
-# ───────────────────────── 相关开源平台（非 skill） ─────────────────────────
+# ───────────────────────── Related Open-Source Platforms (Not Skills) ─────────────────────────
 
 [[skills]]
 repo    = "HBAI-Ltd/Toonflow-app"
-desc    = "Toonflow：开源 AI 短剧/漫剧平台，剧本、智能分镜、角色场景资产、图像和视频生成，无限画布 + Agent"
-desc_en = "Toonflow: open-source AI short drama / manju platform with script, smart storyboarding, character and scene assets, image and video generation, on an infinite canvas with agents"
+desc    = "Toonflow: open-source AI short drama / manju platform with script, smart storyboarding, character and scene assets, image and video generation, on an infinite canvas with agents"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1495,8 +1315,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "chatfire-AI/huobao-drama"
-desc    = "火宝短剧：一句话生成完整短剧，从剧本到成片全自动"
-desc_en = "Huobao Drama: generates a complete short drama from one sentence, fully automated from script to final video"
+desc    = "Huobao Drama: generates a complete short drama from one sentence, fully automated from script to final video"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1505,20 +1324,17 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "waooAI/waoowaoo"
-desc    = "AI 影视 Agent 工作台（预览版）：图片与视频创作，从短片到真人可控成片"
-desc_en = "AI film and video agent workspace (preview): image and video creation, from shorts to controllable live-action output"
+desc    = "AI film and video agent workspace (preview): image and video creation, from shorts to controllable live-action output"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
 lang    = "multi"
-note    = "许可证为 Elastic 2.0：源码可见，但不是 OSI 认定的开源许可证"
-note_en = "Licensed under Elastic 2.0: source-available, not an OSI-approved open-source license"
+note    = "Licensed under Elastic 2.0: source-available, not an OSI-approved open-source license"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "HKUDS/ViMax"
-desc    = "港大 ViMax：导演、编剧、制片、视频生成一体的 Agent 化视频生成"
-desc_en = "ViMax from HKU: agentic video generation combining director, screenwriter, producer and video generator in one"
+desc    = "ViMax from HKU: agentic video generation combining director, screenwriter, producer and video generator in one"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1527,8 +1343,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "Forget-C/Jellyfish"
-desc    = "AI 短剧端到端工作台：剧本输入、结构化分镜、一致性管理、视频生成"
-desc_en = "End-to-end AI short-drama workspace: script input, structured storyboarding, consistency management, video generation"
+desc    = "End-to-end AI short-drama workspace: script input, structured storyboarding, consistency management, video generation"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1537,8 +1352,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "dramaclaw/dramaclaw"
-desc    = "通用 AIGC 视频引擎：剧本到成片一条流水线，覆盖漫剧、广告、电商、乙游"
-desc_en = "General-purpose AIGC video engine: one pipeline from script to final video, covering manju, ads, e-commerce and otome games"
+desc    = "General-purpose AIGC video engine: one pipeline from script to final video, covering manju, ads, e-commerce and otome games"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1547,8 +1361,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "ArcReel/ArcReel"
-desc    = "可自部署视频工作台：小说/剧本 → 角色场景道具资产、分镜、视频和剪映草稿，含跨镜头一致性与费用追踪"
-desc_en = "Self-hostable video workspace: novel/script → character, scene and prop assets, storyboard, video and Jianying (CapCut) drafts, with cross-shot consistency and cost tracking"
+desc    = "Self-hostable video workspace: novel/script → character, scene and prop assets, storyboard, video and Jianying (CapCut) drafts, with cross-shot consistency and cost tracking"
 group   = "platform"
 stages  = ["adaptation", "character", "storyboard", "production"]
 format  = "app"
@@ -1558,20 +1371,17 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "shuyu-labs/BigBanana-AI-Director"
-desc    = "BigBanana AI 导演：短剧/漫剧一站式平台，「剧本 → 资产 → 关键帧」工业化流程"
-desc_en = "BigBanana AI Director: all-in-one short drama / manju platform with an industrial script → asset → keyframe workflow"
+desc    = "BigBanana AI Director: all-in-one short drama / manju platform with an industrial script → asset → keyframe workflow"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
 lang    = "zh"
-note    = "仓库里只有文档和拉取预构建镜像的 docker-compose，README 称已停止同步源码"
-note_en = "The repo holds only docs and a docker-compose file that pulls prebuilt images; the README says source syncing has stopped"
+note    = "The repo holds only docs and a docker-compose file that pulls prebuilt images; the README says source syncing has stopped"
 checked = 2026-10-13
 
 [[skills]]
 repo    = "xuanyustudio/LocalMiniDrama"
-desc    = "本地运行的 AI 短剧/漫剧工具：故事到成片，项目数据存在本机，图片和视频走云端 API，已接入 Seedance 2"
-desc_en = "Locally run AI short drama / manju tool: story to final video, project data stays on your machine while images and video go through cloud APIs, with Seedance 2 integrated"
+desc    = "Locally run AI short drama / manju tool: story to final video, project data stays on your machine while images and video go through cloud APIs, with Seedance 2 integrated"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1580,8 +1390,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "xhongc/ai_story"
-desc    = "AI 视频、动漫、短剧、漫剧自动化生成工具"
-desc_en = "Automated generation tool for AI video, anime, short drama and manju"
+desc    = "Automated generation tool for AI video, anime, short drama and manju"
 group   = "platform"
 stages  = ["storyboard", "production"]
 format  = "app"
@@ -1590,8 +1399,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "alibaba/lumenx"
-desc    = "阿里 LumenX Studio：小说到动态视频的短漫剧一站式生产，剧本分析、角色定制、分镜、视频合成"
-desc_en = "Alibaba's LumenX Studio: all-in-one production of short manju from novel to motion video, with script analysis, character customization, storyboard and video compositing"
+desc    = "Alibaba's LumenX Studio: all-in-one production of short manju from novel to motion video, with script analysis, character customization, storyboard and video compositing"
 group   = "platform"
 stages  = ["adaptation", "character", "storyboard", "production"]
 format  = "app"
@@ -1600,8 +1408,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "yi1108/printfilm"
-desc    = "PRINTFILM：AI 短视频营销与 AI 短剧创作平台"
-desc_en = "PRINTFILM: platform for AI short-video marketing and AI short-drama creation"
+desc    = "PRINTFILM: platform for AI short-video marketing and AI short-drama creation"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1610,8 +1417,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "Stonewuu/ai-fusion-video"
-desc    = "融光：基于 Agent 的全流程 AI 短剧/漫剧/视频创作平台（Java + AgentScope）"
-desc_en = "Rongguang: agent-based end-to-end creation platform for AI short drama, manju and video (Java + AgentScope)"
+desc    = "Rongguang: agent-based end-to-end creation platform for AI short drama, manju and video (Java + AgentScope)"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1620,8 +1426,7 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "HITsz-TMG/VideoClaw"
-desc    = "哈工大（深圳）VideoClaw：AI 视频员工，聊一个想法出一部片，覆盖短剧全流程"
-desc_en = "VideoClaw from Harbin Institute of Technology (Shenzhen): an AI video coworker that turns a chatted idea into a film, covering the full short-drama workflow"
+desc    = "VideoClaw from Harbin Institute of Technology (Shenzhen): an AI video coworker that turns a chatted idea into a film, covering the full short-drama workflow"
 group   = "platform"
 stages  = ["drafting", "storyboard", "production"]
 format  = "app"
@@ -1630,24 +1435,20 @@ checked = 2026-10-13
 
 [[skills]]
 repo    = "LingGuoAI/LingGuo-Drama"
-desc    = "灵果短剧：一站式 AI 短剧/漫剧平台，剧本生成、角色场景道具提取与出图、分镜和帧提示词、视频生成，FFmpeg 合成成片"
-desc_en = "Lingguo Drama: all-in-one AI short drama / manju platform with script generation, character, scene and prop extraction and images, storyboards and frame prompts, video generation and FFmpeg merging into the final cut"
+desc    = "Lingguo Drama: all-in-one AI short drama / manju platform with script generation, character, scene and prop extraction and images, storyboards and frame prompts, video generation and FFmpeg merging into the final cut"
 group   = "platform"
 stages  = ["character", "drafting", "storyboard", "production"]
 format  = "app"
 lang    = "zh"
-note    = "内置的生成提示词与火宝短剧 2026 年 2 月版基本相同，仓库未注明来源；README 写 MIT，但仓库没有 LICENSE 文件"
-note_en = "Its built-in generation prompts are nearly identical to Huobao Drama's February 2026 version, with no credit in the repo; the README says MIT but the repo has no LICENSE file"
+note    = "Its built-in generation prompts are nearly identical to Huobao Drama's February 2026 version, with no credit in the repo; the README says MIT but the repo has no LICENSE file"
 checked = 2026-10-18
 
 [[skills]]
 repo    = "shijue-aid/aid-studio"
-desc    = "AID Studio：可自部署的 AI 漫剧/短剧创作平台，剧本、角色场景资产、分镜、图片与视频生成、配音和成片预览，也能做短片和漫画"
-desc_en = "AID Studio: self-hostable AI manju / short-drama creation platform covering scripts, character and scene assets, storyboards, image and video generation, voiceover and final-cut preview; also makes short films and comics"
+desc    = "AID Studio: self-hostable AI manju / short-drama creation platform covering scripts, character and scene assets, storyboards, image and video generation, voiceover and final-cut preview; also makes short films and comics"
 group   = "platform"
 stages  = ["character", "drafting", "storyboard", "production"]
 format  = "app"
 lang    = "multi"
-note    = "附带的剧本 skill 由平台内部按固定版本调用，写明参考并重写自 zenstory-ai/drama-skills"
-note_en = "Its bundled screenplay skills are called internally by the platform at pinned versions and state that they are reimplemented from zenstory-ai/drama-skills"
+note    = "Its bundled screenplay skills are called internally by the platform at pinned versions and state that they are reimplemented from zenstory-ai/drama-skills"
 checked = 2026-10-18
